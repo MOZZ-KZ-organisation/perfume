@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name', 'email', 'phone', 'password',
+        'birth_date', 'avatar',
+        'cash_bonus', 'promo_bonus',
+        'cash_bonus_expire_at', 'promo_bonus_expire_at',
+        'total_spent',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'email_verified_at'      => 'datetime',
+        'birth_date'             => 'date',
+        'cash_bonus'             => 'decimal:2',
+        'promo_bonus'            => 'decimal:2',
+        'cash_bonus_expire_at'   => 'datetime',
+        'promo_bonus_expire_at'  => 'datetime',
+    ];
+
+    public function cashBonusExpired(): bool
+    {
+        return $this->cash_bonus_expire_at !== null
+            && $this->cash_bonus_expire_at->isPast();
+    }
+
+    public function promoBonusExpired(): bool
+    {
+        return $this->promo_bonus_expire_at !== null
+            && $this->promo_bonus_expire_at->isPast();
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function cards()
+    {
+        return $this->hasMany(Card::class);
+    }
+
+    public function loyaltyLevel()
+    {
+        return LoyaltyLevel::where('threshold', '<=', $this->total_spent)
+            ->orderByDesc('threshold')->first();
+    }
+
+    public function getStatus(): string
+    {
+        return $this->loyaltyLevel()?->name ?? 'Новичок';
+    }
+
+    public function getCashbackPercent(): int
+    {
+        return $this->loyaltyLevel()?->cashback_percent ?? 0;
+    }
+
+    public function getNextLevel(): ?LoyaltyLevel
+    {
+        return LoyaltyLevel::where('threshold', '>', $this->total_spent)
+            ->orderBy('threshold')
+            ->first();
+    }
+
+    public function bonusTransactions()
+    {
+        return $this->hasMany(BonusTransaction::class);
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function addresses()
+    {
+        return $this->hasMany(UserAddress::class);
+    }
+
+    public function tokens()
+    {
+        return $this->hasMany(UserToken::class);
+    }
+
+    public function getActiveTokensAttribute()
+    {
+        return $this->tokens()
+            ->where('expires_at', '>', now())
+            ->sum('amount');
+    }
+}

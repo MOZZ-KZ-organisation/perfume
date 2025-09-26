@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\BonusResource;
+use App\Http\Resources\UserResource;
+use App\Models\BonusTransaction;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function register(RegisterRequest $request)
+    {
+        $data = $request->validated();
+        // Загружаем аватар, если есть
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+        }
+        // Создаем пользователя
+        $user = User::create([
+            'name'       => $data['name'],
+            'email'      => $data['email'],
+            'phone'      => $data['phone'],
+            'password'   => Hash::make($data['password']),
+            'birth_date' => $data['birth_date'] ?? null,
+            'avatar'     => $avatarPath,
+        ]);
+        // 🎁 Бонус за регистрацию
+        $bonusAmount = 3000;
+        $expireAt = Carbon::now()->addDays(30);
+        // увеличиваем баланс
+        $user->promo_bonus += $bonusAmount;
+        $user->promo_bonus_expire_at = $expireAt;
+        $user->save();
+        // создаем транзакцию
+        BonusTransaction::create([
+            'user_id'   => $user->id,
+            'type'      => 'promo',
+            'amount'    => $bonusAmount,
+            'reason'    => 'Регистрация в приложении',
+            'expire_at' => $expireAt,
+        ]);
+        $token = $user->createToken('auth_token')->plainTextToken;
+        return response()->json(['token' => $token], 201);
+    }
+
+    public function login(LoginRequest $request)
+    {
+        $data = $request->validated();
+        if (!Auth::attempt($data)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+        $user = Auth::user();
+        $token = $user->createToken('auth_token')->plainTextToken;
+        return response()->json(['token'   => $token]);
+    }
+
+    public function show()
+    {
+        $user = Auth::user();
+        return new UserResource($user);
+    }
+
+    public function myBonuses()
+    {
+        return new BonusResource(auth()->user());
+    }
+}

@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id', 'total', 'paid_money', 'bonus_used', 'cashback_earned',
+        'pickup_point_id',
+        'card_id', 'status',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function products()
+    {
+        return $this->hasMany(OrderProduct::class);
+    }
+    
+    public function pickupPoint()
+    {
+        return $this->belongsTo(PickupPoint::class);
+    }
+
+    public function card()
+    {
+        return $this->belongsTo(Card::class);
+    }
+}

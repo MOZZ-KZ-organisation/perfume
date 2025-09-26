@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BonusController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PickupPointController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RewardController;
+use App\Http\Controllers\UserAddressController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::get('/collections', [CollectionController::class, 'index']);
+Route::get('/pickup-points', [PickupPointController::class, 'index']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [AuthController::class, 'show']);
+    Route::get('/my-bonuses', [AuthController::class, 'myBonuses']);
+    Route::get('/rewards', [RewardController::class, 'index']);
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'index']);
+        Route::post('/add', [CartController::class, 'store']);
+        Route::patch('/{id}', [CartController::class, 'update']);
+        Route::delete('/{id}', [CartController::class, 'destroy']);
+    });
+    Route::get('/cards', [CardController::class, 'index']);   
+    Route::post('/cards', [CardController::class, 'store']);  
+    Route::delete('/cards/{id}', [CardController::class, 'destroy']);
+    Route::apiResource('addresses', UserAddressController::class);
+    Route::get('/checkout', [OrderController::class, 'checkout']);
+    // Route::post('/payment', [PaymentController::class, 'pay']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/bonus/history', [BonusController::class, 'history']);
+});

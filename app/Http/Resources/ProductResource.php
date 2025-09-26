@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+
+class ProductResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'               => $this->id,
+            'name'             => $this->name,
+            'description'      => $this->description,
+            'price'            => (float) $this->price,
+            'discount'         => $this->discount,
+            'price_with_discount' => (float) $this->discounted_price,
+            'image'            => url(Storage::url($this->image)),
+            'is_new'           => (bool) $this->is_new,
+        ];
+    }
+}

@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreOrderRequest;
+use App\Http\Resources\CheckoutResource;
+use App\Http\Resources\OrderResource;
+use App\Models\BonusTransaction;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\UserToken;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class OrderController extends Controller
+{
+    public function index()
+    {
+        $orders = Auth::user()->orders()->with('products')->latest()->get();
+        return OrderResource::collection($orders);
+    }
+
+    public function store(StoreOrderRequest $request)
+    {
+        $user = auth()->user();
+        $cartItems = $user->cartItems()->with('product')->get();
+        if ($cartItems->isEmpty()) {
+            return response()->json(['message' => 'Cart is empty'], 400);
+        }
+        $total = $cartItems->sum(fn($item) => $item->product->price * $item->quantity);
+        $bonusAvailable = $user->cash_bonus + $user->promo_bonus;
+        $maxBonusUsage = floor($total * 0.3);
+        $bonusUsed = 0;
+        if ($request->boolean('use_bonus')) {
+            $bonusUsed = min($bonusAvailable, $maxBonusUsage);
+            // списываем сначала promo_bonus, потом cash_bonus
+            if ($bonusUsed > 0) {
+                $remaining = $bonusUsed;
+                if ($user->promo_bonus > 0) {
+                    $promoToUse = min($remaining, $user->promo_bonus);
+                    $user->promo_bonus -= $promoToUse;
+                    $remaining -= $promoToUse;
+                }
+                if ($remaining > 0 && $user->cash_bonus > 0) {
+                    $cashToUse = min($remaining, $user->cash_bonus);
+                    $user->cash_bonus -= $cashToUse;
+                    $remaining -= $cashToUse;
+                }
+                // транзакция списания
+                // BonusTransaction::create([
+                //     'user_id' => $user->id,
+                //     'type'    => 'debit',
+                //     'amount'  => -$bonusUsed,
+                //     'reason'  => 'Списание бонусов при заказе',
+                // ]);
+            }
+        }
+        $finalPrice = $total - $bonusUsed;
+        $cashbackPercent = $user->getCashbackPercent();
+        $cashbackEarned = floor($finalPrice * $cashbackPercent / 100);
+        $tokensEarned = floor($finalPrice / 5000);
+        $order = Order::create([
+            'user_id'        => $user->id,
+            'total'          => $total,
+            'paid_money'     => $finalPrice,
+            'bonus_used'     => $bonusUsed,
+            'cashback_earned'=> $cashbackEarned,
+            'status'         => 'pending',
+            'card_id'        => $request->card_id,
+            'pickup_point_id'=> $request->pickup_point_id,
+        ]);
+        foreach ($cartItems as $item) {
+            $order->products()->create([
+                'product_id' => $item->product_id,
+                'quantity'   => $item->quantity,
+                'price'      => $item->product->price,
+            ]);
+        }
+        // кэшбэк
+        if ($cashbackEarned > 0) {
+            $user->cash_bonus += $cashbackEarned;
+            // BonusTransaction::create([
+            //     'user_id'   => $user->id,
+            //     'type'      => 'credit',
+            //     'amount'    => $cashbackEarned,
+            //     'reason'    => 'Кэшбэк за заказ #' . $order->id,
+            // ]);
+        }
+        if ($tokensEarned > 0) {
+            UserToken::create([
+                'user_id' => $user->id,
+                'amount'  => $tokensEarned,
+                'expires_at' => now()->addDays(180), // срок жизни 180 дней
+            ]);
+        }
+        $user->save();
+        $user->cartItems()->delete();
+        return new OrderResource($order->load('products'));
+    }
+
+    public function checkout()
+    {
+        return new CheckoutResource(auth()->user());
+    }
+}

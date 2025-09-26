@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class OrderResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'              => $this->id,
+            'user_id'         => $this->user_id,
+            'total'           => $this->total,
+            'paid_money'      => $this->paid_money,
+            'bonus_used'      => $this->bonus_used,
+            'cashback_earned' => $this->cashback_earned,
+            'status'          => $this->status ?? 'pending',
+            'created_at'      => $this->created_at?->toDateTimeString(),
+            'products' => $this->products->map(function ($orderProduct) {
+                return [
+                    'id'       => $orderProduct->product->id ?? null,
+                    'name'     => $orderProduct->product->name ?? null,
+                    'price'    => (float) $orderProduct->price,
+                    'quantity' => $orderProduct->quantity,
+                    'subtotal' => $orderProduct->price * $orderProduct->quantity,
+                ];
+            }),
+        ];
+    }
+}
