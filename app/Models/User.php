@@ -94,14 +94,14 @@ class User extends Authenticatable
         return $this->hasMany(UserAddress::class);
     }
 
-    public function tokens()
+    public function gameTokens()
     {
         return $this->hasMany(UserToken::class);
     }
 
     public function getActiveTokensAttribute()
     {
-        return $this->tokens()
+        return $this->gameTokens()
             ->where('expires_at', '>', now())
             ->sum('amount');
     }
