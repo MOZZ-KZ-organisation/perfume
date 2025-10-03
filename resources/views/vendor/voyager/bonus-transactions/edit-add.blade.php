@@ -10,35 +10,32 @@
                 <div class="panel-body">
                     <form method="POST" action="{{ route('voyager.bonus-transactions.store') }}">
                         @csrf
+                        @if(isset($dataTypeContent->id))
+                            @method('PUT')
+                        @endif
+                        <input type="hidden" name="user_id" value="{{ request('user_id', $dataTypeContent->user_id ?? '') }}">
+                        <input type="hidden" name="type" value="promo">
                         <div class="form-group">
-                            <label>Пользователь</label>
-                            <select name="user_id" class="form-control">
-                                @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                @endforeach
-                            </select>
+                            <label for="amount">Сумма бонуса</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" 
+                                   value="{{ old('amount', $dataTypeContent->amount ?? '') }}" required>
                         </div>
                         <div class="form-group">
-                            <label>Тип</label>
-                            <select name="type" class="form-control">
-                                <option value="cash">Cash</option>
-                                <option value="promo">Promo</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Сумма</label>
-                            <input type="number" name="amount" class="form-control" step="0.01">
-                        </div>
-                        <div class="form-group">
-                            <label>Причина</label>
-                            <input type="text" name="reason" class="form-control">
+                            <label for="reason">Причина начисления</label>
+                            <input type="text" name="reason" class="form-control" 
+                                   value="{{ old('reason', $dataTypeContent->reason ?? '') }}" required>
                         </div>
                         <div class="form-group">
                             <label>Срок действия (в днях)</label>
                             <input type="number" name="days_valid" class="form-control" min="1">
                         </div>
                         <input type="hidden" name="expire_at" id="expire_at">
-                        <button type="submit" class="btn btn-success">Сохранить</button>
+                        <button type="submit" class="btn btn-primary">
+                            {{ isset($dataTypeContent->id) ? 'Обновить' : 'Создать' }}
+                        </button>
+                        <a href="{{ route('voyager.'.$dataType->slug.'.index') }}" class="btn btn-default">
+                            Отмена
+                        </a>
                     </form>
                     <script>
                     document.querySelector('form').addEventListener('submit', function (e) {
