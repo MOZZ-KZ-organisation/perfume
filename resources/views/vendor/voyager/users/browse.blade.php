@@ -259,7 +259,7 @@
                                                 @endif
                                             @endforeach
                                             <a href="{{ route('voyager.bonus-transactions.create', ['user_id' => $data->id]) }}"
-                                            class="btn btn-sm btn-success"
+                                            class="btn btn-sm btn-success pull-right"
                                             title="Начислить бонусы">
                                                 <i class="voyager-gift"></i> Начислить бонусы
                                             </a>
