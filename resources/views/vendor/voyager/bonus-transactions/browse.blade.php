@@ -8,10 +8,9 @@
         <div class="col-md-12">
             <div class="panel panel-bordered">
                 <div class="panel-body">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">Бонусные транзакции</h3>
-                        <a href="{{ route('voyager.bonus-transactions.create', request()->only('user_id')) }}"
-                            class="btn btn-success">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="display: flex !important;">
+                        <h3 class="card-title mb-0">Бонусные транзакции</h3>
+                        <a href="{{ route('voyager.bonus-transactions.create', request()->only('user_id')) }}" class="btn btn-success">
                             <i class="voyager-plus"></i> Добавить
                         </a>
                     </div>
