@@ -234,10 +234,27 @@
             $('.selected_ids').val(ids);
         });
     </script>
+    <!-- Delete Modal -->
+    <div class="modal fade modal-danger" id="delete_modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title"><i class="voyager-trash"></i> Удаление записи</h4>
+                </div>
+                <div class="modal-body">
+                    <p class="confirm_delete_name">Вы уверены, что хотите удалить эту запись?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-danger" id="confirm_delete">Да, удалить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <form action="" id="delete_form" method="POST" style="display:none">
         {{ csrf_field() }}
         {{ method_field('DELETE') }}
     </form>
-
-    @include('voyager::partials.delete-modal')
 @stop
