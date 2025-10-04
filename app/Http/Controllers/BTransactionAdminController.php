@@ -54,4 +54,50 @@ class BTransactionAdminController extends VoyagerBaseController
                 'alert-type' => 'success',
             ]);
     }
+
+    public function update(Request $request, $id)
+    {
+        $transaction = BonusTransaction::findOrFail($id);
+        $oldAmount = $transaction->amount;
+        $user = User::find($transaction->user_id);
+        $days = (int) $request->input('days_valid', 0);
+        $transaction->update([
+            'amount' => $request->input('amount'),
+            'reason' => $request->input('reason'),
+            'expire_at' => $days > 0 ? Carbon::now()->addDays($days) : null,
+        ]);
+        if ($user) {
+            $difference = $transaction->amount - $oldAmount;
+            $user->promo_bonus += $difference;
+            $user->promo_bonus_expire_at = $transaction->expire_at;
+            $user->save();
+        }
+        return redirect()
+            ->route('voyager.bonus-transactions.index', ['user_id' => $transaction->user_id])
+            ->with([
+                'message'    => 'Бонус успешно обновлён',
+                'alert-type' => 'success',
+            ]);
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $transaction = BonusTransaction::findOrFail($id);
+        $user = User::find($transaction->user_id);
+
+        if ($user) {
+            $user->promo_bonus -= $transaction->amount;
+            if ($user->promo_bonus < 0) {
+                $user->promo_bonus = 0;
+            }
+            $user->save();
+        }
+        $transaction->delete();
+        return redirect()
+            ->route('voyager.bonus-transactions.index', ['user_id' => $transaction->user_id])
+            ->with([
+                'message'    => 'Бонусная транзакция успешно удалена',
+                'alert-type' => 'success',
+            ]);
+    }
 }
