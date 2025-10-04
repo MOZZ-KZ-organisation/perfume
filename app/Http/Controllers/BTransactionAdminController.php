@@ -12,8 +12,16 @@ class BTransactionAdminController extends VoyagerBaseController
     public function index(Request $request)
     {
         $userId = $request->get('user_id');
-        dd($userId);
         if ($userId) {
+            $exists = BonusTransaction::where('user_id', $userId)->exists();
+            if (! $exists) {
+                return redirect()
+                    ->route('voyager.bonus-transactions.index')
+                    ->with([
+                        'message' => "Для данного пользователя бонусы отсутствуют.",
+                        'alert-type' => 'warning',
+                    ]);
+            }
             $request->merge([
                 'filter' => 'user_id',
                 'key' => 'user_id',
