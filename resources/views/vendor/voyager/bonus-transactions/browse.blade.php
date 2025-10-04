@@ -71,6 +71,14 @@
                     @endif
 
                     <div class="table-responsive">
+                        @php
+                            dd([
+                                'has_user_id_in_request' => request()->has('user_id'),
+                                'user_id_value' => request()->get('user_id'),
+                                'browse_rows_fields' => $dataType->browseRows->pluck('field')->toArray(),
+                                'first_item' => $dataTypeContent->first(),
+                            ]);
+                        @endphp
                         <table id="dataTable" class="table table-hover">
                             <thead>
                                 <tr>
