@@ -79,9 +79,10 @@
                                     </tbody>
                                 </table>
                             </div>
-
                             <div class="d-flex justify-content-center mt-3">
-                                {{ $dataTypeContent->links() }}
+                                @if($dataTypeContent instanceof \Illuminate\Pagination\AbstractPaginator)
+                                    {{ $dataTypeContent->links() }}
+                                @endif
                             </div>
                         @endif
                     </div>
