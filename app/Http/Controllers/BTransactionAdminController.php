@@ -79,25 +79,4 @@ class BTransactionAdminController extends VoyagerBaseController
                 'alert-type' => 'success',
             ]);
     }
-
-    public function destroy(Request $request, $id)
-    {
-        $transaction = BonusTransaction::findOrFail($id);
-        $user = User::find($transaction->user_id);
-
-        if ($user) {
-            $user->promo_bonus -= $transaction->amount;
-            if ($user->promo_bonus < 0) {
-                $user->promo_bonus = 0;
-            }
-            $user->save();
-        }
-        $transaction->delete();
-        return redirect()
-            ->route('voyager.bonus-transactions.index', ['user_id' => $transaction->user_id])
-            ->with([
-                'message'    => 'Бонусная транзакция успешно удалена',
-                'alert-type' => 'success',
-            ]);
-    }
 }

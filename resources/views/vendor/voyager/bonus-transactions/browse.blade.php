@@ -234,4 +234,10 @@
             $('.selected_ids').val(ids);
         });
     </script>
+    <form action="" id="delete_form" method="POST" style="display:none">
+        {{ csrf_field() }}
+        {{ method_field('DELETE') }}
+    </form>
+
+    @include('voyager::partials.delete-modal')
 @stop
