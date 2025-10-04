@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BonusTransaction;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use TCG\Voyager\Http\Controllers\VoyagerBaseController;
+
+class BTransactionAdminController extends VoyagerBaseController
+{
+    public function index(Request $request)
+    {
+        if ($request->has('user_id')) {
+            $request->merge([
+                'filter' => 'user_id',
+                'key' => 'user_id',
+                'filter_type' => 'equals',
+                's' => $request->get('user_id'),
+            ]);
+        }
+        return parent::index($request);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->all();
+        $days = (int) $request->input('days_valid', 0);
+        $data['expire_at'] = $days > 0 ? Carbon::now()->addDays($days) : null;
+        $data['user_id'] = $request->input('user_id'); 
+        $data['type'] = 'promo';
+        BonusTransaction::create($data);
+        return redirect()
+            ->route('voyager.bonus-transactions.index', ['user_id' => $data['user_id']])
+            ->with([
+                'message'    => 'Бонус успешно начислен',
+                'alert-type' => 'success',
+            ]);
+    }
+}

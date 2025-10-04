@@ -26,10 +26,10 @@
                                    value="{{ old('reason', $dataTypeContent->reason ?? '') }}" required>
                         </div>
                         <div class="form-group">
-                            <label>Срок действия (в днях)</label>
-                            <input type="number" name="days_valid" class="form-control" min="1">
+                            <label for="days_valid">Срок действия (в днях)</label>
+                            <input type="number" min="1" name="days_valid" class="form-control" 
+                                   value="{{ old('days_valid') }}" required>
                         </div>
-                        <input type="hidden" name="expire_at" id="expire_at">
                         <button type="submit" class="btn btn-primary">
                             {{ isset($dataTypeContent->id) ? 'Обновить' : 'Создать' }}
                         </button>
@@ -37,19 +37,6 @@
                             Отмена
                         </a>
                     </form>
-                    <script>
-                    document.querySelector('form').addEventListener('submit', function (e) {
-                        const daysValid = document.querySelector('input[name="days_valid"]').value;
-                        if (daysValid) {
-                            const now = new Date();
-                            now.setDate(now.getDate() + parseInt(daysValid));
-                            const year  = now.getFullYear();
-                            const month = String(now.getMonth() + 1).padStart(2, '0');
-                            const day   = String(now.getDate()).padStart(2, '0');
-                            document.getElementById('expire_at').value = `${year}-${month}-${day}`;
-                        }
-                    });
-                    </script>
                 </div>
             </div>
         </div>
