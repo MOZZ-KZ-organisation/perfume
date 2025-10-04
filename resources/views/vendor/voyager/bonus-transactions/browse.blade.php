@@ -1,6 +1,7 @@
 @extends('voyager::master')
 
-@section('page_title', 'Бонусные транзакции')
+@section('page_title', __('voyager::generic.viewing').' '.$dataType->getTranslatedAttribute('display_name_plural'))
+
 @section('page_header')
     <div class="container-fluid">
         <h1 class="page-title">
@@ -35,75 +36,203 @@
     </div>
 @stop
 @section('content')
-    <div class="page-content browse container-fluid">
-        @include('voyager::alerts')
-        <div class="row">
-            <div class="col-md-12">
-                <div class="panel panel-bordered">
-                    <div class="panel-body">
-                        @if($dataTypeContent->isEmpty())
-                            <div class="text-center text-muted py-4">
-                                Нет бонусов для отображения.
-                            </div>
-                        @else
-                            <div class="table-responsive">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            @if (!request()->has('user_id'))
-                                                <th>Пользователь</th>
-                                            @endif
-                                            <th>Сумма</th>
-                                            <th>Причина</th>
-                                            <th>Дата истечения</th>
-                                            <th class="actions text-right">Действия</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($dataTypeContent as $transaction)
-                                            <tr>
-                                                @if (!request()->has('user_id'))
-                                                    <td>{{ $transaction->user ? $transaction->user->name : '—' }}</td>
-                                                @endif
-                                                <td>{{ number_format($transaction->amount, 2, ',', ' ') }} ₸</td>
-                                                <td>{{ $transaction->reason ?? '—' }}</td>
-                                                <td>
-                                                    @if($transaction->expire_at)
-                                                        {{ $transaction->expire_at->format('d.m.Y') }}
-                                                        @if($transaction->isExpired())
-                                                            <span class="badge badge-danger">Истёк</span>
-                                                        @endif
-                                                    @else
-                                                        —
-                                                    @endif
-                                                </td>
-                                                <td class="no-sort no-click bread-actions text-right">
-                                                    @foreach($actions as $action)
-                                                        @if (!method_exists($action, 'massAction'))
-                                                            @include('voyager::bread.partials.actions', [
-                                                                'action' => $action,
-                                                                'data' => $transaction,
-                                                                'dataType' => $dataType,
-                                                                'dataTypeContent' => $dataTypeContent
-                                                            ])
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="d-flex justify-content-center mt-3">
-                                @if($dataTypeContent instanceof \Illuminate\Pagination\AbstractPaginator)
-                                    {{ $dataTypeContent->links() }}
-                                @endif
-                            </div>
-                        @endif
+<div class="page-content browse container-fluid">
+    @include('voyager::alerts')
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-bordered">
+                <div class="panel-body">
+                    <div class="card-header d-flex justify-content-between align-items-center mb-3" style="display: flex !important; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title mb-0">Бонусные транзакции</h3>
+                        <a href="{{ route('voyager.bonus-transactions.create', request()->only('user_id')) }}" class="btn btn-success">
+                            <i class="voyager-plus"></i> Добавить
+                        </a>
                     </div>
+
+                    @if ($isServerSide)
+                        <form method="get" class="form-search mb-3">
+                            <div id="search-input" class="d-flex flex-wrap gap-2">
+                                <select id="search_key" name="key" class="form-control w-auto">
+                                    @foreach($searchNames as $key => $name)
+                                        <option value="{{ $key }}" @if($search->key == $key || (empty($search->key) && $key == $defaultSearchKey)) selected @endif>
+                                            {{ $name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <select id="filter" name="filter" class="form-control w-auto">
+                                    <option value="contains" @if($search->filter == "contains") selected @endif>{{ __('voyager::generic.contains') }}</option>
+                                    <option value="equals" @if($search->filter == "equals") selected @endif>=</option>
+                                </select>
+
+                                <div class="input-group w-auto">
+                                    <input type="text" class="form-control" placeholder="{{ __('voyager::generic.search') }}" name="s" value="{{ $search->value }}">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-info" type="submit">
+                                            <i class="voyager-search"></i>
+                                        </button>
+                                    </span>
+                                </div>
+                            </div>
+                        </form>
+                    @endif
+
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-hover">
+                            <thead>
+                                <tr>
+                                    @if($showCheckboxColumn)
+                                        <th><input type="checkbox" class="select_all"></th>
+                                    @endif
+                                    @foreach($dataType->browseRows as $row)
+                                        @continue($row->field === 'type') 
+                                        @if ($row->field === 'user_id' && request()->has('user_id'))
+                                            @continue 
+                                        @endif
+                                        <th>
+                                            {{ $row->getTranslatedAttribute('display_name') }}
+                                        </th>
+                                    @endforeach
+
+                                    <th class="actions text-right">{{ __('voyager::generic.actions') }}</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse($dataTypeContent as $data)
+                                    <tr>
+                                        @if($showCheckboxColumn)
+                                            <td>
+                                                <input type="checkbox" name="row_id" value="{{ $data->getKey() }}">
+                                            </td>
+                                        @endif
+
+                                        @foreach($dataType->browseRows as $row)
+                                            @continue($row->field === 'type')
+                                            @if ($row->field === 'user_id' && request()->has('user_id'))
+                                                @continue 
+                                            @endif
+                                            <td>
+                                                @if ($row->type == 'relationship' && $row->field == 'user_id')
+                                                    {{ $data->user?->name ?? '—' }}
+                                                @else
+                                                    {{ $data->{$row->field} }}
+                                                @endif
+                                            </td>
+                                        @endforeach
+
+                                        <td class="no-sort no-click bread-actions text-right">
+                                            @foreach($actions as $action)
+                                                @if (!method_exists($action, 'massAction'))
+                                                    @include('voyager::bread.partials.actions', ['action' => $action])
+                                                @endif
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="100%" class="text-center text-muted py-4">
+                                            Нет бонусных транзакций
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($isServerSide)
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="small text-muted">
+                                {{ trans_choice('voyager::generic.showing_entries', $dataTypeContent->total(), [
+                                    'from' => $dataTypeContent->firstItem(),
+                                    'to' => $dataTypeContent->lastItem(),
+                                    'all' => $dataTypeContent->total()
+                                ]) }}
+                            </div>
+                            <div>
+                                {{ $dataTypeContent->appends(request()->except('page'))->links() }}
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 </div>
+@stop
+
+@section('javascript')
+    @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
+        <script src="{{ voyager_asset('lib/js/dataTables.responsive.min.js') }}"></script>
+    @endif
+    <script>
+        $(document).ready(function () {
+            @if (!$dataType->server_side)
+                var table = $('#dataTable').DataTable({!! json_encode(
+                    array_merge([
+                        "order" => $orderColumn,
+                        "language" => __('voyager::datatable'),
+                        "columnDefs" => [
+                            ['targets' => 'dt-not-orderable', 'searchable' =>  false, 'orderable' => false],
+                        ],
+                    ],
+                    config('voyager.dashboard.data_tables', []))
+                , true) !!});
+            @else
+                $('#search-input select').select2({
+                    minimumResultsForSearch: Infinity
+                });
+            @endif
+
+            @if ($isModelTranslatable)
+                $('.side-body').multilingual();
+                //Reinitialise the multilingual features when they change tab
+                $('#dataTable').on('draw.dt', function(){
+                    $('.side-body').data('multilingual').init();
+                })
+            @endif
+            $('.select_all').on('click', function(e) {
+                $('input[name="row_id"]').prop('checked', $(this).prop('checked')).trigger('change');
+            });
+        });
+
+
+        var deleteFormAction;
+        $('td').on('click', '.delete', function (e) {
+            $('#delete_form')[0].action = '{{ route('voyager.'.$dataType->slug.'.destroy', '__id') }}'.replace('__id', $(this).data('id'));
+            $('#delete_modal').modal('show');
+        });
+
+        @if($usesSoftDeletes)
+            @php
+                $params = [
+                    's' => $search->value,
+                    'filter' => $search->filter,
+                    'key' => $search->key,
+                    'order_by' => $orderBy,
+                    'sort_order' => $sortOrder,
+                ];
+            @endphp
+            $(function() {
+                $('#show_soft_deletes').change(function() {
+                    if ($(this).prop('checked')) {
+                        $('#dataTable').before('<a id="redir" href="{{ (route('voyager.'.$dataType->slug.'.index', array_merge($params, ['showSoftDeleted' => 1]), true)) }}"></a>');
+                    }else{
+                        $('#dataTable').before('<a id="redir" href="{{ (route('voyager.'.$dataType->slug.'.index', array_merge($params, ['showSoftDeleted' => 0]), true)) }}"></a>');
+                    }
+
+                    $('#redir')[0].click();
+                })
+            })
+        @endif
+        $('input[name="row_id"]').on('change', function () {
+            var ids = [];
+            $('input[name="row_id"]').each(function() {
+                if ($(this).is(':checked')) {
+                    ids.push($(this).val());
+                }
+            });
+            $('.selected_ids').val(ids);
+        });
+    </script>
 @stop
