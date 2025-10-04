@@ -8,7 +8,7 @@
         <div class="col-md-12">
             <div class="panel panel-bordered">
                 <div class="panel-body">
-                    <div class="card-header d-flex justify-content-between align-items-center" style="display: flex !important;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
                         <h1 class="page-title">
                             <i class="{{ $dataType->icon }}"></i> {{ $dataType->getTranslatedAttribute('display_name_plural') }}
                         </h1>
