@@ -83,7 +83,11 @@
                                             @continue 
                                         @endif
                                         <th>
-                                            {{ $row->getTranslatedAttribute('display_name') }}
+                                            @if($row->field === 'user_id')
+                                                Пользователь
+                                            @else
+                                                {{ $row->getTranslatedAttribute('display_name') }}
+                                            @endif
                                         </th>
                                     @endforeach
 
