@@ -106,13 +106,11 @@
                                                 @continue 
                                             @endif
                                             <td>
-                                                <td>
-                                                    @if ($row->field === 'user_id')
-                                                        {{ $data->user?->name ?? '—' }}
-                                                    @else
-                                                        {{ $data->{$row->field} }}
-                                                    @endif
-                                                </td>
+                                                @if ($row->field === 'user_id')
+                                                    {{ $data->user?->name ?? '—' }}
+                                                @else
+                                                    {{ $data->{$row->field} }}
+                                                @endif
                                             </td>
                                         @endforeach
 
