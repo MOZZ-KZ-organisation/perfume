@@ -65,7 +65,12 @@
                                                 <td class="no-sort no-click bread-actions text-right">
                                                     @foreach($actions as $action)
                                                         @if (!method_exists($action, 'massAction'))
-                                                            @include('voyager::bread.partials.actions', ['action' => $action])
+                                                            @include('voyager::bread.partials.actions', [
+                                                                'action' => $action,
+                                                                'data' => $transaction,
+                                                                'dataType' => $dataType,
+                                                                'dataTypeContent' => $dataTypeContent
+                                                            ])
                                                         @endif
                                                     @endforeach
                                                 </td>
