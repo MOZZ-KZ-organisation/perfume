@@ -9,7 +9,9 @@
             <div class="panel panel-bordered">
                 <div class="panel-body">
                     <div class="card-header d-flex justify-content-between align-items-center" style="display: flex !important;">
-                        <h3 class="card-title mb-0">Бонусные транзакции</h3>
+                        <h1 class="page-title">
+                            <i class="{{ $dataType->icon }}"></i> {{ $dataType->getTranslatedAttribute('display_name_plural') }}
+                        </h1>
                         <a href="{{ route('voyager.bonus-transactions.create', request()->only('user_id')) }}" class="btn btn-success">
                             <i class="voyager-plus"></i> Добавить
                         </a>
