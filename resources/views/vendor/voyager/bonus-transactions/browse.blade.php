@@ -112,6 +112,8 @@
                                             <td>
                                                 @if ($row->field === 'user_id')
                                                     {{ $data->user?->name ?? '—' }}
+                                                @elseif (Str::endsWith($row->field, '_at') && !empty($data->{$row->field}))
+                                                    {{ \Carbon\Carbon::parse($data->{$row->field})->format('Y-m-d') }}
                                                 @else
                                                     {{ $data->{$row->field} }}
                                                 @endif
