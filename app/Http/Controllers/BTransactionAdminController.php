@@ -11,12 +11,13 @@ class BTransactionAdminController extends VoyagerBaseController
 {
     public function index(Request $request)
     {
-        if ($request->has('user_id')) {
+        $userId = $request->get('user_id');
+        if ($userId) {
             $request->merge([
                 'filter' => 'user_id',
                 'key' => 'user_id',
                 'filter_type' => 'equals',
-                's' => $request->get('user_id'),
+                's' => $userId,
             ]);
         }
         return parent::index($request);
