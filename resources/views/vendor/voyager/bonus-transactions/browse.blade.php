@@ -41,12 +41,6 @@
             <div class="col-md-12">
                 <div class="panel panel-bordered">
                     <div class="panel-body">
-                        @if(session('message'))
-                            <div class="alert alert-{{ session('alert-type', 'info') }}">
-                                {{ session('message') }}
-                            </div>
-                        @endif
-
                         @if($dataTypeContent->isEmpty())
                             <div class="text-center text-muted py-4">
                                 Нет бонусов для отображения.
@@ -59,7 +53,6 @@
                                             @if (!request()->has('user_id'))
                                                 <th>Пользователь</th>
                                             @endif
-                                            {{-- <th>Тип</th> --}}
                                             <th>Сумма</th>
                                             <th>Причина</th>
                                             <th>Дата истечения</th>
@@ -72,7 +65,6 @@
                                                 @if (!request()->has('user_id'))
                                                     <td>{{ $transaction->user ? $transaction->user->name : '—' }}</td>
                                                 @endif
-                                                {{-- <td>{{ $transaction->type }}</td> --}}
                                                 <td>{{ number_format($transaction->amount, 2, ',', ' ') }} ₸</td>
                                                 <td>{{ $transaction->reason ?? '—' }}</td>
                                                 <td>

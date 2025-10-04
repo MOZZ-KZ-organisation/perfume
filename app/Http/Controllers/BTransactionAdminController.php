@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BonusTransaction;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use TCG\Voyager\Http\Controllers\VoyagerBaseController;
@@ -39,7 +40,13 @@ class BTransactionAdminController extends VoyagerBaseController
         $data['expire_at'] = $days > 0 ? Carbon::now()->addDays($days) : null;
         $data['user_id'] = $request->input('user_id'); 
         $data['type'] = 'promo';
-        BonusTransaction::create($data);
+        $transaction = BonusTransaction::create($data);
+        $user = User::find($data['user_id']);
+        if ($user) {
+            $user->promo_bonus += $transaction->amount;
+            $user->promo_bonus_expire_at = $transaction->expire_at;
+            $user->save();
+        }
         return redirect()
             ->route('voyager.bonus-transactions.index', ['user_id' => $data['user_id']])
             ->with([
