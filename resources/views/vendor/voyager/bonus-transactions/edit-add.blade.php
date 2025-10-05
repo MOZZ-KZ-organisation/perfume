@@ -30,7 +30,7 @@
                                     @foreach(App\Models\User::orderBy('name')->get() as $user)
                                         <option value="{{ $user->id }}" 
                                             {{ old('user_id') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} (ID: {{ $user->id }})
+                                            {{ $user->name }}
                                         </option>
                                     @endforeach
                                 </select>

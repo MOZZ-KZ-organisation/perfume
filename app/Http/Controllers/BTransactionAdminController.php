@@ -105,4 +105,33 @@ class BTransactionAdminController extends VoyagerBaseController
                 'alert-type' => 'success',
             ]);
     }
+
+    public function massDelete(Request $request)
+    {
+        $ids = $request->input('ids');
+        if (!$ids || !is_array($ids)) {
+            return redirect()->back()->with([
+                'message' => 'Не выбраны записи для удаления.',
+                'alert-type' => 'warning',
+            ]);
+        }
+        $transactions = BonusTransaction::whereIn('id', $ids)->get();
+        foreach ($transactions as $transaction) {
+            $user = User::find($transaction->user_id);
+            if ($user) {
+                $user->promo_bonus -= $transaction->amount;
+                if ($user->promo_bonus < 0) {
+                    $user->promo_bonus = 0;
+                }
+                $user->save();
+            }
+            $transaction->delete();
+        }
+        return redirect()
+            ->route('voyager.bonus-transactions.index')
+            ->with([
+                'message'    => 'Выбранные бонусы успешно удалены и списаны со счетов пользователей.',
+                'alert-type' => 'success',
+            ]);
+    }
 }
