@@ -82,40 +82,14 @@ class BTransactionAdminController extends VoyagerBaseController
 
     public function destroy(Request $request, $id)
     {
-        $transaction = BonusTransaction::find($id);
-        if (! $transaction) {
+        $ids = is_array($id) ? $id : explode(',', $id);
+        $transactions = BonusTransaction::whereIn('id', $ids)->get();
+        if ($transactions->isEmpty()) {
             return redirect()->back()->with([
-                'message' => 'Транзакция не найдена.',
+                'message' => 'Транзакция(и) не найдена(ы).',
                 'alert-type' => 'error',
             ]);
         }
-        $user = User::find($transaction->user_id);
-        if ($user) {
-            $user->promo_bonus -= $transaction->amount;
-            if ($user->promo_bonus < 0) {
-                $user->promo_bonus = 0; 
-            }
-            $user->save();
-        }
-        $transaction->delete();
-        return redirect()
-            ->route('voyager.bonus-transactions.index', ['user_id' => $transaction->user_id])
-            ->with([
-                'message'    => 'Бонус успешно удалён и списан со счёта пользователя.',
-                'alert-type' => 'success',
-            ]);
-    }
-
-    public function massDelete(Request $request)
-    {
-        $ids = $request->input('ids');
-        if (!$ids || !is_array($ids)) {
-            return redirect()->back()->with([
-                'message' => 'Не выбраны записи для удаления.',
-                'alert-type' => 'warning',
-            ]);
-        }
-        $transactions = BonusTransaction::whereIn('id', $ids)->get();
         foreach ($transactions as $transaction) {
             $user = User::find($transaction->user_id);
             if ($user) {
@@ -127,8 +101,9 @@ class BTransactionAdminController extends VoyagerBaseController
             }
             $transaction->delete();
         }
+        $firstUserId = optional($transactions->first())->user_id;
         return redirect()
-            ->route('voyager.bonus-transactions.index')
+            ->route('voyager.bonus-transactions.index', ['user_id' => $firstUserId])
             ->with([
                 'message'    => 'Выбранные бонусы успешно удалены и списаны со счетов пользователей.',
                 'alert-type' => 'success',
