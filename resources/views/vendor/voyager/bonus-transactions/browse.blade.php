@@ -35,75 +35,78 @@
         @include('voyager::multilingual.language-selector')
     </div>
 @stop
+
 @section('content')
-<div class="page-content browse container-fluid">
-    @include('voyager::alerts')
-    <div class="row">
-        <div class="col-md-12">
-            <div class="panel panel-bordered">
-                <div class="panel-body">
-                    @if ($isServerSide)
-                        <form method="get" class="form-search mb-3">
-                            <div id="search-input" class="d-flex flex-wrap gap-2">
-                                <select id="search_key" name="key" class="form-control w-auto">
-                                    @foreach($searchNames as $key => $name)
-                                        <option value="{{ $key }}" @if($search->key == $key || (empty($search->key) && $key == $defaultSearchKey)) selected @endif>
-                                            {{ $name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-
-                                <select id="filter" name="filter" class="form-control w-auto">
-                                    <option value="contains" @if($search->filter == "contains") selected @endif>{{ __('voyager::generic.contains') }}</option>
-                                    <option value="equals" @if($search->filter == "equals") selected @endif>=</option>
-                                </select>
-
-                                <div class="input-group w-auto">
-                                    <input type="text" class="form-control" placeholder="{{ __('voyager::generic.search') }}" name="s" value="{{ $search->value }}">
-                                    <span class="input-group-btn">
-                                        <button class="btn btn-info" type="submit">
-                                            <i class="voyager-search"></i>
-                                        </button>
-                                    </span>
+    <div class="page-content browse container-fluid">
+        @include('voyager::alerts')
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-bordered">
+                    <div class="panel-body">
+                        @if ($isServerSide)
+                            <form method="get" class="form-search">
+                                <div id="search-input">
+                                    <div class="col-2">
+                                        <select id="search_key" name="key">
+                                            @foreach($searchNames as $key => $name)
+                                                <option value="{{ $key }}" @if($search->key == $key || (empty($search->key) && $key == $defaultSearchKey)) selected @endif>{{ $name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-2">
+                                        <select id="filter" name="filter">
+                                            <option value="contains" @if($search->filter == "contains") selected @endif>{{ __('voyager::generic.contains') }}</option>
+                                            <option value="equals" @if($search->filter == "equals") selected @endif>=</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group col-md-12">
+                                        <input type="text" class="form-control" placeholder="{{ __('voyager::generic.search') }}" name="s" value="{{ $search->value }}">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-info btn-lg" type="submit">
+                                                <i class="voyager-search"></i>
+                                            </button>
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                        </form>
-                    @endif
-
-                    <div class="table-responsive">
-                        <table id="dataTable" class="table table-hover">
-                            <thead>
-                                <tr>
-                                    @if($showCheckboxColumn)
-                                        <th><input type="checkbox" class="select_all"></th>
-                                    @endif
-                                    @foreach($dataType->browseRows as $row)
-                                        @continue($row->field === 'type') 
-                                        @if ($row->field === 'user_id' && request()->has('user_id'))
-                                            @continue 
+                                @if (Request::has('sort_order') && Request::has('order_by'))
+                                    <input type="hidden" name="sort_order" value="{{ Request::get('sort_order') }}">
+                                    <input type="hidden" name="order_by" value="{{ Request::get('order_by') }}">
+                                @endif
+                            </form>
+                        @endif
+                        <div class="table-responsive">
+                            <table id="dataTable" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        @if($showCheckboxColumn)
+                                            <th class="dt-not-orderable">
+                                                <input type="checkbox" class="select_all">
+                                            </th>
                                         @endif
-                                        <th>
-                                            @if($row->field === 'user_id')
-                                                Пользователь
-                                            @else
-                                                {{ $row->getTranslatedAttribute('display_name') }}
+                                        @foreach($dataType->browseRows as $row)
+                                            @continue($row->field === 'type') 
+                                            @if ($row->field === 'user_id' && request()->has('user_id'))
+                                                @continue 
                                             @endif
-                                        </th>
-                                    @endforeach
-
-                                    <th class="actions text-right">{{ __('voyager::generic.actions') }}</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @forelse($dataTypeContent as $data)
+                                            <th>
+                                                @if($row->field === 'user_id')
+                                                    Пользователь
+                                                @else
+                                                    {{ $row->getTranslatedAttribute('display_name') }}
+                                                @endif
+                                            </th>
+                                        @endforeach
+                                        <th class="actions text-right dt-not-orderable">{{ __('voyager::generic.actions') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($dataTypeContent as $data)
                                     <tr>
                                         @if($showCheckboxColumn)
                                             <td>
-                                                <input type="checkbox" name="row_id" value="{{ $data->getKey() }}">
+                                                <input type="checkbox" name="row_id" id="checkbox_{{ $data->getKey() }}" value="{{ $data->getKey() }}">
                                             </td>
                                         @endif
-
                                         @foreach($dataType->browseRows as $row)
                                             @continue($row->field === 'type')
                                             @if ($row->field === 'user_id' && request()->has('user_id'))
@@ -119,8 +122,7 @@
                                                 @endif
                                             </td>
                                         @endforeach
-
-                                        <td class="no-sort no-click bread-actions text-right">
+                                        <td class="no-sort no-click bread-actions">
                                             @foreach($actions as $action)
                                                 @if (!method_exists($action, 'massAction'))
                                                     @include('voyager::bread.partials.actions', ['action' => $action])
@@ -128,39 +130,65 @@
                                             @endforeach
                                         </td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="100%" class="text-center text-muted py-4">
-                                            Нет бонусных транзакций
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    @if ($isServerSide)
-                        <div class="d-flex justify-content-between align-items-center mt-3">
-                            <div class="small text-muted">
-                                {{ trans_choice('voyager::generic.showing_entries', $dataTypeContent->total(), [
-                                    'from' => $dataTypeContent->firstItem(),
-                                    'to' => $dataTypeContent->lastItem(),
-                                    'all' => $dataTypeContent->total()
-                                ]) }}
-                            </div>
-                            <div>
-                                {{ $dataTypeContent->appends(request()->except('page'))->links() }}
-                            </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
-                    @endif
+                        @if ($isServerSide)
+                            <div class="pull-left">
+                                <div role="status" class="show-res" aria-live="polite">{{ trans_choice(
+                                    'voyager::generic.showing_entries', $dataTypeContent->total(), [
+                                        'from' => $dataTypeContent->firstItem(),
+                                        'to' => $dataTypeContent->lastItem(),
+                                        'all' => $dataTypeContent->total()
+                                    ]) }}</div>
+                            </div>
+                            <div class="pull-right">
+                                {{ $dataTypeContent->appends([
+                                    's' => $search->value,
+                                    'filter' => $search->filter,
+                                    'key' => $search->key,
+                                    'order_by' => $orderBy,
+                                    'sort_order' => $sortOrder,
+                                    'showSoftDeleted' => $showSoftDeleted,
+                                ])->links() }}
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+
+    {{-- Single delete modal --}}
+    <div class="modal modal-danger fade" tabindex="-1" id="delete_modal" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('voyager::generic.close') }}"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title"><i class="voyager-trash"></i> {{ __('voyager::generic.delete_question') }} {{ strtolower($dataType->getTranslatedAttribute('display_name_singular')) }}?</h4>
+                </div>
+                <div class="modal-footer">
+                    <form action="#" id="delete_form" method="POST">
+                        {{ method_field('DELETE') }}
+                        {{ csrf_field() }}
+                        <input type="submit" class="btn btn-danger pull-right delete-confirm" value="{{ __('voyager::generic.delete_confirm') }}">
+                    </form>
+                    <button type="button" class="btn btn-default pull-right" data-dismiss="modal">{{ __('voyager::generic.cancel') }}</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
+@stop
+
+@section('css')
+@if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
+    <link rel="stylesheet" href="{{ voyager_asset('lib/css/responsive.dataTables.min.css') }}">
+@endif
 @stop
 
 @section('javascript')
+    <!-- DataTables -->
     @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
         <script src="{{ voyager_asset('lib/js/dataTables.responsive.min.js') }}"></script>
     @endif
@@ -233,30 +261,5 @@
             });
             $('.selected_ids').val(ids);
         });
-        $('#confirm_delete').on('click', function () {
-            $('#delete_form').submit();
-        });
     </script>
-    <!-- Delete Modal -->
-    <div class="modal fade modal-danger" id="delete_modal" tabindex="-1" role="dialog">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                    <h4 class="modal-title"><i class="voyager-trash"></i> Удаление записи</h4>
-                </div>
-                <div class="modal-body">
-                    <p class="confirm_delete_name">Вы уверены, что хотите удалить эту запись?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
-                    <button type="button" class="btn btn-danger" id="confirm_delete">Да, удалить</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <form action="" id="delete_form" method="POST" style="display:none">
-        {{ csrf_field() }}
-        {{ method_field('DELETE') }}
-    </form>
 @stop
