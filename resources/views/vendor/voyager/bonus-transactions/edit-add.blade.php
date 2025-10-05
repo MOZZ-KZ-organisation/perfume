@@ -13,26 +13,54 @@
                         @if(isset($dataTypeContent->id))
                             @method('PUT')
                         @endif
-                        <input type="hidden" name="user_id" value="{{ request('user_id', $dataTypeContent->user_id ?? '') }}">
+
+                        @php
+                            $userId = request('user_id', $dataTypeContent->user_id ?? null);
+                        @endphp
+
+                        @if($userId)
+                            {{-- Если user_id передан — скрытое поле --}}
+                            <input type="hidden" name="user_id" value="{{ $userId }}">
+                        @else
+                            {{-- Если не передан — показываем поле выбора --}}
+                            <div class="form-group">
+                                <label for="user_id">Пользователь</label>
+                                <select name="user_id" id="user_id" class="form-control select2" required>
+                                    <option value="">Выберите пользователя</option>
+                                    @foreach(App\Models\User::orderBy('name')->get() as $user)
+                                        <option value="{{ $user->id }}" 
+                                            {{ old('user_id') == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }} (ID: {{ $user->id }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+
                         <input type="hidden" name="type" value="promo">
+
                         <div class="form-group">
                             <label for="amount">Сумма бонуса</label>
-                            <input type="number" step="0.01" name="amount" class="form-control" 
+                            <input type="number" step="0.01" name="amount" class="form-control"
                                    value="{{ old('amount', $dataTypeContent->amount ?? '') }}" required>
                         </div>
+
                         <div class="form-group">
                             <label for="reason">Причина начисления</label>
-                            <input type="text" name="reason" class="form-control" 
+                            <input type="text" name="reason" class="form-control"
                                    value="{{ old('reason', $dataTypeContent->reason ?? '') }}" required>
                         </div>
+
                         <div class="form-group">
                             <label for="days_valid">Срок действия (в днях)</label>
-                            <input type="number" min="1" name="days_valid" class="form-control" 
+                            <input type="number" min="1" name="days_valid" class="form-control"
                                    value="{{ old('days_valid') }}" required>
                         </div>
+
                         <button type="submit" class="btn btn-primary">
                             {{ isset($dataTypeContent->id) ? 'Обновить' : 'Создать' }}
                         </button>
+
                         <a href="{{ route('voyager.'.$dataType->slug.'.index') }}" class="btn btn-default">
                             Отмена
                         </a>
@@ -42,4 +70,15 @@
         </div>
     </div>
 </div>
+@stop
+
+@section('javascript')
+<script>
+    $(document).ready(function() {
+        $('.select2').select2({
+            placeholder: "Выберите пользователя",
+            allowClear: true
+        });
+    });
+</script>
 @stop
