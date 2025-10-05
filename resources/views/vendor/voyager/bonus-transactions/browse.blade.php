@@ -233,6 +233,9 @@
             });
             $('.selected_ids').val(ids);
         });
+        $('#confirm_delete').on('click', function () {
+            $('#delete_form').submit();
+        });
     </script>
     <!-- Delete Modal -->
     <div class="modal fade modal-danger" id="delete_modal" tabindex="-1" role="dialog">
@@ -252,7 +255,6 @@
             </div>
         </div>
     </div>
-
     <form action="" id="delete_form" method="POST" style="display:none">
         {{ csrf_field() }}
         {{ method_field('DELETE') }}
