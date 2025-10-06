@@ -80,14 +80,12 @@ class BTransactionAdminController extends VoyagerBaseController
             ]);
     }
 
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, $id = null)
     {
-        dd([
-            'id_param' => $id,
-            'request_ids' => $request->input('ids'),
-            'all_request' => $request->all(),
-        ]);
-        $ids = is_array($id) ? $id : explode(',', $id);
+        $ids = $request->input('ids') ?? $id;
+        if (!is_array($ids)) {
+            $ids = explode(',', $ids);
+        }
         $transactions = BonusTransaction::whereIn('id', $ids)->get();
         if ($transactions->isEmpty()) {
             return redirect()->back()->with([
