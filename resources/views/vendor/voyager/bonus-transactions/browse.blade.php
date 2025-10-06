@@ -85,9 +85,6 @@
                                         @endif
                                         @foreach($dataType->browseRows as $row)
                                             @continue($row->field === 'type') 
-                                            @if ($row->field === 'user_id' && request()->has('user_id'))
-                                                @continue 
-                                            @endif
                                             <th>
                                                 @if($row->field === 'user_id')
                                                     Пользователь
@@ -109,9 +106,6 @@
                                         @endif
                                         @foreach($dataType->browseRows as $row)
                                             @continue($row->field === 'type')
-                                            @if ($row->field === 'user_id' && request()->has('user_id'))
-                                                @continue 
-                                            @endif
                                             <td>
                                                 @if ($row->field === 'user_id')
                                                     {{ $data->user?->name ?? '—' }}
