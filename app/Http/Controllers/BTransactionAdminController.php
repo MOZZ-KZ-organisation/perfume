@@ -116,7 +116,7 @@ class BTransactionAdminController extends VoyagerBaseController
 
     public function massStore(MassBonusRequest $request)
     {
-        // dd($request->all());
+        dd($request->all());
         $userIds = $request->input('user_ids');
         $amount = $request->input('amount');
         $reason = $request->input('reason');
