@@ -2,15 +2,15 @@
 @section('page_title', __('voyager::generic.viewing').' '.$dataType->getTranslatedAttribute('display_name_plural'))
 @section('page_header')
     <div class="container-fluid">
-        <h1 class="page-title">
-            <i class="{{ $dataType->icon }}"></i> {{ $dataType->getTranslatedAttribute('display_name_plural') }}
-        </h1>
-        @can('add', app($dataType->model_name))
-            <a href="{{ route('voyager.'.$dataType->slug.'.create') }}" class="btn btn-success btn-add-new">
-                <i class="voyager-plus"></i> <span>{{ __('voyager::generic.add_new') }}</span>
-            </a>
-        @endcan
         <div class="d-flex align-items-center gap-2" style="margin-bottom: 15px;">
+            <h1 class="page-title">
+                <i class="{{ $dataType->icon }}"></i> {{ $dataType->getTranslatedAttribute('display_name_plural') }}
+            </h1>
+            @can('add', app($dataType->model_name))
+                <a href="{{ route('voyager.'.$dataType->slug.'.create') }}" class="btn btn-success btn-add-new">
+                    <i class="voyager-plus"></i> <span>{{ __('voyager::generic.add_new') }}</span>
+                </a>
+            @endcan
             @can('delete', app($dataType->model_name))
                 <div style="display: inline-block;">
                     @include('voyager::partials.bulk-delete')
