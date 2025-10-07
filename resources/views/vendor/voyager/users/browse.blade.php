@@ -12,10 +12,11 @@
         @endcan
         <div class="d-flex align-items-center gap-2" style="margin-bottom: 15px;">
             @can('delete', app($dataType->model_name))
-                @include('voyager::partials.bulk-delete')
+                <div style="display: inline-block;">
+                    @include('voyager::partials.bulk-delete')
+                </div>
             @endcan
-
-            <form id="massBonusForm" class="mb-0">
+            <form id="massBonusForm" class="mb-0" style="display: inline-block;">
                 <button type="button" class="btn btn-success" id="openMassBonusModal" disabled>
                     <i class="voyager-gift"></i> Начислить бонусы выбранным
                 </button>
