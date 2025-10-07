@@ -119,7 +119,7 @@ class BTransactionAdminController extends VoyagerBaseController
         $userIds = $request->input('user_ids');
         $amount = $request->input('amount');
         $reason = $request->input('reason');
-        $expireAt = Carbon::now()->addDays($request->input('days_valid'));
+        $expireAt = Carbon::now()->addDays((int) $request->input('days_valid'));
         if (in_array('all', $userIds)) {
             $users = User::all();
         } else {
