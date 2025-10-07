@@ -6,13 +6,23 @@
         <div class="col-md-12">
             <div class="panel panel-bordered">
                 <div class="panel-body">
-                    <form method="POST" action="{{ route('voyager.bonus-transactions.store') }}">
+                    <form method="POST" 
+                          action="{{ isset($dataTypeContent->id) 
+                            ? route('voyager.bonus-transactions.update', $dataTypeContent->id)
+                            : route('voyager.bonus-transactions.store') }}">
                         @csrf
                         @if(isset($dataTypeContent->id))
                             @method('PUT')
                         @endif
                         @php
-                            $singleUser = request('user_id') ? App\Models\User::find(request('user_id')) : null;
+                            use Carbon\Carbon;
+                            $singleUser = request('user_id') 
+                                ? App\Models\User::find(request('user_id')) 
+                                : ($dataTypeContent->user ?? null);
+                            $daysValid = isset($dataTypeContent->expire_at, $dataTypeContent->created_at)
+                                ? Carbon::parse($dataTypeContent->created_at)
+                                    ->diffInDays(Carbon::parse($dataTypeContent->expire_at))
+                                : null;
                         @endphp
                         @if($singleUser)
                             <input type="hidden" name="user_id" value="{{ $singleUser->id }}">
@@ -27,7 +37,7 @@
                                     <option value="">Выберите пользователя</option>
                                     @foreach(App\Models\User::orderBy('name')->get() as $user)
                                         <option value="{{ $user->id }}" 
-                                            {{ old('user_id') == $user->id ? 'selected' : '' }}>
+                                            {{ old('user_id', $dataTypeContent->user_id ?? null) == $user->id ? 'selected' : '' }}>
                                             {{ $user->name }}
                                         </option>
                                     @endforeach
@@ -48,7 +58,13 @@
                         <div class="form-group">
                             <label for="days_valid">Срок действия (в днях)</label>
                             <input type="number" min="1" name="days_valid" class="form-control"
-                                   value="{{ old('days_valid') }}" required>
+                                   value="{{ old('days_valid', $daysValid) }}" required>
+                            @if(isset($dataTypeContent->expire_at))
+                                <small class="text-muted">
+                                    Создано: {{ \Carbon\Carbon::parse($dataTypeContent->created_at)->format('d.m.Y H:i') }},
+                                    истекает: {{ \Carbon\Carbon::parse($dataTypeContent->expire_at)->format('d.m.Y H:i') }}
+                                </small>
+                            @endif
                         </div>
                         <button type="submit" class="btn btn-primary">
                             {{ isset($dataTypeContent->id) ? 'Обновить' : 'Создать' }}
