@@ -10,16 +10,6 @@
                 <i class="voyager-plus"></i> <span>{{ __('voyager::generic.add_new') }}</span>
             </a>
         @endcan
-        @can('delete', app($dataType->model_name))
-            @include('voyager::partials.bulk-delete')
-        @endcan
-        @can('edit', app($dataType->model_name))
-            @if(!empty($dataType->order_column) && !empty($dataType->order_display_column))
-                <a href="{{ route('voyager.'.$dataType->slug.'.order') }}" class="btn btn-primary btn-add-new">
-                    <i class="voyager-list"></i> <span>{{ __('voyager::bread.order') }}</span>
-                </a>
-            @endif
-        @endcan
         <div class="d-flex align-items-center gap-2" style="margin-bottom: 15px;">
             @can('delete', app($dataType->model_name))
                 @include('voyager::partials.bulk-delete')
@@ -31,6 +21,13 @@
                 </button>
             </form>
         </div>
+        @can('edit', app($dataType->model_name))
+            @if(!empty($dataType->order_column) && !empty($dataType->order_display_column))
+                <a href="{{ route('voyager.'.$dataType->slug.'.order') }}" class="btn btn-primary btn-add-new">
+                    <i class="voyager-list"></i> <span>{{ __('voyager::bread.order') }}</span>
+                </a>
+            @endif
+        @endcan
         @foreach($actions as $action)
             @if (method_exists($action, 'massAction'))
                 @include('voyager::bread.partials.actions', ['action' => $action, 'data' => null])
