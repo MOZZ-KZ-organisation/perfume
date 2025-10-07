@@ -30,10 +30,8 @@
                 @include('voyager::bread.partials.actions', ['action' => $action, 'data' => null])
             @endif
         @endforeach
-        <form id="massBonusForm" method="POST" action="{{ route('voyager.users.massBonus') }}" style="margin-bottom: 15px;">
-            @csrf
-            <input type="hidden" name="user_ids[]" class="selected_ids">
-            <button type="submit" class="btn btn-success" id="massBonusButton" disabled>
+        <form id="massBonusForm" style="margin-bottom: 15px;">
+            <button type="button" class="btn btn-success" id="openMassBonusModal" disabled>
                 <i class="voyager-gift"></i> Начислить бонусы выбранным
             </button>
         </form>
@@ -310,6 +308,46 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
+    <!-- Modal: Массовое начисление бонусов -->
+    <div class="modal fade" id="massBonusModal" tabindex="-1" role="dialog" aria-labelledby="massBonusModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <form id="massBonusModalForm" method="POST" action="{{ route('voyager.users.massBonus') }}">
+            @csrf
+            <div class="modal-header">
+            <h4 class="modal-title" id="massBonusModalLabel">
+                <i class="voyager-gift"></i> Начислить бонусы выбранным пользователям
+            </h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            </div>
+            <div class="modal-body">
+            <input type="hidden" name="user_ids[]" class="selected_ids">
+
+            <div class="form-group">
+                <label for="bonus-amount">Сумма бонуса</label>
+                <input type="number" name="amount" id="bonus-amount" class="form-control" required placeholder="Введите сумму">
+            </div>
+
+            <div class="form-group">
+                <label for="bonus-reason">Причина</label>
+                <input type="text" name="reason" id="bonus-reason" class="form-control" required placeholder="Например: Активность или подарок">
+            </div>
+
+            <div class="form-group">
+                <label for="bonus-days">Срок действия (в днях)</label>
+                <input type="number" name="days_valid" id="bonus-days" class="form-control" required value="30">
+            </div>
+            </div>
+            <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
+            <button type="submit" class="btn btn-success">Начислить</button>
+            </div>
+        </form>
+        </div>
+    </div>
+    </div>
 @stop
 @section('css')
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
@@ -382,15 +420,15 @@
                 }
             });
             $('.selected_ids').val(ids);
-            $('#massBonusButton').prop('disabled', ids.length === 0);
+            $('#openMassBonusModal').prop('disabled', ids.length === 0);
         });
-        $('#massBonusForm').on('submit', function(e) {
+        $('#openMassBonusModal').on('click', function() {
             const ids = $('.selected_ids').val();
             if (!ids || ids.length === 0) {
-                e.preventDefault();
                 alert('Выберите хотя бы одного пользователя!');
                 return false;
             }
+            $('#massBonusModal').modal('show');
         });
     </script>
 @stop
