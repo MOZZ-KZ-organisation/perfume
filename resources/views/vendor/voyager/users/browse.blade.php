@@ -20,21 +20,22 @@
                 </a>
             @endif
         @endcan
-        @can('delete', app($dataType->model_name))
-            @if($usesSoftDeletes)
-                <input type="checkbox" @if ($showSoftDeleted) checked @endif id="show_soft_deletes" data-toggle="toggle" data-on="{{ __('voyager::bread.soft_deletes_off') }}" data-off="{{ __('voyager::bread.soft_deletes_on') }}">
-            @endif
-        @endcan
+        <div class="d-flex align-items-center gap-2" style="margin-bottom: 15px;">
+            @can('delete', app($dataType->model_name))
+                @include('voyager::partials.bulk-delete')
+            @endcan
+
+            <form id="massBonusForm" class="mb-0">
+                <button type="button" class="btn btn-success" id="openMassBonusModal" disabled>
+                    <i class="voyager-gift"></i> Начислить бонусы выбранным
+                </button>
+            </form>
+        </div>
         @foreach($actions as $action)
             @if (method_exists($action, 'massAction'))
                 @include('voyager::bread.partials.actions', ['action' => $action, 'data' => null])
             @endif
         @endforeach
-        <form id="massBonusForm" style="margin-bottom: 15px;">
-            <button type="button" class="btn btn-success" id="openMassBonusModal" disabled>
-                <i class="voyager-gift"></i> Начислить бонусы выбранным
-            </button>
-        </form>
         @include('voyager::multilingual.language-selector')
     </div>
 @stop
