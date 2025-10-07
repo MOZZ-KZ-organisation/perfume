@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MassBonusRequest;
 use App\Models\BonusTransaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -109,6 +110,37 @@ class BTransactionAdminController extends VoyagerBaseController
             ->route('voyager.bonus-transactions.index', ['user_id' => $firstUserId])
             ->with([
                 'message'    => 'Выбранные бонусы успешно удалены и списаны со счетов пользователей.',
+                'alert-type' => 'success',
+            ]);
+    }
+
+    public function massStore(MassBonusRequest $request)
+    {
+        $userIds = $request->input('user_ids');
+        $amount = $request->input('amount');
+        $reason = $request->input('reason');
+        $expireAt = Carbon::now()->addDays($request->input('days_valid'));
+        if (in_array('all', $userIds)) {
+            $users = User::all();
+        } else {
+            $users = User::whereIn('id', $userIds)->get();
+        }
+        foreach ($users as $user) {
+            BonusTransaction::create([
+                'user_id'   => $user->id,
+                'type'      => 'promo',
+                'amount'    => $amount,
+                'reason'    => $reason,
+                'expire_at' => $expireAt,
+            ]);
+            $user->promo_bonus += $amount;
+            $user->promo_bonus_expire_at = $expireAt;
+            $user->save();
+        }
+        return redirect()
+            ->route('voyager.bonus-transactions.index')
+            ->with([
+                'message'    => 'Бонусы успешно начислены выбранным пользователям.',
                 'alert-type' => 'success',
             ]);
     }
