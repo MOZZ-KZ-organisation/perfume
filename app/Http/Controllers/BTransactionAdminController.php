@@ -116,8 +116,11 @@ class BTransactionAdminController extends VoyagerBaseController
 
     public function massStore(MassBonusRequest $request)
     {
-        dd($request->all());
-        $userIds = $request->input('user_ids');
+        $userIds = collect($request->input('user_ids'))
+            ->flatMap(fn($ids) => explode(',', $ids))
+            ->filter()
+            ->map('trim')
+            ->toArray();
         $amount = $request->input('amount');
         $reason = $request->input('reason');
         $expireAt = Carbon::now()->addDays((int) $request->input('days_valid'));
