@@ -1,7 +1,5 @@
 @extends('voyager::master')
-
 @section('page_title', __('voyager::generic.'.(isset($dataTypeContent->id) ? 'edit' : 'add')) . ' ' . $dataType->display_name_singular)
-
 @section('content')
 <div class="page-content container-fluid">
     <div class="row">
@@ -13,16 +11,16 @@
                         @if(isset($dataTypeContent->id))
                             @method('PUT')
                         @endif
-
                         @php
-                            $userId = request('user_id', $dataTypeContent->user_id ?? null);
+                            $singleUser = request('user_id') ? App\Models\User::find(request('user_id')) : null;
                         @endphp
-
-                        @if($userId)
-                            {{-- Если user_id передан — скрытое поле --}}
-                            <input type="hidden" name="user_id" value="{{ $userId }}">
+                        @if($singleUser)
+                            <input type="hidden" name="user_id" value="{{ $singleUser->id }}">
+                            <div class="form-group">
+                                <label>Пользователь</label>
+                                <input type="text" class="form-control" value="{{ $singleUser->name }}" disabled>
+                            </div>
                         @else
-                            {{-- Если не передан — показываем поле выбора --}}
                             <div class="form-group">
                                 <label for="user_id">Пользователь</label>
                                 <select name="user_id" id="user_id" class="form-control select2" required>
@@ -36,31 +34,25 @@
                                 </select>
                             </div>
                         @endif
-
                         <input type="hidden" name="type" value="promo">
-
                         <div class="form-group">
                             <label for="amount">Сумма бонуса</label>
                             <input type="number" step="0.01" name="amount" class="form-control"
                                    value="{{ old('amount', $dataTypeContent->amount ?? '') }}" required>
                         </div>
-
                         <div class="form-group">
                             <label for="reason">Причина начисления</label>
                             <input type="text" name="reason" class="form-control"
                                    value="{{ old('reason', $dataTypeContent->reason ?? '') }}" required>
                         </div>
-
                         <div class="form-group">
                             <label for="days_valid">Срок действия (в днях)</label>
                             <input type="number" min="1" name="days_valid" class="form-control"
                                    value="{{ old('days_valid') }}" required>
                         </div>
-
                         <button type="submit" class="btn btn-primary">
                             {{ isset($dataTypeContent->id) ? 'Обновить' : 'Создать' }}
                         </button>
-
                         <a href="{{ route('voyager.'.$dataType->slug.'.index') }}" class="btn btn-default">
                             Отмена
                         </a>
@@ -71,7 +63,6 @@
     </div>
 </div>
 @stop
-
 @section('javascript')
 <script>
     $(document).ready(function() {
