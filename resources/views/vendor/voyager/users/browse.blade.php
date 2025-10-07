@@ -1,7 +1,5 @@
 @extends('voyager::master')
-
 @section('page_title', __('voyager::generic.viewing').' '.$dataType->getTranslatedAttribute('display_name_plural'))
-
 @section('page_header')
     <div class="container-fluid">
         <h1 class="page-title">
@@ -32,10 +30,16 @@
                 @include('voyager::bread.partials.actions', ['action' => $action, 'data' => null])
             @endif
         @endforeach
+        <form id="massBonusForm" method="POST" action="{{ route('voyager.users.massBonus') }}" style="margin-bottom: 15px;">
+            @csrf
+            <input type="hidden" name="user_ids[]" class="selected_ids">
+            <button type="submit" class="btn btn-success" id="massBonusButton" disabled>
+                <i class="voyager-gift"></i> Начислить бонусы выбранным
+            </button>
+        </form>
         @include('voyager::multilingual.language-selector')
     </div>
 @stop
-
 @section('content')
     <div class="page-content browse container-fluid">
         @include('voyager::alerts')
@@ -129,11 +133,9 @@
                                                     @include('voyager::formfields.relationship', ['view' => 'browse','options' => $row->details])
                                                 @elseif($row->type == 'select_multiple')
                                                     @if(property_exists($row->details, 'relationship'))
-
                                                         @foreach($data->{$row->field} as $item)
                                                             {{ $item->{$row->field} }}
                                                         @endforeach
-
                                                     @elseif(property_exists($row->details, 'options'))
                                                         @if (!empty(json_decode($data->{$row->field})))
                                                             @foreach(json_decode($data->{$row->field}) as $item)
@@ -145,7 +147,6 @@
                                                             {{ __('voyager::generic.none') }}
                                                         @endif
                                                     @endif
-
                                                     @elseif($row->type == 'multiple_checkbox' && property_exists($row->details, 'options'))
                                                         @if (@count(json_decode($data->{$row->field}, true)) > 0)
                                                             @foreach(json_decode($data->{$row->field}) as $item)
@@ -156,11 +157,8 @@
                                                         @else
                                                             {{ __('voyager::generic.none') }}
                                                         @endif
-
                                                 @elseif(($row->type == 'select_dropdown' || $row->type == 'radio_btn') && property_exists($row->details, 'options'))
-
                                                     {!! $row->details->options->{$data->{$row->field}} ?? '' !!}
-
                                                 @elseif($row->type == 'date' || $row->type == 'timestamp')
                                                     @if ( property_exists($row->details, 'format') && !is_null($data->{$row->field}) )
                                                         {{ \Carbon\Carbon::parse($data->{$row->field})->format('Y-m-d H:i:s') }}
@@ -294,8 +292,6 @@
             </div>
         </div>
     </div>
-
-    {{-- Single delete modal --}}
     <div class="modal modal-danger fade" tabindex="-1" id="delete_modal" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -315,15 +311,12 @@
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
 @stop
-
 @section('css')
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
     <link rel="stylesheet" href="{{ voyager_asset('lib/css/responsive.dataTables.min.css') }}">
 @endif
 @stop
-
 @section('javascript')
-    <!-- DataTables -->
     @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
         <script src="{{ voyager_asset('lib/js/dataTables.responsive.min.js') }}"></script>
     @endif
@@ -345,10 +338,8 @@
                     minimumResultsForSearch: Infinity
                 });
             @endif
-
             @if ($isModelTranslatable)
                 $('.side-body').multilingual();
-                //Reinitialise the multilingual features when they change tab
                 $('#dataTable').on('draw.dt', function(){
                     $('.side-body').data('multilingual').init();
                 })
@@ -357,14 +348,11 @@
                 $('input[name="row_id"]').prop('checked', $(this).prop('checked')).trigger('change');
             });
         });
-
-
         var deleteFormAction;
         $('td').on('click', '.delete', function (e) {
             $('#delete_form')[0].action = '{{ route('voyager.'.$dataType->slug.'.destroy', '__id') }}'.replace('__id', $(this).data('id'));
             $('#delete_modal').modal('show');
         });
-
         @if($usesSoftDeletes)
             @php
                 $params = [
@@ -382,19 +370,27 @@
                     }else{
                         $('#dataTable').before('<a id="redir" href="{{ (route('voyager.'.$dataType->slug.'.index', array_merge($params, ['showSoftDeleted' => 0]), true)) }}"></a>');
                     }
-
                     $('#redir')[0].click();
                 })
             })
         @endif
         $('input[name="row_id"]').on('change', function () {
-            var ids = [];
+            let ids = [];
             $('input[name="row_id"]').each(function() {
                 if ($(this).is(':checked')) {
                     ids.push($(this).val());
                 }
             });
             $('.selected_ids').val(ids);
+            $('#massBonusButton').prop('disabled', ids.length === 0);
+        });
+        $('#massBonusForm').on('submit', function(e) {
+            const ids = $('.selected_ids').val();
+            if (!ids || ids.length === 0) {
+                e.preventDefault();
+                alert('Выберите хотя бы одного пользователя!');
+                return false;
+            }
         });
     </script>
 @stop

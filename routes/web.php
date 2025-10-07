@@ -7,5 +7,5 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::post('bonus-transactions/mass-store', [BTransactionAdminController::class, 'massStore'])
-    ->name('voyager.bonus-transactions.massStore');
+Route::post('admin/users/bonus', [BTransactionAdminController::class, 'massStore'])
+    ->name('voyager.users.massBonus');
