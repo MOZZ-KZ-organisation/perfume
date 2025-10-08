@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -17,8 +18,9 @@ class GiveBirthdayBonus extends Command
         $today = Carbon::now()->format('m-d'); // месяц-день
         $users = User::whereRaw("DATE_FORMAT(birth_date, '%m-%d') = ?", [$today])->get();
         foreach ($users as $user) {
-            $bonusAmount = 5000;
-            $expireAt = Carbon::now()->addDays(30);
+            $bonusAmount = BonusSetting::getValue('birthday_bonus');
+            $days = BonusSetting::getDays('birthday_bonus');
+            $expireAt = Carbon::now()->addDays($days);
             // начисляем бонус
             $user->promo_bonus += $bonusAmount;
             $user->promo_bonus_expire_at = $expireAt;

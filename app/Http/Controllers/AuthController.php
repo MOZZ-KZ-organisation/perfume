@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\BonusResource;
 use App\Http\Resources\UserResource;
+use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -32,8 +33,9 @@ class AuthController extends Controller
             'avatar'     => $avatarPath,
         ]);
         // 🎁 Бонус за регистрацию
-        $bonusAmount = 3000;
-        $expireAt = Carbon::now()->addDays(30);
+        $bonusAmount = BonusSetting::getValue('registration_bonus');
+        $days = BonusSetting::getDays('registration_bonus');
+        $expireAt = Carbon::now()->addDays($days);
         // увеличиваем баланс
         $user->promo_bonus += $bonusAmount;
         $user->promo_bonus_expire_at = $expireAt;
