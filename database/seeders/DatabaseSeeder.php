@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BonusSetting;
 use App\Models\Collection;
 use App\Models\LoyaltyLevel;
 use App\Models\PickupPoint;
@@ -14,6 +15,26 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $settings = [
+            [
+                'key_name' => 'registration_bonus',
+                'value' => 3000.00,
+                'days_valid' => 30,
+                'description' => 'Бонус за регистрацию в приложении',
+            ],
+            [
+                'key_name' => 'birthday_bonus',
+                'value' => 5000.00,
+                'days_valid' => 30,
+                'description' => 'Бонус на день рождения пользователя',
+            ],
+        ];
+        foreach ($settings as $setting) {
+            BonusSetting::updateOrCreate(
+                ['key_name' => $setting['key_name']],
+                $setting
+            );
+        }
         PickupPoint::create([
             'name'    => 'Kaspi Red Point',
             'address' => 'ул. Абая 25'
