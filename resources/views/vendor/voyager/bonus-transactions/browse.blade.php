@@ -1,7 +1,5 @@
 @extends('voyager::master')
-
 @section('page_title', __('voyager::generic.viewing').' '.$dataType->getTranslatedAttribute('display_name_plural'))
-
 @section('page_header')
     <div class="container-fluid">
         <h1 class="page-title">
@@ -27,6 +25,9 @@
                 <input type="checkbox" @if ($showSoftDeleted) checked @endif id="show_soft_deletes" data-toggle="toggle" data-on="{{ __('voyager::bread.soft_deletes_off') }}" data-off="{{ __('voyager::bread.soft_deletes_on') }}">
             @endif
         @endcan
+        <a href="{{ route('bonus-settings.index') }}" class="btn btn-warning btn-add-new">
+            <i class="voyager-gift"></i> <span>Настройка бонусов</span>
+        </a>
         @foreach($actions as $action)
             @if (method_exists($action, 'massAction'))
                 @include('voyager::bread.partials.actions', ['action' => $action, 'data' => null])
@@ -35,7 +36,6 @@
         @include('voyager::multilingual.language-selector')
     </div>
 @stop
-
 @section('content')
     <div class="page-content browse container-fluid">
         @include('voyager::alerts')
@@ -153,8 +153,6 @@
             </div>
         </div>
     </div>
-
-    {{-- Single delete modal --}}
     <div class="modal modal-danger fade" tabindex="-1" id="delete_modal" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -174,15 +172,12 @@
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
 @stop
-
 @section('css')
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
     <link rel="stylesheet" href="{{ voyager_asset('lib/css/responsive.dataTables.min.css') }}">
 @endif
 @stop
-
 @section('javascript')
-    <!-- DataTables -->
     @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
         <script src="{{ voyager_asset('lib/js/dataTables.responsive.min.js') }}"></script>
     @endif
@@ -204,10 +199,8 @@
                     minimumResultsForSearch: Infinity
                 });
             @endif
-
             @if ($isModelTranslatable)
                 $('.side-body').multilingual();
-                //Reinitialise the multilingual features when they change tab
                 $('#dataTable').on('draw.dt', function(){
                     $('.side-body').data('multilingual').init();
                 })
