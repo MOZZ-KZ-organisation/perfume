@@ -61,8 +61,8 @@
                                    value="{{ old('days_valid', $daysValid) }}" required>
                             @if(isset($dataTypeContent->expire_at))
                                 <small class="text-muted">
-                                    Создано: {{ \Carbon\Carbon::parse($dataTypeContent->created_at)->format('d.m.Y H:i') }},
-                                    истекает: {{ \Carbon\Carbon::parse($dataTypeContent->expire_at)->format('d.m.Y H:i') }}
+                                    Создано: {{ \Carbon\Carbon::parse($dataTypeContent->created_at)->format('d.m.Y') }},
+                                    истекает: {{ \Carbon\Carbon::parse($dataTypeContent->expire_at)->format('d.m.Y') }}
                                 </small>
                             @endif
                         </div>

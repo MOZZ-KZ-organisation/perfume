@@ -65,7 +65,9 @@ class BTransactionAdminController extends VoyagerBaseController
         $transaction->update([
             'amount' => $request->input('amount'),
             'reason' => $request->input('reason'),
-            'expire_at' => $days > 0 ? Carbon::now()->addDays($days) : null,
+            'expire_at' => $days > 0 
+                ? Carbon::parse($transaction->created_at)->addDays($days) 
+                : null,
         ]);
         if ($user) {
             $difference = $transaction->amount - $oldAmount;
