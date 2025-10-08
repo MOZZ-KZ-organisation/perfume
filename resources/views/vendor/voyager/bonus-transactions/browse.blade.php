@@ -25,7 +25,7 @@
                 <input type="checkbox" @if ($showSoftDeleted) checked @endif id="show_soft_deletes" data-toggle="toggle" data-on="{{ __('voyager::bread.soft_deletes_off') }}" data-off="{{ __('voyager::bread.soft_deletes_on') }}">
             @endif
         @endcan
-        <a href="{{ route('voyager.bonus-settings.index') }}" class="btn btn-warning btn-add-new">
+        <a href="{{ route('voyager.bonus-settings.index') }}" class="btn btn-secondary btn-add-new">
             <i class="voyager-gift"></i> <span>Настройка бонусов</span>
         </a>
         @foreach($actions as $action)
