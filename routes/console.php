@@ -1,5 +1,7 @@
 <?php
 
+use App\Jobs\SendPushNotificationJob;
+use App\Models\PushNotification;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -9,3 +11,12 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('bonus:birthday')->dailyAt('00:10');
+
+Schedule::call(function () {
+    $notifications = PushNotification::where('is_sent', false)
+        ->where('scheduled_at', '<=', now())
+        ->get();
+    foreach ($notifications as $notification) {
+        dispatch(new SendPushNotificationJob($notification));
+    }
+})->everyMinute();

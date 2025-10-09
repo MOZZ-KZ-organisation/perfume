@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeviceTokenRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\BonusResource;
@@ -72,5 +73,12 @@ class AuthController extends Controller
     public function myBonuses()
     {
         return new BonusResource(auth()->user());
+    }
+
+    public function saveDeviceToken(DeviceTokenRequest $request)
+    {
+        $user = auth()->user();
+        $user->update(['device_token' => $request->device_token]);
+        return response()->json(['message' => 'FCM token saved successfully']);
     }
 }

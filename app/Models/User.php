@@ -17,7 +17,7 @@ class User extends Authenticatable
         'birth_date', 'avatar',
         'cash_bonus', 'promo_bonus',
         'cash_bonus_expire_at', 'promo_bonus_expire_at',
-        'total_spent',
+        'total_spent', 'device_token',
     ];
 
     protected $hidden = [

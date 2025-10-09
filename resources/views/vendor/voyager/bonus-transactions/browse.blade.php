@@ -26,7 +26,7 @@
             @endif
         @endcan
         <a href="{{ route('voyager.bonus-settings.index') }}" class="btn btn-primary btn-add-new">
-            <i class="voyager-gift"></i> <span>Настройка бонусов</span>
+            <i class="voyager-gift"></i> <span>Настройки бонусов</span>
         </a>
         @foreach($actions as $action)
             @if (method_exists($action, 'massAction'))
