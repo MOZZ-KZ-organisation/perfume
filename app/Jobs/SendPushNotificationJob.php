@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
+use Google\Client;
 
 class SendPushNotificationJob implements ShouldQueue
 {
@@ -23,26 +24,36 @@ class SendPushNotificationJob implements ShouldQueue
 
     public function handle()
     {
-        $query = User::query()->whereNotNull('device_token');
-        $users = $query->pluck('device_token')->toArray();
+        $users = User::query()
+            ->whereNotNull('device_token')->pluck('device_token')->toArray();
         if (empty($users)) {
             return;
         }
-        $fcmKey = config('services.fcm.server_key');
+        $client = new Client();
+        $client->setAuthConfig(storage_path('app/firebase-service-account.json'));
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+        $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
+        $projectId = config('services.fcm.project_id');
         foreach ($users as $token) {
-            Http::withHeaders([
-                'Authorization' => 'key=' . $fcmKey,
-                'Content-Type'  => 'application/json',
-            ])->post('https://fcm.googleapis.com/fcm/send', [
-                'to' => $token,
-                'notification' => [
-                    'title' => $this->notification->title,
-                    'body'  => $this->notification->body,
-                ],
-                'data' => [
-                    'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                ],
-            ]);
+            $response = Http::withToken($accessToken)
+                ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
+                    'message' => [
+                        'token' => $token,
+                        'notification' => [
+                            'title' => $this->notification->title,
+                            'body'  => $this->notification->body,
+                        ],
+                        'data' => [
+                            'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        ],
+                    ],
+                ]);
+            if ($response->failed()) {
+                \Log::error('FCM send failed', [
+                    'token' => $token,
+                    'response' => $response->json(),
+                ]);
+            }
         }
         $this->notification->update(['is_sent' => true]);
     }
