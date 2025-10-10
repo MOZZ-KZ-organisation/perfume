@@ -23,8 +23,10 @@ class AdminAnalyticsController extends Controller
         $repeatClients = User::whereHas('orders', fn($q) => $q->groupBy('user_id')->havingRaw('count(*) > 1'))->count();
 
         // Бонусы
-        $bonusGiven = BonusTransaction::where('type', 'credit')->sum('amount');
-        $bonusSpent = abs(BonusTransaction::where('type', 'debit')->sum('amount'));
+        $promoBonusGiven = BonusTransaction::where('type', 'promo')->sum('amount');
+        $cashBonusGiven = Order::where('status', '!=', 'cancelled')->sum('cashback_earned');
+        $bonusGiven = $promoBonusGiven + $cashBonusGiven;
+        $bonusSpent = (float) Order::where('status', '!=', 'cancelled')->sum('bonus_used');
         $activeBalance = User::sum(DB::raw('cash_bonus + promo_bonus'));
 
         // Сегменты клиентов
