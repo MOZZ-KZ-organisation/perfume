@@ -12,3 +12,8 @@ Route::post('admin/users/bonus', [BTransactionAdminController::class, 'massStore
     ->name('voyager.users.massBonus');
 
 Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name('voyager.analytics');
+
+
+Route::group(['prefix' => 'admin'], function () {
+    Voyager::routes();
+});

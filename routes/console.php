@@ -20,3 +20,5 @@ Schedule::call(function () {
         dispatch(new SendPushNotificationJob($notification));
     }
 })->everyMinute();
+
+Schedule::command('segments:update')->daily();
