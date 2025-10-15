@@ -39,7 +39,7 @@ class UpdateUserSegments extends Command
             $productIds = $segment->products->pluck('id')->toArray();
             if (!empty($productIds)) {
                 $query->whereHas('orders.products', function ($q) use ($productIds) {
-                    $q->whereIn('products.id', $productIds);
+                    $q->whereIn('product_id', $productIds);
                 });
             }
             $userIds = $query->pluck('id');
