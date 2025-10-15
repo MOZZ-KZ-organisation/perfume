@@ -13,6 +13,7 @@ class AdminAnalyticsController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
         // ===== KPI =====
         $orders = Order::where('status', '!=', 'cancelled');
         $totalRevenue = $orders->sum('paid_money');
@@ -40,6 +41,7 @@ class AdminAnalyticsController extends Controller
         }
 
         return view('vendor.voyager.analytics.index', compact(
+            'user',
             'totalRevenue',
             'averageCheck',
             'totalOrders',
