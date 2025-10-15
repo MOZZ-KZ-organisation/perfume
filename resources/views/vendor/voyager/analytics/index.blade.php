@@ -75,7 +75,7 @@
 
     // Фиксируем круг (соотношение сторон 1:1)
     ctx.style.width = '100%';
-    ctx.style.height = '300px';
+    ctx.style.height = '450px';
     ctx.style.maxWidth = '300px';
     ctx.style.margin = '0 auto';
     ctx.style.display = 'block';
@@ -139,7 +139,7 @@
         div.innerHTML = `
             <div style="width:14px; height:14px; border-radius:3px; background:${colors[i]};"></div>
             <span style="font-size:14px;">
-                <strong>${label}</strong> — ${segmentValues[i]} (${segmentPercents[i]}%)
+                <strong>${label}</strong> — ${segmentValues[i]}
             </span>
         `;
         legendContainer.appendChild(div);
