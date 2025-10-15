@@ -68,11 +68,17 @@
     const segmentLabels = {!! json_encode(array_keys($segmentsData)) !!};
     const segmentValues = {!! json_encode(array_values($segmentsData)) !!};
 
-    // Рассчитываем проценты
     const totalUsers = segmentValues.reduce((a, b) => a + b, 0);
     const segmentPercents = segmentValues.map(v => ((v / totalUsers) * 100).toFixed(1));
 
     const ctx = document.getElementById('segmentsChart');
+
+    // Фиксируем круг (соотношение сторон 1:1)
+    ctx.style.width = '100%';
+    ctx.style.height = '300px';
+    ctx.style.maxWidth = '300px';
+    ctx.style.margin = '0 auto';
+    ctx.style.display = 'block';
 
     new Chart(ctx, {
         type: 'pie',
@@ -86,7 +92,8 @@
         },
         options: {
             responsive: true,
-            maintainAspectRatio: false,
+            maintainAspectRatio: true,
+            aspectRatio: 1,
             plugins: {
                 datalabels: {
                     color: '#fff',
@@ -97,7 +104,7 @@
                     }
                 },
                 legend: {
-                    display: false // отключаем стандартную легенду
+                    display: false
                 },
                 tooltip: {
                     callbacks: {
@@ -114,13 +121,13 @@
         plugins: [ChartDataLabels]
     });
 
-    // Кастомная легенда под диаграммой
+    // Легенда — в столбик по центру
     const legendContainer = document.createElement('div');
-    legendContainer.style.marginTop = '10px';
+    legendContainer.style.marginTop = '15px';
     legendContainer.style.display = 'flex';
-    legendContainer.style.flexWrap = 'wrap';
-    legendContainer.style.justifyContent = 'center';
-    legendContainer.style.gap = '10px';
+    legendContainer.style.flexDirection = 'column';
+    legendContainer.style.alignItems = 'center';
+    legendContainer.style.gap = '8px';
 
     const colors = ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1'];
 
@@ -128,7 +135,7 @@
         const div = document.createElement('div');
         div.style.display = 'flex';
         div.style.alignItems = 'center';
-        div.style.gap = '6px';
+        div.style.gap = '8px';
         div.innerHTML = `
             <div style="width:14px; height:14px; border-radius:3px; background:${colors[i]};"></div>
             <span style="font-size:14px;">
