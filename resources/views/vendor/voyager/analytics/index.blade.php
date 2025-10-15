@@ -65,8 +65,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 <script>
-    const segmentLabels = {!! json_encode(array_keys($segments)) !!};
-    const segmentValues = {!! json_encode(array_values($segments)) !!};
+    const segmentLabels = {!! json_encode(array_keys($segmentsData)) !!};
+    const segmentValues = {!! json_encode(array_values($segmentsData)) !!};
 
     // Рассчитываем проценты
     const totalUsers = segmentValues.reduce((a, b) => a + b, 0);
@@ -114,7 +114,7 @@
         plugins: [ChartDataLabels]
     });
 
-    // Отрисовываем кастомную легенду с цветами, числами и процентами
+    // Кастомная легенда под диаграммой
     const legendContainer = document.createElement('div');
     legendContainer.style.marginTop = '10px';
     legendContainer.style.display = 'flex';
