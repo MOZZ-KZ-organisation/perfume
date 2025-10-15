@@ -36,9 +36,10 @@ class UpdateUserSegments extends Command
                 $query->where('gender', $segment->gender);
             }
             // Покупали конкретные товары
-            if (!empty($segment->product_ids)) {
-                $query->whereHas('orders.products', function ($q) use ($segment) {
-                    $q->whereIn('product_id', $segment->product_ids);
+            $productIds = $segment->products->pluck('id')->toArray();
+            if (!empty($productIds)) {
+                $query->whereHas('orders.products', function ($q) use ($productIds) {
+                    $q->whereIn('products.id', $productIds);
                 });
             }
             $userIds = $query->pluck('id');
