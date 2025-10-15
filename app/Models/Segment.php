@@ -23,4 +23,9 @@ class Segment extends Model
     {
         return $this->belongsToMany(User::class);
     }
+
+    public function productIds()
+    {
+        return $this->belongsToMany(Product::class, 'products', 'id', 'id');
+    }
 }
