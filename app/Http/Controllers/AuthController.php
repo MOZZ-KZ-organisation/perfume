@@ -31,6 +31,7 @@ class AuthController extends Controller
             'phone'      => $data['phone'],
             'password'   => Hash::make($data['password']),
             'birth_date' => $data['birth_date'] ?? null,
+            'gender'     => $data['gender'] ?? null,
             'avatar'     => $avatarPath,
         ]);
         // 🎁 Бонус за регистрацию

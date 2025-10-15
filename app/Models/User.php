@@ -14,7 +14,7 @@ class User extends \TCG\Voyager\Models\User
 
     protected $fillable = [
         'name', 'email', 'phone', 'password',
-        'birth_date', 'avatar',
+        'birth_date', 'gender', 'avatar',
         'cash_bonus', 'promo_bonus',
         'cash_bonus_expire_at', 'promo_bonus_expire_at',
         'total_spent', 'device_token',

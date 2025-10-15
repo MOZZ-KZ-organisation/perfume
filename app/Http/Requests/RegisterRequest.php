@@ -14,12 +14,13 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|unique:users,email',
-            'phone'    => ['required', 'string', 'max:20', 'unique:users'],
-            'password' => 'required|string|min:8|confirmed',
-            'birth_date' => 'nullable|date',
-            'avatar'     => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
+            'name'        => 'required|string|max:255',
+            'email'       => 'required|string|email|unique:users,email',
+            'phone'       => ['required', 'string', 'max:20', 'unique:users'],
+            'password'    => 'required|string|min:8|confirmed',
+            'birth_date'  => 'nullable|date',
+            'gender'      => 'nullable|in:male,female,other',
+            'avatar'      => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
         ];
     }
 }

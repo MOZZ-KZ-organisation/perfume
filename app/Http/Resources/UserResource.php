@@ -15,8 +15,9 @@ class UserResource extends JsonResource
             'name'        => $this->name,
             'email'       => $this->email,
             'phone'       => $this->phone,
-            'birth_date'  => $this->birth_date ? $this->birth_date->toDateString() : null,
-            'avatar_url'  => url(Storage::url($this->avatar)),
+            'birth_date'  => $this->birth_date?->toDateString(),
+            'gender'      => $this->gender,
+            'avatar_url'  => $this->avatar ? url(Storage::url($this->avatar)) : null,
         ];
     }
 }
