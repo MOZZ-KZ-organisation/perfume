@@ -29,4 +29,9 @@ class Product extends Model
             ->withPivot('quantity', 'price')
             ->withTimestamps();
     }
+
+    public function segments()
+    {
+        return $this->belongsToMany(Segment::class, 'segment_product', 'product_id', 'segment_id');
+    }
 }

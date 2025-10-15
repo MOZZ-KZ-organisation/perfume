@@ -12,7 +12,6 @@ class Segment extends Model
         'min_total_spent',
         'min_age',
         'gender',
-        'product_ids',
     ];
 
     protected $casts = [
@@ -24,8 +23,8 @@ class Segment extends Model
         return $this->belongsToMany(User::class);
     }
 
-    public function productIds()
+    public function products()
     {
-        return $this->belongsToMany(Product::class, 'products', 'id', 'id');
+        return $this->belongsToMany(Product::class, 'segment_product', 'segment_id', 'product_id');
     }
 }

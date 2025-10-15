@@ -15,7 +15,6 @@ return new class extends Migration
             $table->integer('min_total_spent')->nullable(); // сумма всех покупок больше X
             $table->integer('min_age')->nullable(); // возраст больше X
             $table->enum('gender', ['all', 'male', 'female'])->default('all');
-            $table->json('product_ids')->nullable(); // покупали определённые товары
             $table->timestamps();
         });
         Schema::create('segment_user', function (Blueprint $table) {
