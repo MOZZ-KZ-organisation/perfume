@@ -16,7 +16,7 @@
 </style>
 <div class="page-content container-fluid analytics-container">
     {{-- KPI блок --}}
-    <div class="row row-spacing">
+    <div class="row">
         <div class="col-md-3 mb-3">
             <div class="analytics-card">
                 <h6>Выручка</h6>
