@@ -63,31 +63,81 @@
 @endsection
 @section('javascript')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 <script>
-    const segments = {!! json_encode($segmentsData) !!};
+    const segmentLabels = {!! json_encode(array_keys($segments)) !!};
+    const segmentValues = {!! json_encode(array_values($segments)) !!};
+
+    // Рассчитываем проценты
+    const totalUsers = segmentValues.reduce((a, b) => a + b, 0);
+    const segmentPercents = segmentValues.map(v => ((v / totalUsers) * 100).toFixed(1));
+
     const ctx = document.getElementById('segmentsChart');
 
-    const chart = new Chart(ctx, {
+    new Chart(ctx, {
         type: 'pie',
         data: {
-            labels: Object.keys(segments),
+            labels: segmentLabels,
             datasets: [{
-                data: Object.values(segments),
-                backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#17a2b8','#6f42c1'],
+                data: segmentValues,
+                backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1'],
                 borderWidth: 1
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            onClick: (e, item) => {
-                if (item.length) {
-                    const segmentName = chart.data.labels[item[0].index];
-                    window.location.href = `/admin/segments?search=${encodeURIComponent(segmentName)}`;
+            plugins: {
+                datalabels: {
+                    color: '#fff',
+                    font: { weight: 'bold', size: 13 },
+                    formatter: (value) => {
+                        const percent = (value / totalUsers * 100).toFixed(1);
+                        return percent + '%';
+                    }
+                },
+                legend: {
+                    display: false // отключаем стандартную легенду
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed;
+                            const percent = (value / totalUsers * 100).toFixed(1);
+                            return `${label}: ${value} (${percent}%)`;
+                        }
+                    }
                 }
             }
-        }
+        },
+        plugins: [ChartDataLabels]
     });
+
+    // Отрисовываем кастомную легенду с цветами, числами и процентами
+    const legendContainer = document.createElement('div');
+    legendContainer.style.marginTop = '10px';
+    legendContainer.style.display = 'flex';
+    legendContainer.style.flexWrap = 'wrap';
+    legendContainer.style.justifyContent = 'center';
+    legendContainer.style.gap = '10px';
+
+    const colors = ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1'];
+
+    segmentLabels.forEach((label, i) => {
+        const div = document.createElement('div');
+        div.style.display = 'flex';
+        div.style.alignItems = 'center';
+        div.style.gap = '6px';
+        div.innerHTML = `
+            <div style="width:14px; height:14px; border-radius:3px; background:${colors[i]};"></div>
+            <span style="font-size:14px;">
+                <strong>${label}</strong> — ${segmentValues[i]} (${segmentPercents[i]}%)
+            </span>
+        `;
+        legendContainer.appendChild(div);
+    });
+
+    ctx.parentNode.appendChild(legendContainer);
 </script>
 @endsection
