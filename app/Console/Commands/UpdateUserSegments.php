@@ -15,23 +15,31 @@ class UpdateUserSegments extends Command
     {
         $segments = Segment::all();
         foreach ($segments as $segment) {
-            $conditions = $segment->conditions;
             $query = User::query();
-            // пример: не покупали более 60 дней
-            if (isset($conditions['last_purchase_days_ago'])) {
-                $days = (int) filter_var($conditions['last_purchase_days_ago'], FILTER_SANITIZE_NUMBER_INT);
+            if ($segment->days_without_purchase) {
+                $days = $segment->days_without_purchase;
                 $query->whereDoesntHave('orders', function ($q) use ($days) {
                     $q->where('created_at', '>', now()->subDays($days));
                 });
             }
-            // пример: потратили больше 100000
-            if (isset($conditions['total_spent'])) {
-                $amount = (int) filter_var($conditions['total_spent'], FILTER_SANITIZE_NUMBER_INT);
-                $query->where('total_spent', '>', $amount);
+            // Потратили больше X
+            if ($segment->min_total_spent) {
+                $query->where('total_spent', '>', $segment->min_total_spent);
             }
-            // пример: определённый пол
-            if (isset($conditions['gender'])) {
-                $query->where('gender', $conditions['gender']);
+            // Возраст
+            if ($segment->min_age) {
+                $date = now()->subYears($segment->min_age);
+                $query->where('birth_date', '<=', $date);
+            }
+            // Пол
+            if ($segment->gender !== 'all') {
+                $query->where('gender', $segment->gender);
+            }
+            // Покупали конкретные товары
+            if (!empty($segment->product_ids)) {
+                $query->whereHas('orders.products', function ($q) use ($segment) {
+                    $q->whereIn('product_id', $segment->product_ids);
+                });
             }
             $userIds = $query->pluck('id');
             $segment->users()->sync($userIds);

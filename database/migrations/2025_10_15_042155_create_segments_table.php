@@ -10,8 +10,12 @@ return new class extends Migration
     {
         Schema::create('segments', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); // например "Не покупали 60 дней"
-            $table->json('conditions'); // JSON с критериями
+            $table->string('name');
+            $table->integer('days_without_purchase')->nullable(); // не покупали X дней
+            $table->integer('min_total_spent')->nullable(); // сумма всех покупок больше X
+            $table->integer('min_age')->nullable(); // возраст больше X
+            $table->enum('gender', ['all', 'male', 'female'])->default('all');
+            $table->json('product_ids')->nullable(); // покупали определённые товары
             $table->timestamps();
         });
         Schema::create('segment_user', function (Blueprint $table) {

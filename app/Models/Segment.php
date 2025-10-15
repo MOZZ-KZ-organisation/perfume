@@ -6,10 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Segment extends Model
 {
-    protected $fillable = ['name', 'conditions'];
+    protected $fillable = [
+        'name',
+        'days_without_purchase',
+        'min_total_spent',
+        'min_age',
+        'gender',
+        'product_ids',
+    ];
 
     protected $casts = [
-        'conditions' => 'array',
+        'product_ids' => 'array',
     ];
 
     public function users()

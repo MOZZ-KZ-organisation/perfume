@@ -21,4 +21,4 @@ Schedule::call(function () {
     }
 })->everyMinute();
 
-Schedule::command('segments:update')->daily();
+Schedule::command('segments:update')->dailyAt('03:00');
