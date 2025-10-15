@@ -1,6 +1,5 @@
 @extends('voyager::master')
 @section('page_title', 'Аналитика')
-
 @section('content')
 <style>
     .analytics-container { padding: 20px 25px; }
@@ -15,10 +14,8 @@
     #segmentsChart { width: 100% !important; height: 220px !important; cursor: pointer; }
     .row-spacing { margin-bottom: 25px; }
 </style>
-
 <div class="page-content container-fluid analytics-container">
-
-    {{-- KPI --}}
+    {{-- KPI блок --}}
     <div class="row row-spacing">
         <div class="col-md-3 mb-3">
             <div class="analytics-card">
@@ -45,7 +42,6 @@
             </div>
         </div>
     </div>
-
     {{-- Бонусы и сегменты --}}
     <div class="row">
         <div class="col-md-4 mb-3">
@@ -65,7 +61,6 @@
     </div>
 </div>
 @endsection
-
 @section('javascript')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
