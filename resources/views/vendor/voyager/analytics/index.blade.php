@@ -11,7 +11,7 @@
     .analytics-card h3 { margin: 0; font-size: 22px; font-weight: 600; color: #333; }
     .bonus-card { text-align: left; }
     .bonus-card p { margin: 5px 0; font-size: 15px; }
-    #segmentsChart { width: 100% !important; height: 220px !important; cursor: pointer; }
+    #segmentsChart { width: 100% !important; height: 300px !important; cursor: pointer; }
     .row-spacing { margin-bottom: 25px; }
 </style>
 <div class="page-content container-fluid analytics-container">
