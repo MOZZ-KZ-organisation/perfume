@@ -45,6 +45,11 @@ class UserAddressController extends Controller
 
     public function massPush(MassPushRequest $request)
     {
+        $userIds = collect($request->input('user_ids'))
+            ->flatMap(fn($ids) => explode(',', $ids))
+            ->filter()
+            ->map('trim')
+            ->toArray();
         $notification = PushNotification::create([
             'title'        => $request->title,
             'body'         => $request->body,
@@ -53,7 +58,7 @@ class UserAddressController extends Controller
         ]);
         dispatch(new SendPushNotificationJob(
             $notification,
-            $request->user_ids
+            $userIds
         ));
         return back()->with([
             'message' => 'Уведомление успешно отправлено выбранным пользователям!',
