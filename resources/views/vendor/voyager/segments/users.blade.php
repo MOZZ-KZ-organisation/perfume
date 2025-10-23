@@ -28,7 +28,7 @@ $users = $segment?->users ?? collect();
            class="btn btn-primary btn-sm">
             Перейти к пользователям сегмента
         </a>
-        <a href="{{ route('voyager.bonus-transactions.mass', ['segment_id' => $segment->id]) }}"
+        <a href="{{ route('voyager.users.massBonus', ['segment_id' => $segment->id]) }}"
            class="btn btn-success btn-sm">
             Начислить бонусы пользователям
         </a>
