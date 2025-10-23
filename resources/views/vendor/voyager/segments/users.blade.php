@@ -36,9 +36,65 @@ $shortText = Str::limit($namesString, 30);
 @endif
 @if(($isRead || $isBrowse || $isEdit) && $segment)
     <div style="margin-top:8px;">
-        <a href="{{ route('voyager.users.massBonus', ['segment_id' => $segment->id]) }}"
-           class="btn btn-sm btn-success">
-            Начислить бонусы
-        </a>
+        <form id="massBonusSegmentForm" style="display:inline-block;">
+            <button type="button"
+                    class="btn btn-sm btn-success openSegmentBonusModal"
+                    data-segment-id="{{ $segment->id }}"
+                    data-segment-name="{{ $segment->name }}">
+                <i class="voyager-gift"></i> Начислить бонусы
+            </button>
+        </form>
+    </div>
+    <div class="modal fade" id="massBonusModal" tabindex="-1" role="dialog" aria-labelledby="massBonusModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <form id="massBonusModalForm" method="POST" action="{{ route('voyager.users.massBonus') }}">
+            @csrf
+            <div class="modal-header">
+            <h4 class="modal-title" id="massBonusModalLabel">
+                <i class="voyager-gift"></i> Начислить бонусы выбранным пользователям
+            </h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            </div>
+            <div class="modal-body">
+            <input type="hidden" name="user_ids[]" class="selected_ids">
+
+            <div class="form-group">
+                <label for="bonus-amount">Сумма бонуса</label>
+                <input type="number" name="amount" id="bonus-amount" class="form-control" required placeholder="Введите сумму">
+            </div>
+
+            <div class="form-group">
+                <label for="bonus-reason">Причина</label>
+                <input type="text" name="reason" id="bonus-reason" class="form-control" required placeholder="Например: Активность или подарок">
+            </div>
+
+            <div class="form-group">
+                <label for="bonus-days">Срок действия (в днях)</label>
+                <input type="number" name="days_valid" id="bonus-days" class="form-control" required value="30">
+            </div>
+            </div>
+            <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
+            <button type="submit" class="btn btn-success">Начислить</button>
+            </div>
+        </form>
+        </div>
+    </div>
     </div>
 @endif
+@section('javascript')
+<script>
+$(document).on('click', '.openSegmentBonusModal', function() {
+    const segmentId = $(this).data('segment-id');
+    const segmentName = $(this).data('segment-name');
+    $('.selected_ids').val('');
+    $('#massBonusModalForm').find('input[name="segment_id"]').remove();
+    $('#massBonusModalForm').append(`<input type="hidden" name="segment_id" value="${segmentId}">`);
+    $('#massBonusModalLabel').text(`Начислить бонусы сегменту: ${segmentName}`);
+    $('#massBonusModal').modal('show');
+});
+</script>
+@stop
