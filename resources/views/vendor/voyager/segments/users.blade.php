@@ -60,6 +60,7 @@ $shortText = Str::limit($namesString, 30);
             </div>
             <div class="modal-body">
             <input type="hidden" name="user_ids[]" class="selected_ids">
+            <input type="hidden" name="segment_id" value="">
 
             <div class="form-group">
                 <label for="bonus-amount">Сумма бонуса</label>
