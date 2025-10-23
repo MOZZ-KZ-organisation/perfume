@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\BTransactionAdminController;
+use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,7 +11,7 @@ Route::get('/', function () {
 
 Route::post('admin/users/bonus', [BTransactionAdminController::class, 'massStore'])
     ->name('voyager.users.massBonus');
-Route::post('admin/users/mass-push', [UserController::class, 'massPush'])
+Route::post('admin/users/mass-push', [UserAddressController::class, 'massPush'])
     ->name('voyager.users.massPush');
 
 Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name('voyager.analytics');
