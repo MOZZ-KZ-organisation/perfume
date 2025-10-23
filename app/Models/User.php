@@ -63,6 +63,11 @@ class User extends \TCG\Voyager\Models\User
             ->orderByDesc('threshold')->first();
     }
 
+    public function segments()
+    {
+        return $this->belongsToMany(Segment::class, 'segment_user', 'user_id', 'segment_id');
+    }
+
     public function getStatus(): string
     {
         return $this->loyaltyLevel()?->name ?? 'Новичок';
