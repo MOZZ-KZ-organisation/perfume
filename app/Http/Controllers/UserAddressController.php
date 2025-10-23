@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MassPushRequest;
 use App\Http\Requests\StoreUserAddressRequest;
 use App\Http\Resources\UserAddressResource;
+use App\Jobs\SendPushNotificationJob;
+use App\Models\PushNotification;
 use App\Models\UserAddress;
 use Illuminate\Http\Request;
 
@@ -38,5 +41,23 @@ class UserAddressController extends Controller
         if ($address->user_id !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
+    }
+
+    public function massPush(MassPushRequest $request)
+    {
+        $notification = PushNotification::create([
+            'title'        => $request->title,
+            'body'         => $request->body,
+            'scheduled_at' => now(),
+            'is_sent'      => false,
+        ]);
+        dispatch(new SendPushNotificationJob(
+            $notification,
+            $request->user_ids
+        ));
+        return back()->with([
+            'message' => 'Уведомление успешно отправлено выбранным пользователям!',
+            'alert-type' => 'success',
+        ]);
     }
 }

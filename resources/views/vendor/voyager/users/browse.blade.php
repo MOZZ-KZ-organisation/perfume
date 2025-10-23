@@ -20,6 +20,9 @@
                 <button type="button" class="btn btn-success" id="openMassBonusModal" disabled>
                     <i class="voyager-gift"></i> Начислить бонусы выбранным
                 </button>
+                <button type="button" class="btn btn-info" id="openMassPushModal" disabled>
+                    <i class="voyager-bell"></i> Отправить уведомление выбранным
+                </button>
             </form>
         </div>
         @can('edit', app($dataType->model_name))
@@ -347,6 +350,39 @@
         </div>
     </div>
     </div>
+    <!-- Modal: Массовая отправка уведомлений -->
+    <div class="modal fade" id="massPushModal" tabindex="-1" role="dialog" aria-labelledby="massPushModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <form id="massPushModalForm" method="POST" action="{{ route('voyager.users.massPush') }}">
+            @csrf
+            <div class="modal-header">
+            <h4 class="modal-title" id="massPushModalLabel">
+                <i class="voyager-bell"></i> Отправить уведомление выбранным пользователям
+            </h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            </div>
+            <div class="modal-body">
+            <input type="hidden" name="user_ids[]" class="selected_ids">
+            <div class="form-group">
+                <label for="push-title">Заголовок</label>
+                <input type="text" name="title" id="push-title" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="push-body">Текст уведомления</label>
+                <textarea name="body" id="push-body" class="form-control" rows="3" required></textarea>
+            </div>
+            </div>
+            <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
+            <button type="submit" class="btn btn-info">Отправить уведомление</button>
+            </div>
+        </form>
+        </div>
+    </div>
+    </div>
 @stop
 @section('css')
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
@@ -419,7 +455,7 @@
                 }
             });
             $('.selected_ids').val(ids);
-            $('#openMassBonusModal').prop('disabled', ids.length === 0);
+            $('#openMassBonusModal, #openMassPushModal').prop('disabled', ids.length === 0);
         });
         $('#openMassBonusModal').on('click', function() {
             const ids = $('.selected_ids').val();
@@ -428,6 +464,14 @@
                 return false;
             }
             $('#massBonusModal').modal('show');
+        });
+        $('#openMassPushModal').on('click', function() {
+            const ids = $('.selected_ids').val();
+            if (!ids || ids.length === 0) {
+                alert('Выберите хотя бы одного пользователя!');
+                return false;
+            }
+            $('#massPushModal').modal('show');
         });
     </script>
 @stop

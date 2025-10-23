@@ -10,6 +10,8 @@ Route::get('/', function () {
 
 Route::post('admin/users/bonus', [BTransactionAdminController::class, 'massStore'])
     ->name('voyager.users.massBonus');
+Route::post('admin/users/mass-push', [UserController::class, 'massPush'])
+    ->name('voyager.users.massPush');
 
 Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name('voyager.analytics');
 

@@ -11,7 +11,6 @@ class PushNotification extends Model
     ];
 
     protected $casts = [
-        'filters' => 'array',
         'scheduled_at' => 'datetime',
     ];
 }

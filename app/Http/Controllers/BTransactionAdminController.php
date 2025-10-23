@@ -108,9 +108,8 @@ class BTransactionAdminController extends VoyagerBaseController
             }
             $transaction->delete();
         }
-        $firstUserId = optional($transactions->first())->user_id;
         return redirect()
-            ->route('voyager.bonus-transactions.index', ['user_id' => $firstUserId])
+            ->route('voyager.bonus-transactions.index')
             ->with([
                 'message'    => 'Выбранные бонусы успешно удалены и списаны со счетов пользователей.',
                 'alert-type' => 'success',

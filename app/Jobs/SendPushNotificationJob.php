@@ -10,23 +10,29 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Google\Client;
+use Illuminate\Foundation\Bus\Dispatchable;
 
 class SendPushNotificationJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    protected PushNotification $notification;
+    protected ?array $userIds;
 
-    protected $notification;
-
-    public function __construct(PushNotification $notification)
+    public function __construct(PushNotification $notification, ?array $userIds = null)
     {
         $this->notification = $notification;
+        $this->userIds = $userIds;
     }
 
-    public function handle()
+    public function handle(): void
     {
-        $users = User::query()
-            ->whereNotNull('device_token')->pluck('device_token')->toArray();
-        if (empty($users)) {
+        $query = User::query()->whereNotNull('device_token');
+        if (!empty($this->userIds)) {
+            $query->whereIn('id', $this->userIds);
+        }
+        $tokens = $query->pluck('device_token')->toArray();
+        if (empty($tokens)) {
+            \Log::info('FCM: нет доступных пользователей для уведомления.');
             return;
         }
         $client = new Client();
@@ -34,9 +40,10 @@ class SendPushNotificationJob implements ShouldQueue
         $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
         $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
         $projectId = config('services.fcm.project_id');
-        foreach ($users as $token) {
-            $response = Http::withToken($accessToken)
-                ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
+        foreach ($tokens as $token) {
+            $response = Http::withToken($accessToken)->post(
+                "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
+                [
                     'message' => [
                         'token' => $token,
                         'notification' => [
@@ -47,7 +54,8 @@ class SendPushNotificationJob implements ShouldQueue
                             'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
                         ],
                     ],
-                ]);
+                ]
+            );
             if ($response->failed()) {
                 \Log::error('FCM send failed', [
                     'token' => $token,
