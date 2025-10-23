@@ -107,10 +107,13 @@ class User extends \TCG\Voyager\Models\User
             ->sum('amount');
     }
 
-    public function scopeBySegment($query, $segmentId)
+    public function scopeFilterBySegment($query)
     {
-        return $query->whereHas('segments', function ($q) use ($segmentId) {
-            $q->where('segments.id', $segmentId);
-        });
+        if (request()->has('segment_id')) {
+            $query->whereHas('segments', fn($q) =>
+                $q->where('segments.id', request('segment_id'))
+            );
+        }
+        return $query;
     }
 }
