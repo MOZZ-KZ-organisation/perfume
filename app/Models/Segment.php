@@ -10,13 +10,22 @@ class Segment extends Model
     protected $fillable = [
         'name',
         'days_without_purchase',
+        'days_without_login',
         'min_total_spent',
+        'min_bonus_balance',
+        'min_tokens',
         'min_age',
+        'max_age',
         'gender',
+        'city',
+        'status',
+        'product_ids',
+        'min_orders_count',
     ];
 
     protected $casts = [
         'product_ids' => 'array',
+        'min_bonus_balance' => 'decimal:2',
     ];
 
     public function users()

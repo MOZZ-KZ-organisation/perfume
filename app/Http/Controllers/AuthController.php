@@ -51,6 +51,7 @@ class AuthController extends Controller
             'expire_at' => $expireAt,
         ]);
         $token = $user->createToken('auth_token')->plainTextToken;
+        $user->update(['last_login_at' => now()]);
         return response()->json(['token' => $token], 201);
     }
 
@@ -62,6 +63,7 @@ class AuthController extends Controller
         }
         $user = Auth::user();
         $token = $user->createToken('auth_token')->plainTextToken;
+        $user->update(['last_login_at' => now()]);
         return response()->json(['token'   => $token]);
     }
 
