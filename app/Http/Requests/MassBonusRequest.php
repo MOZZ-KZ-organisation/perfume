@@ -8,7 +8,6 @@ class MassBonusRequest extends FormRequest
 {
     public function authorize()
     {
-        // Если доступ только админу — можно добавить проверку роли
         return true;
     }
 

@@ -106,4 +106,11 @@ class User extends \TCG\Voyager\Models\User
             ->where('expires_at', '>', now())
             ->sum('amount');
     }
+
+    public function scopeBySegment($query, $segmentId)
+    {
+        return $query->whereHas('segments', function ($q) use ($segmentId) {
+            $q->where('segments.id', $segmentId);
+        });
+    }
 }
