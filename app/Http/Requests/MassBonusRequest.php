@@ -14,7 +14,8 @@ class MassBonusRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_ids'   => 'required|array',
+            'user_ids'   => 'nullable|array',
+            'segment_id' => 'nullable|exists:segments,id',
             'amount'     => 'required|numeric|min:0.01',
             'reason'     => 'required|string|max:255',
             'days_valid' => 'required|integer|min:1',

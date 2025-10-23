@@ -59,19 +59,15 @@ $shortText = Str::limit($namesString, 30);
             </button>
             </div>
             <div class="modal-body">
-            <input type="hidden" name="user_ids[]" class="selected_ids">
             <input type="hidden" name="segment_id" value="">
-
             <div class="form-group">
                 <label for="bonus-amount">Сумма бонуса</label>
                 <input type="number" name="amount" id="bonus-amount" class="form-control" required placeholder="Введите сумму">
             </div>
-
             <div class="form-group">
                 <label for="bonus-reason">Причина</label>
                 <input type="text" name="reason" id="bonus-reason" class="form-control" required placeholder="Например: Активность или подарок">
             </div>
-
             <div class="form-group">
                 <label for="bonus-days">Срок действия (в днях)</label>
                 <input type="number" name="days_valid" id="bonus-days" class="form-control" required value="30">

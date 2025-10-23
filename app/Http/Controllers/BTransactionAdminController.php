@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MassBonusRequest;
 use App\Models\BonusTransaction;
+use App\Models\Segment;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -123,10 +124,14 @@ class BTransactionAdminController extends VoyagerBaseController
             ->filter()
             ->map('trim')
             ->toArray();
+        $segmentId = $request->input('segment_id');
         $amount = $request->input('amount');
         $reason = $request->input('reason');
         $expireAt = Carbon::now()->addDays((int) $request->input('days_valid'));
-        if (in_array('all', $userIds)) {
+        if ($segmentId) {
+            $segment = Segment::with('users')->find($segmentId);
+            $users = $segment?->users ?? collect();
+        } elseif (in_array('all', $userIds)) {
             $users = User::all();
         } else {
             $users = User::whereIn('id', $userIds)->get();
@@ -146,7 +151,7 @@ class BTransactionAdminController extends VoyagerBaseController
         return redirect()
             ->route('voyager.bonus-transactions.index')
             ->with([
-                'message'    => 'Бонусы успешно начислены выбранным пользователям.',
+                'message'    => 'Бонусы успешно начислены.',
                 'alert-type' => 'success',
             ]);
     }
