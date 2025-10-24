@@ -35,7 +35,7 @@ $shortText = Str::limit($namesString, 30);
     <span class="text-muted">Нет пользователей</span>
 @endif
 @if(($isRead || $isBrowse || $isEdit) && $segment)
-    <div style="margin-top:8px; display:flex; flex-wrap:wrap;">
+    <div style="margin-top:8px; display:flex; flex-direction:column;">
         <form id="massBonusSegmentForm" style="display:inline-block;">
             <button type="button"
                     class="btn btn-sm btn-success openSegmentBonusModal"
