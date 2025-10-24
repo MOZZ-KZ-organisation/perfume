@@ -60,9 +60,11 @@ class UserAddressController extends Controller
             $notification,
             $userIds
         ));
-        return back()->with([
-            'message' => 'Уведомление успешно отправлено выбранным пользователям!',
-            'alert-type' => 'success',
-        ]);
+        return redirect()
+            ->route('voyager.push-notifications.index')
+            ->with([
+                'message'    => 'Уведомление успешно отправлено.',
+                'alert-type' => 'success',
+            ]);
     }
 }
