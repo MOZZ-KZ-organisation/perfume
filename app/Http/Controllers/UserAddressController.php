@@ -54,7 +54,7 @@ class UserAddressController extends Controller
             'title'        => $request->title,
             'body'         => $request->body,
             'scheduled_at' => now(),
-            'is_sent'      => false,
+            'is_sent'      => true,
         ]);
         dispatch(new SendPushNotificationJob(
             $notification,
