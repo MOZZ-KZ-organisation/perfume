@@ -7,6 +7,7 @@ use App\Http\Requests\StoreUserAddressRequest;
 use App\Http\Resources\UserAddressResource;
 use App\Jobs\SendPushNotificationJob;
 use App\Models\PushNotification;
+use App\Models\Segment;
 use App\Models\UserAddress;
 use Illuminate\Http\Request;
 
@@ -45,11 +46,23 @@ class UserAddressController extends Controller
 
     public function massPush(MassPushRequest $request)
     {
-        $userIds = collect($request->input('user_ids'))
-            ->flatMap(fn($ids) => explode(',', $ids))
-            ->filter()
-            ->map('trim')
-            ->toArray();
+        $userIds = collect();
+        if ($request->filled('segment_id')) {
+            $segment = Segment::with('users:id')->find($request->segment_id);
+            if (!$segment || $segment->users->isEmpty()) {
+                return back()->with([
+                    'message'    => 'В этом сегменте нет пользователей.',
+                    'alert-type' => 'warning',
+                ]);
+            }
+            $userIds = $segment->users->pluck('id');
+        }
+        elseif ($request->filled('user_ids')) {
+            $userIds = collect($request->input('user_ids'))
+                ->flatMap(fn($ids) => explode(',', $ids))
+                ->filter()
+                ->map('trim');
+        }
         $notification = PushNotification::create([
             'title'        => $request->title,
             'body'         => $request->body,
@@ -58,7 +71,7 @@ class UserAddressController extends Controller
         ]);
         dispatch(new SendPushNotificationJob(
             $notification,
-            $userIds
+            $userIds->toArray()
         ));
         return redirect()
             ->route('voyager.push-notifications.index')

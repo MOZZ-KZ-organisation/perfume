@@ -15,6 +15,7 @@ class MassPushRequest extends FormRequest
     {
         return [
             'user_ids'     => 'nullable|array',
+            'segment_id'   => 'nullable|exists:segments,id',
             'title'        => ['required', 'string', 'max:255'],
             'body'         => ['required', 'string'],
         ];
