@@ -12,14 +12,17 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-       if ($request->has('collection_id')) {
+        $query = Product::query();
+        if ($request->has('collection_id')) {
             $collection = Collection::findOrFail($request->get('collection_id'));
-            return ProductResource::collection(
-                $collection->products()->paginate(10)
-            );
+            $query = $collection->products();
+        }
+        if ($request->filled('search')) {
+            $s = $request->get('search');
+            $query->where('name', 'like', "%$s%");
         }
         return ProductResource::collection(
-            Product::paginate(10)
+            $query->paginate(10)
         );
     }
 
