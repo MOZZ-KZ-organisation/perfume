@@ -17,11 +17,13 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/device-token', [AuthController::class, 'saveDeviceToken'])
     ->middleware('auth:sanctum');
 Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::get('/collections', [CollectionController::class, 'index']);
 Route::get('/pickup-points', [PickupPointController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/products/picked-for-you', [ProductController::class, 'pickedForYou']);
+    Route::get('/products/viewed', [ProductController::class, 'viewed']);
+    Route::get('/products/{id}', [ProductController::class, 'show']);
     Route::get('/profile', [AuthController::class, 'show']);
     Route::get('/my-bonuses', [AuthController::class, 'myBonuses']);
     Route::get('/rewards', [RewardController::class, 'index']);
