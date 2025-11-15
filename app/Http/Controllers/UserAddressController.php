@@ -30,6 +30,13 @@ class UserAddressController extends Controller
         return new UserAddressResource($address);
     }
 
+    public function update(UpdateUserAddressRequest $request, UserAddress $address)
+    {
+        $this->authorizeAddress($request, $address);
+        $address->update($request->validated());
+        return new UserAddressResource($address);
+    }
+
     public function destroy(Request $request, UserAddress $address)
     {
         $this->authorizeAddress($request, $address);
