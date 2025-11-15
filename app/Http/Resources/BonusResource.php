@@ -17,6 +17,9 @@ class BonusResource extends JsonResource
         $remainingToNext = $nextLevel
             ? max(0, $nextLevel->threshold - $this->total_spent)
             : null;
+        $progressPercent = $nextLevel
+            ? min(100, ($totalSpent / $nextLevel->threshold) * 100)
+            : 100;
         return [
             'total_bonus'             => (float) $totalBonus,
             'cashback_bonus'          => (float) $cashbackBonus,
@@ -27,6 +30,7 @@ class BonusResource extends JsonResource
             'remaining_to_next_level' => $remainingToNext,
             'next_status'                  => $nextLevel?->name,
             'upai_tokens'             => (int) $this->active_tokens,
+            'progress_percent'        => round($progressPercent, 2)
         ];
     }
 }
