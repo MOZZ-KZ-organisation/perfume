@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MassPushRequest;
 use App\Http\Requests\StoreUserAddressRequest;
+use App\Http\Requests\UpdateUserAddressRequest;
 use App\Http\Resources\UserAddressResource;
 use App\Jobs\SendPushNotificationJob;
 use App\Models\PushNotification;
