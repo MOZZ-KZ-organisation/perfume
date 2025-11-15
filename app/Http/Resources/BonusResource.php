@@ -14,6 +14,7 @@ class BonusResource extends JsonResource
         $totalBonus    = $cashbackBonus + $promoBonus;
         $currentLevel  = $this->loyaltyLevel();
         $nextLevel     = $this->getNextLevel();
+        $totalSpent    = $this->total_spent;
         $remainingToNext = $nextLevel
             ? max(0, $nextLevel->threshold - $this->total_spent)
             : null;
