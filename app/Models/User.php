@@ -100,6 +100,11 @@ class User extends \TCG\Voyager\Models\User
         return $this->hasMany(UserAddress::class);
     }
 
+    public function favorites() 
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
     public function gameTokens()
     {
         return $this->hasMany(UserToken::class);
