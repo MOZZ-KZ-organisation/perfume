@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreatePaymentRequest;
+use App\Models\Order;
 use Illuminate\Http\Request;
 
 class RobokassaController extends Controller
@@ -44,16 +45,11 @@ class RobokassaController extends Controller
             \Log::error('Robokassa bad signature', $request->all());
             return response("bad sign", 400);
         }
-
-        // TODO: обновить заказ
-        // Order::where('id', $invId)->update(['status' => 'paid']);
-
+        Order::where('id', $invId)->update(['status' => 'paid']);
         \Log::info("Robokassa payment successful", [
             'order_id' => $invId,
             'amount'   => $outSum
         ]);
-
-        // Ответ ОБЯЗАТЕЛЬНО
         return response("OK$invId", 200);
     }
 
