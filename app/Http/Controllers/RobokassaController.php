@@ -57,9 +57,23 @@ class RobokassaController extends Controller
     {
         return response("
             <html>
-                <body style='font-family: sans-serif; text-align: center; padding-top: 50px'>
-                    <h2>Оплата прошла успешно!</h2>
-                    <p>Можно закрыть окно и вернуться в приложение.</p>
+                <head>
+                    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+                </head>
+                <body style='
+                    font-family: sans-serif;
+                    text-align: center;
+                    padding: 40px 20px;
+                    background-color: #fafafa;
+                '>
+                    <div style='max-width: 400px; margin: 0 auto;'>
+                        <h2 style='font-size: 28px; margin-bottom: 20px; color: #222;'>
+                            Оплата успешно завершена!
+                        </h2>
+                        <p style='font-size: 20px; line-height: 1.6; color: #555;'>
+                            Вы можете закрыть это окно и вернуться в приложение.
+                        </p>
+                    </div>
                 </body>
             </html>
         ");
