@@ -15,7 +15,7 @@ class CreatePaymentRequest extends FormRequest
     {
         return [
             'order_id' => 'required|integer',
-            'amount'   => 'required|numeric|min:1'
+            'paid_money'   => 'required|numeric|min:1'
         ];
     }
 }

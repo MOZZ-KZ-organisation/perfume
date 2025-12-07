@@ -15,7 +15,7 @@ class RobokassaController extends Controller
         $test      = config('robokassa.test_mode');
         $baseUrl   = config('robokassa.base_url');
         $orderId = $request->order_id;
-        $amount  = number_format($request->amount, 2, '.', '');
+        $amount  = number_format($request->paid_money, 2, '.', '');
         $signature = md5("$login:$amount:$orderId:$password1");
         $query = http_build_query([
             'MerchantLogin'   => $login,
