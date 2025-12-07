@@ -55,10 +55,14 @@ class RobokassaController extends Controller
 
     public function success(Request $request)
     {
-        return response()->json([
-            'message' => 'Оплата прошла успешно!',
-            'order_id' => $request->InvId
-        ]);
+        return response("
+            <html>
+                <body style='font-family: sans-serif; text-align: center; padding-top: 50px'>
+                    <h2>Оплата прошла успешно!</h2>
+                    <p>Можно закрыть окно и вернуться в приложение.</p>
+                </body>
+            </html>
+        ");
     }
 
     public function fail(Request $request)
