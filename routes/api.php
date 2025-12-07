@@ -10,6 +10,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
+use App\Http\Controllers\RobokassaController;
 use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,3 +47,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/bonus/history', [BonusController::class, 'history']);
 });
+
+Route::post('/payment/create', [RobokassaController::class, 'createPayment']);
+Route::post('/payment/result', [RobokassaController::class, 'result']);
+Route::get('/payment/success', [RobokassaController::class, 'success']);
+Route::get('/payment/fail', [RobokassaController::class, 'fail']);
