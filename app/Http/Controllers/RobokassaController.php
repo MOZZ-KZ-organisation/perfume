@@ -62,11 +62,16 @@ class RobokassaController extends Controller
                 </head>
                 <body style='
                     font-family: sans-serif;
-                    text-align: center;
-                    padding: 40px 20px;
+                    margin: 0;
+                    padding: 0;
                     background-color: #fafafa;
+                    height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
                 '>
-                    <div style='max-width: 400px; margin: 0 auto;'>
+                    <div style='max-width: 400px; padding: 20px;'>
                         <h2 style='font-size: 28px; margin-bottom: 20px; color: #222;'>
                             Оплата успешно завершена!
                         </h2>
