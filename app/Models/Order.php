@@ -11,7 +11,7 @@ class Order extends Model
 
     protected $fillable = [
         'user_id', 'total', 'paid_money', 'bonus_used', 'cashback_earned',
-        'pickup_point_id',
+        'pickup_point_id', 'user_address_id', 'delivery_type', 'waybill_id', 'waybill_name', 'delivery_price',
         'card_id', 'status',
     ];
 
@@ -24,10 +24,15 @@ class Order extends Model
     {
         return $this->hasMany(OrderProduct::class);
     }
-    
+
     public function pickupPoint()
     {
         return $this->belongsTo(PickupPoint::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(UserAddress::class);
     }
 
     public function card()

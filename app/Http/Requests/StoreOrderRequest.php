@@ -11,12 +11,22 @@ class StoreOrderRequest extends FormRequest
         return true;
     }
 
-    public function rules(): array
+    public function rules()
     {
         return [
-            'card_id' => ['required', 'integer', 'exists:cards,id'],
-            'pickup_point_id' => ['required', 'integer', 'exists:pickup_points,id'],
-            'use_bonus' => ['sometimes', 'boolean'],
+            'delivery_type' => ['required', 'in:pickup,courier'],
+            'pickup_point_id' => [
+                'required_if:delivery_type,pickup',
+                'nullable',
+                'exists:pickup_points,id'
+            ],
+            'user_address_id' => [
+                'required_if:delivery_type,courier',
+                'nullable',
+                'exists:user_addresses,id'
+            ],
+            'card_id' => ['required', 'exists:cards,id'],
+            'use_bonus' => ['boolean']
         ];
     }
 }

@@ -21,6 +21,7 @@ class StoreUserAddressRequest extends FormRequest
             'floor'     => 'nullable|string|max:50',
             'apartment' => 'nullable|string|max:50',
             'is_default'=> 'boolean',
+            'exline_region_id'  => 'required|integer|min:1',
         ];
     }
 }

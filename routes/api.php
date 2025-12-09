@@ -5,6 +5,7 @@ use App\Http\Controllers\BonusController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\ExlineRegionController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
@@ -46,9 +47,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders', [OrderController::class, 'store']);
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/bonus/history', [BonusController::class, 'history']);
+    Route::get('/orders/{order}/track', [ExlineRegionController::class, 'track']);
 });
 
 Route::post('/payment/create', [RobokassaController::class, 'createPayment']);
 Route::post('/payment/result', [RobokassaController::class, 'result']);
 Route::get('/payment/success', [RobokassaController::class, 'success']);
 Route::get('/payment/fail', [RobokassaController::class, 'fail']);
+
+Route::get('/exline/regions', [ExlineRegionController::class, 'search']);

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\UserAddress;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class ExlineService
+{
+    public static function calculate($destinationId, $weight = 1)
+    {
+        $originId = env('EXLINE_ORIGIN_ID');
+        $response = Http::acceptJson()->get(
+            "https://cabinet-api.exline.kz/api/public/v1/calculate",
+            [
+                'origin_id'      => $originId,
+                'destination_id' => $destinationId,
+                'weight'         => $weight,
+                'service'        => 'standard',
+            ]
+        );
+        if (!$response->successful()) {
+            return null;
+        }
+        $data = $response->json('calculation');
+        return [
+            'price'       => (float) $data['price'],
+            'human_range' => $data['human_range']
+        ];
+    }
+
+    public function createPickupOrder(Order $order)
+    {
+        $secret = env('EXLINE_SECRET');
+        $body = [
+            "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
+            "payer_iin_bin"         => env('EXLINE_IIN_BIN'),
+            "payment_method"        => "electronic",
+            "pickup_address" => [
+                "region_id" => env('EXLINE_ORIGIN_ID'),
+                "street"    => "Склад",
+                "home"      => "1",
+            ],
+            "quantity"              => 1,
+            "contact_person"        => $order->user->name,
+            "contact_person_phone"  => $order->user->phone,
+            "pickup_date"           => now()->addDay()->format('Y-m-d'),
+            "note"                  => "Заказ #{$order->id}",
+        ];
+        $response = Http::acceptJson()->post(
+            "https://cabinet-api.exline.kz/api/client/v1/orders?secret={$secret}",
+            $body
+        );
+        if (!$response->successful()) {
+            Log::error("Exline Create Pickup Error", $response->json());
+            return null;
+        }
+        return $response->json();
+    }
+
+    public function createWaybill(Order $order)
+    {
+        $clientId = env('EXLINE_CLIENT_ID');
+        $token = env('EXLINE_AUTH_TOKEN');
+        $addr = $order->address;
+        $body = [
+            "sender_contact_person" => "Магазин",
+            "sender_phone"          => env('EXLINE_PHONE'),
+            "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
+            "sender_address" => [
+                "region_id" => env('EXLINE_ORIGIN_ID'),
+                "street"    => "Склад",
+                "home"      => "1"
+            ],
+            "recipient"             => $order->user->name,
+            "recipient_phone"       => $order->user->phone,
+            "recipient_address" => [
+                "region_id" => $addr->exline_region_id,
+                "street"    => $addr->street,
+                "home"      => $addr->house,
+                "apartment" => $addr->apartment,
+                "floor"     => $addr->floor,
+            ],
+            "quantity"              => 1,
+            "service"               => "standard",
+            "payment_method"        => "electronic",
+            "declared_value"        => max(15000, $order->paid_money),
+        ];
+        $response = Http::acceptJson()->post(
+            "https://cabinet-api.exline.kz/api/client/v1/waybills?client_id={$clientId}&auth_token={$token}",
+            $body
+        );
+        if (!$response->successful()) {
+            Log::error("Exline Create Waybill Error", $response->json());
+            return null;
+        }
+        return $response->json();
+    }
+
+    public function registerOrderAndWaybill(Order $order)
+    {
+        $pickup = $this->createPickupOrder($order);
+        $waybill = $this->createWaybill($order);
+        if ($waybill) {
+            $order->update([
+                'waybill_id'   => $waybill['id'],
+                'waybill_name' => $waybill['name'],
+            ]);
+        }
+        return compact('pickup', 'waybill');
+    }
+}

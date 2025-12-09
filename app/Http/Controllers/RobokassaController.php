@@ -3,19 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreatePaymentRequest;
+use Illuminate\Support\Facades\Log;
 use App\Models\Order;
+use App\Services\ExlineService;
 use Illuminate\Http\Request;
 
 class RobokassaController extends Controller
 {
     public function createPayment(CreatePaymentRequest $request)
     {
+        $order = Order::findOrFail($request->order_id);
+        if ((float)$request->paid_money !== (float)$order->paid_money) {
+            return response()->json([
+                'message' => 'Invalid paid_money value'
+            ], 422);
+        }
+        if ((float)$request->delivery_price !== (float)$order->delivery_price) {
+            return response()->json([
+                'message' => 'Invalid delivery_price value'
+            ], 422);
+        }
         $login     = config('robokassa.login');
         $password1 = config('robokassa.password1');
         $test      = config('robokassa.test_mode');
         $baseUrl   = config('robokassa.base_url');
         $orderId = $request->order_id;
-        $amount  = number_format($request->paid_money, 2, '.', '');
+        $amount = $request->paid_money + $request->delivery_price;
+        $amount = number_format($amount, 2, '.', '');
         $signature = md5("$login:$amount:$orderId:$password1");
         $query = http_build_query([
             'MerchantLogin'   => $login,
@@ -42,14 +56,20 @@ class RobokassaController extends Controller
         $password2 = config('robokassa.password2');
         $mySign = strtoupper(md5("$outSum:$invId:$password2"));
         if ($sign !== $mySign) {
-            \Log::error('Robokassa bad signature', $request->all());
+            Log::error('Robokassa bad signature', $request->all());
             return response("bad sign", 400);
         }
-        Order::where('id', $invId)->update(['status' => 'paid']);
-        \Log::info("Robokassa payment successful", [
+        $order = Order::find($invId);
+        $order->status = 'paid';
+        $order->save();
+        Log::info("Robokassa payment successful", [
             'order_id' => $invId,
             'amount'   => $outSum
         ]);
+        if ($order->delivery_type === 'courier') {
+            $exline = new ExlineService();
+            $exline->registerOrderAndWaybill($order);
+        }
         return response("OK$invId", 200);
     }
 

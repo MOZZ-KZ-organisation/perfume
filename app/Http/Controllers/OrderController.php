@@ -9,6 +9,7 @@ use App\Models\BonusTransaction;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\UserToken;
+use App\Services\ExlineService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -59,6 +60,18 @@ class OrderController extends Controller
         $cashbackPercent = $user->getCashbackPercent();
         $cashbackEarned = floor($finalPrice * $cashbackPercent / 100);
         $tokensEarned = floor($finalPrice / 5000);
+        $deliveryPrice = 0;
+        if ($request->delivery_type === 'courier') {
+            $address = $user->addresses()->find($request->user_address_id);
+            if (!$address) {
+                return response()->json(['message' => 'Invalid address'], 422);
+            }
+            $delivery = ExlineService::calculate($address->exline_region_id);
+            if (!$delivery) {
+                return response()->json(['message' => 'Delivery calculation failed'], 500);
+            }
+            $deliveryPrice = $delivery['price'];
+        }
         $order = Order::create([
             'user_id'        => $user->id,
             'total'          => $total,
@@ -67,7 +80,14 @@ class OrderController extends Controller
             'cashback_earned'=> $cashbackEarned,
             'status'         => 'pending',
             'card_id'        => $request->card_id,
-            'pickup_point_id'=> $request->pickup_point_id,
+            'delivery_type'  => $request->delivery_type,
+            'pickup_point_id'=> $request->delivery_type === 'pickup'
+                ? $request->pickup_point_id
+                : null,
+            'user_address_id'=> $request->delivery_type === 'courier'
+                ? $request->user_address_id
+                : null,
+            'delivery_price' => $deliveryPrice
         ]);
         foreach ($cartItems as $item) {
             $order->products()->create([

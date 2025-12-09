@@ -14,6 +14,7 @@ class UserAddress extends Model
         'floor',
         'apartment',
         'is_default',
+        'exline_region_id',
     ];
 
     public function user()

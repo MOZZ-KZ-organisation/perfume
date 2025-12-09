@@ -3,8 +3,10 @@
 namespace App\Http\Resources;
 
 use App\Models\PickupPoint;
+use App\Services\ExlineService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Http;
 
 class CheckoutResource extends JsonResource
 {
@@ -19,6 +21,13 @@ class CheckoutResource extends JsonResource
         $finalTotal = max($total - $bonusToUse, 0);
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
+        $delivery = null;
+        if ($request->has('user_address_id')) {
+            $address = $this->addresses()->find($request->user_address_id);
+            if ($address && $address->exline_region_id) {
+                $delivery = $this->calculateDelivery($address->exline_region_id);
+            }
+        }
         return [
             'items_count'     => $items->pluck('product_id')->unique()->count(),
             'total' => (int) $total,
@@ -27,8 +36,15 @@ class CheckoutResource extends JsonResource
             'bonus_to_use'    => (int) $bonusToUse,
             'final_total'     => (int) $finalTotal,
             'cashback_future' => (int) $cashbackFuture,
+            'delivery'        => $delivery,
             'cards' => CardResource::collection($this->cards),
             'pickup_points' => PickupPointResource::collection(PickupPoint::all()),
+            'addresses' => UserAddressResource::collection($this->addresses),
         ];
+    }
+
+    private function calculateDelivery($destinationId)
+    {
+        return ExlineService::calculate($destinationId);
     }
 }
