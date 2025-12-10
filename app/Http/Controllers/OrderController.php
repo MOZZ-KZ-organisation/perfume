@@ -115,7 +115,9 @@ class OrderController extends Controller
         }
         $user->save();
         $user->cartItems()->delete();
-        return new OrderResource($order->load('products'));
+        return new OrderResource(
+            $order->load(['products', 'address', 'pickupPoint'])
+        );
     }
 
     public function checkout()
