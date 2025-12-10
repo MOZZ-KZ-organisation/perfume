@@ -21,12 +21,8 @@ class OrderResource extends JsonResource
             'delivery_type'    => $this->delivery_type,
             'delivery_price'   => (float) $this->delivery_price,
             'waybill_name'     => $this->waybill_name,
-            'address' => $this->whenLoaded('address', function () {
-                return new UserAddressResource($this->address);
-            }),
-            'pickup_point' => $this->whenLoaded('pickupPoint', function () {
-                return new PickupPointResource($this->pickupPoint);
-            }),
+            'address'          => new UserAddressResource($this->address),
+            'pickup_point'     => new PickupPointResource($this->pickupPoint),
             'products' => $this->products->map(function ($orderProduct) {
                 return [
                     'id'       => $orderProduct->product->id ?? null,
