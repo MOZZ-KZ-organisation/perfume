@@ -40,8 +40,8 @@ class ExlineService
             "payment_method"        => "electronic",
             "pickup_address" => [
                 "region_id" => env('EXLINE_ORIGIN_ID'),
-                "street"    => "Склад",
-                "home"      => "1",
+                "street"    => env('EXLINE_STREET'),
+                "home"      => env('EXLINE_HOME')
             ],
             "quantity"              => 1,
             "contact_person"        => $order->user->name,
@@ -66,13 +66,13 @@ class ExlineService
         $token = env('EXLINE_AUTH_TOKEN');
         $addr = $order->address;
         $body = [
-            "sender_contact_person" => "Магазин",
+            "sender_contact_person" => env('EXLINE_NAME'),
             "sender_phone"          => env('EXLINE_PHONE'),
             "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
             "sender_address" => [
                 "region_id" => env('EXLINE_ORIGIN_ID'),
-                "street"    => "Склад",
-                "home"      => "1"
+                "street"    => env('EXLINE_STREET'),
+                "home"      => env('EXLINE_HOME')
             ],
             "recipient"             => $order->user->name,
             "recipient_phone"       => $order->user->phone,
