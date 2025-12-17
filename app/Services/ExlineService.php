@@ -26,9 +26,21 @@ class ExlineService
         }
         $data = $response->json('calculation');
         return [
-            'price'       => (float) $data['price'],
+            // 'price'       => (float) $data['price'],
             'human_range' => $data['human_range']
         ];
+    }
+
+    public static function getRegionById(int $regionId): ?array
+    {
+        $response = Http::acceptJson()->get(
+            'https://cabinet-api.exline.kz/api/public/v1/regions/destinations',
+            ['country' => 'KZ']
+        );
+        if (!$response->successful()) {
+            return null;
+        }
+        return collect($response->json('regions'))->firstWhere('id', $regionId);
     }
 
     public function createPickupOrder(int $quantity, string $pickupDate)

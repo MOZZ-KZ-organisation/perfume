@@ -6,6 +6,7 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\CheckoutResource;
 use App\Http\Resources\OrderResource;
 use App\Models\BonusTransaction;
+use App\Models\DeliveryZonePrice;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\UserToken;
@@ -66,11 +67,8 @@ class OrderController extends Controller
             if (!$address) {
                 return response()->json(['message' => 'Invalid address'], 422);
             }
-            $delivery = ExlineService::calculate($address->exline_region_id);
-            if (!$delivery) {
-                return response()->json(['message' => 'Delivery calculation failed'], 500);
-            }
-            $deliveryPrice = $delivery['price'];
+            $zonePrice = DeliveryZonePrice::where('zone', $$address->exline_zone)->first();
+            $deliveryPrice = $zonePrice?->price ?? 0;
         }
         $order = Order::create([
             'user_id'        => $user->id,

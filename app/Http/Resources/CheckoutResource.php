@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\DeliveryZonePrice;
 use App\Models\PickupPoint;
 use App\Services\ExlineService;
 use Illuminate\Http\Request;
@@ -14,7 +15,6 @@ class CheckoutResource extends JsonResource
     {
         $items = $this->cartItems()->with('product')->get();
         $total = $items->sum(fn($item) => $item->product->price * $item->quantity);
-        // $count = $items->sum('quantity');
         $bonusAvailable = $this->cash_bonus + $this->promo_bonus;
         $maxBonusUsage = floor($total * 0.3);
         $bonusToUse = min($bonusAvailable, $maxBonusUsage);
@@ -24,8 +24,13 @@ class CheckoutResource extends JsonResource
         $delivery = null;
         if ($request->has('user_address_id')) {
             $address = $this->addresses()->find($request->user_address_id);
-            if ($address && $address->exline_region_id) {
-                $delivery = $this->calculateDelivery($address->exline_region_id);
+            if ($address && $address->exline_region_id && $address->exline_zone) {
+                $zonePrice = DeliveryZonePrice::where('zone',$address->exline_zone)->first();
+                $exlineCalc = ExlineService::calculate($address->exline_region_id);
+                $delivery = [
+                    'price' => $zonePrice?->price ?? 0,
+                    'human_range'   => $exlineCalc['human_range'] ?? null,
+                ];
             }
         }
         return [
@@ -41,10 +46,5 @@ class CheckoutResource extends JsonResource
             'pickup_points' => PickupPointResource::collection(PickupPoint::all()),
             'addresses' => UserAddressResource::collection($this->addresses),
         ];
-    }
-
-    private function calculateDelivery($destinationId)
-    {
-        return ExlineService::calculate($destinationId);
     }
 }

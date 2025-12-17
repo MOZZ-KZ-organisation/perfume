@@ -10,6 +10,7 @@ use App\Jobs\SendPushNotificationJob;
 use App\Models\PushNotification;
 use App\Models\Segment;
 use App\Models\UserAddress;
+use App\Services\ExlineService;
 use Illuminate\Http\Request;
 
 class UserAddressController extends Controller
@@ -21,7 +22,15 @@ class UserAddressController extends Controller
 
     public function store(StoreUserAddressRequest $request)
     {
-        $address = $request->user()->addresses()->create($request->validated());
+        $data = $request->validated();
+        $region = ExlineService::getRegionById($data['exline_region_id']);
+        if (!$region || empty($region['zone'])) {
+            return response()->json([
+                'message' => 'Failed to detect delivery zone'
+            ], 422);
+        }
+        $data['exline_zone'] = $region['zone'];
+        $address = $request->user()->addresses()->create($data);
         return new UserAddressResource($address);
     }
 
@@ -34,7 +43,17 @@ class UserAddressController extends Controller
     public function update(UpdateUserAddressRequest $request, UserAddress $address)
     {
         $this->authorizeAddress($request, $address);
-        $address->update($request->validated());
+        $data = $request->validated();
+        if (isset($data['exline_region_id'])) {
+            $region = ExlineService::getRegionById($data['exline_region_id']);
+            if (!$region || empty($region['zone'])) {
+                return response()->json([
+                    'message' => 'Failed to detect delivery zone'
+                ], 422);
+            }
+            $data['exline_zone'] = $region['zone'];
+        }
+        $address->update($data);
         return new UserAddressResource($address);
     }
 
