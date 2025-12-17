@@ -31,23 +31,24 @@ class ExlineService
         ];
     }
 
-    public function createPickupOrder(Order $order)
+    public function createPickupOrder(int $quantity, string $pickupDate)
     {
         $secret = env('EXLINE_SECRET');
         $body = [
             "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
             "payer_iin_bin"         => env('EXLINE_IIN_BIN'),
-            "payment_method"        => "electronic",
+            "payment_method"        => "bank",
             "pickup_address" => [
                 "region_id" => env('EXLINE_ORIGIN_ID'),
                 "street"    => env('EXLINE_STREET'),
-                "home"      => env('EXLINE_HOME')
+                "home"      => env('EXLINE_HOME'),
+                "apartment"  => env('EXLINE_APARTMENT')
             ],
-            "quantity"              => 1,
-            "contact_person"        => $order->user->name,
-            "contact_person_phone"  => $order->user->phone,
-            "pickup_date"           => now()->addDay()->format('Y-m-d'),
-            "note"                  => "Заказ #{$order->id}",
+            "quantity"     => $quantity,
+            "pickup_date"  => $pickupDate,
+            "contact_person" => env('EXLINE_NAME'),
+            "contact_person_phone" => env('EXLINE_PHONE'),
+            "note"                  => "",
         ];
         $response = Http::acceptJson()->post(
             "https://cabinet-api.exline.kz/api/client/v1/orders?secret={$secret}",
@@ -65,6 +66,7 @@ class ExlineService
         $clientId = env('EXLINE_CLIENT_ID');
         $token = env('EXLINE_AUTH_TOKEN');
         $addr = $order->address;
+        $quantity = $order->products->sum('quantity');
         $body = [
             "sender_contact_person" => env('EXLINE_NAME'),
             "sender_phone"          => env('EXLINE_PHONE'),
@@ -72,7 +74,8 @@ class ExlineService
             "sender_address" => [
                 "region_id" => env('EXLINE_ORIGIN_ID'),
                 "street"    => env('EXLINE_STREET'),
-                "home"      => env('EXLINE_HOME')
+                "home"      => env('EXLINE_HOME'),
+                "apartment"  => env('EXLINE_APARTMENT')
             ],
             "recipient"             => $order->user->name,
             "recipient_phone"       => $order->user->phone,
@@ -83,10 +86,10 @@ class ExlineService
                 "apartment" => $addr->apartment,
                 "floor"     => $addr->floor,
             ],
-            "quantity"              => 1,
+            "quantity"              => $quantity,
             "service"               => "standard",
-            "payment_method"        => "electronic",
-            "declared_value"        => max(15000, $order->paid_money),
+            "payment_method"        => "bank",
+            "declared_value"        => 15000,
         ];
         $response = Http::acceptJson()->post(
             "https://cabinet-api.exline.kz/api/client/v1/waybills?client_id={$clientId}&auth_token={$token}",
@@ -97,18 +100,5 @@ class ExlineService
             return null;
         }
         return $response->json();
-    }
-
-    public function registerOrderAndWaybill(Order $order)
-    {
-        $pickup = $this->createPickupOrder($order);
-        $waybill = $this->createWaybill($order);
-        if ($waybill) {
-            $order->update([
-                'waybill_id'   => $waybill['id'],
-                'waybill_name' => $waybill['name'],
-            ]);
-        }
-        return compact('pickup', 'waybill');
     }
 }

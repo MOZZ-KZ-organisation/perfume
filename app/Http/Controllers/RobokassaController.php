@@ -60,15 +60,23 @@ class RobokassaController extends Controller
             return response("bad sign", 400);
         }
         $order = Order::find($invId);
-        $order->status = 'paid';
-        $order->save();
+        $order->update([
+            'status' => 'paid'
+        ]);
         Log::info("Robokassa payment successful", [
             'order_id' => $invId,
             'amount'   => $outSum
         ]);
         if ($order->delivery_type === 'courier') {
             $exline = new ExlineService();
-            $exline->registerOrderAndWaybill($order);
+            $waybill = $exline->createWaybill($order);
+            if ($waybill) {
+                $order->update([
+                    'waybill_id'   => $waybill['id'],
+                    'waybill_name' => $waybill['name'],
+                    'delivery_status' => 'waybill_created'
+                ]);
+            }
         }
         return response("OK$invId", 200);
     }
