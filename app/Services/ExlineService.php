@@ -49,7 +49,7 @@ class ExlineService
         $body = [
             "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
             "payer_iin_bin"         => env('EXLINE_IIN_BIN'),
-            "payment_method"        => "bank",
+            "payment_method"        => env('EXLINE_PAYMENT'),
             "pickup_address" => [
                 "region_id" => env('EXLINE_ORIGIN_ID'),
                 "street"    => env('EXLINE_STREET'),
@@ -100,7 +100,7 @@ class ExlineService
             ],
             "quantity"              => $quantity,
             "service"               => "standard",
-            "payment_method"        => "bank",
+            "payment_method"        => env('EXLINE_PAYMENT'),
             "declared_value"        => 15000,
         ];
         $response = Http::acceptJson()->post(
