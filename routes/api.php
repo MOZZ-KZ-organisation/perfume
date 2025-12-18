@@ -46,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Route::post('/payment', [PaymentController::class, 'pay']);
     Route::post('/orders', [OrderController::class, 'store']);
     Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::get('/bonus/history', [BonusController::class, 'history']);
     Route::get('/orders/{order}/track', [ExlineRegionController::class, 'track']);
 });

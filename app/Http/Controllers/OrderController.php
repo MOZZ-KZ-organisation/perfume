@@ -22,6 +22,14 @@ class OrderController extends Controller
         return OrderResource::collection($orders);
     }
 
+    public function show(Order $order)
+    {
+        if ($order->user_id !== Auth::id()) {
+            abort(403, 'Forbidden');
+        }
+        return new OrderResource($order->load(['products', 'address', 'pickupPoint']));
+    }
+
     public function store(StoreOrderRequest $request)
     {
         $user = auth()->user();
