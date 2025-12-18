@@ -71,6 +71,10 @@ class ExlineService
             Log::error("Exline Create Pickup Error", $response->json());
             return null;
         }
+        Log::info('Exline Pickup Created', [
+            'quantity'    => $quantity,
+            'pickup_date' => $pickupDate
+        ]);
         return $response->json();
     }
 
@@ -113,6 +117,7 @@ class ExlineService
             Log::error("Exline Create Waybill Error", $response->json());
             return null;
         }
+        Log::info('Exline Waybill Created', ['quantity'    => $quantity]);
         return $response->json();
     }
 }
