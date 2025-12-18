@@ -17,10 +17,12 @@ class OrderResource extends JsonResource
             'bonus_used'      => $this->bonus_used,
             'cashback_earned' => $this->cashback_earned,
             'status'          => $this->status ?? 'pending',
+            'delivery_status'   => $this->delivery_status,
             'created_at'      => $this->created_at?->toDateTimeString(),
             'delivery_type'    => $this->delivery_type,
             'delivery_price'   => (float) $this->delivery_price,
             'waybill_name'     => $this->waybill_name,
+            'pickup_order_id'   => $this->pickup_order_id, 
             'address' => $this->whenLoaded('address', function () {
                 return new UserAddressResource($this->address);
             }),
