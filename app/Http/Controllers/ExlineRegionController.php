@@ -67,7 +67,7 @@ class ExlineRegionController extends Controller
         $order->update(['delivery_status' => $deliveryStatus]);
         return response()->json([
             'delivery_status' => $deliveryStatus,
-            'status_text' => data_get($data, 'status.name'),
+            'message' => data_get($data, 'status.name'),
             'tracking' => $data['tracking'] ?? [],
             'origin' => data_get($data, 'origin_region.name'),
             'destination' => data_get($data, 'destination_region.name'),
