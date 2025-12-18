@@ -32,8 +32,9 @@ class ExlineRegionController extends Controller
         if (!$order->waybill_name) {
             return response()->json(['message' => 'Waybill not created'], 404);
         }
+        $baseUrl = env('EXLINE_API_BASE_URL');
         $response = Http::acceptJson()->get(
-            "https://cabinet-api.exline.kz/api/waybills/track",
+            "{$baseUrl}/api/waybills/track",
             ['waybill_name' => $order->waybill_name]
         );
         if (!$response->successful()) {

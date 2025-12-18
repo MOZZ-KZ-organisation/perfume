@@ -62,8 +62,9 @@ class ExlineService
             "contact_person_phone" => env('EXLINE_PHONE'),
             "note"                  => "",
         ];
+        $baseUrl = env('EXLINE_API_BASE_URL');
         $response = Http::acceptJson()->post(
-            "https://cabinet-api.exline.kz/api/client/v1/orders?secret={$secret}",
+            "{$baseUrl}/api/client/v1/orders?secret={$secret}",
             $body
         );
         if (!$response->successful()) {
@@ -103,8 +104,9 @@ class ExlineService
             "payment_method"        => env('EXLINE_PAYMENT'),
             "declared_value"        => 15000,
         ];
+        $baseUrl = env('EXLINE_API_BASE_URL');
         $response = Http::acceptJson()->post(
-            "https://cabinet-api.exline.kz/api/client/v1/waybills?client_id={$clientId}&auth_token={$token}",
+            "{$baseUrl}/api/client/v1/waybills?client_id={$clientId}&auth_token={$token}",
             $body
         );
         if (!$response->successful()) {
