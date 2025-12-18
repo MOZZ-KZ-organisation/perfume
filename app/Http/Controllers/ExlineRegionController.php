@@ -37,9 +37,40 @@ class ExlineRegionController extends Controller
             "{$baseUrl}/api/waybills/track",
             ['waybill_name' => $order->waybill_name]
         );
-        if (!$response->successful()) {
-            return response()->json($response->json(), $response->status());
+        if ($response->status() === 422) {
+            $message = $response->json('message');
+            $status = match ($message) {
+                'Накладная ожидает регистрации.' => 'pending_registration',
+                'Накладная в процессе регистрации.' => 'registering',
+                default => 'pending_registration',
+            };
+            $order->update(['delivery_status' => $status]);
+            return response()->json([
+                'delivery_status' => $status,
+                'message' => $message,
+                'tracking' => [],
+            ]);
         }
-        return $response->json();
+        if (!$response->successful()) {
+            return response()->json([
+                'delivery_status' => $order->delivery_status,
+                'message' => 'Tracking service unavailable'
+            ], 200);
+        }
+        $data = $response->json('data');
+        $deliveryStatus = match (data_get($data, 'status.name')) {
+            'В пути' => 'in_transit',
+            'Передано на доставку' => 'out_for_delivery',
+            'Доставлено' => 'delivered',
+            default => 'registered',
+        };
+        $order->update(['delivery_status' => $deliveryStatus]);
+        return response()->json([
+            'delivery_status' => $deliveryStatus,
+            'status_text' => data_get($data, 'status.name'),
+            'tracking' => $data['tracking'] ?? [],
+            'origin' => data_get($data, 'origin_region.name'),
+            'destination' => data_get($data, 'destination_region.name'),
+        ]);
     }
 }
