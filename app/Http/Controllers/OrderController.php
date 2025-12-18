@@ -67,7 +67,7 @@ class OrderController extends Controller
             if (!$address) {
                 return response()->json(['message' => 'Invalid address'], 422);
             }
-            $zonePrice = DeliveryZonePrice::where('zone', $$address->exline_zone)->first();
+            $zonePrice = DeliveryZonePrice::where('zone', $address->exline_zone)->first();
             $deliveryPrice = $zonePrice?->price ?? 0;
         }
         $order = Order::create([
