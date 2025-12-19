@@ -42,6 +42,7 @@ class ExlineRegionController extends Controller
             $status = match ($message) {
                 'Накладная ожидает регистрации.' => 'pending_registration',
                 'Накладная в процессе регистрации.' => 'registering',
+                'Заявка по данной накладной отменена.' => 'cancelled',
                 default => 'pending_registration',
             };
             $order->update(['delivery_status' => $status]);
@@ -58,16 +59,22 @@ class ExlineRegionController extends Controller
             ], 200);
         }
         $data = $response->json('data');
-        $deliveryStatus = match (data_get($data, 'status.name')) {
-            'В пути' => 'in_transit',
-            'Передано на доставку' => 'out_for_delivery',
-            'Доставлено' => 'delivered',
-            default => 'registered',
+        $tracking = $data['tracking'] ?? [];
+        $lastEvent = collect($tracking)->last();
+        $eventCode = data_get($lastEvent, 'event');
+        $deliveryStatus = match ($eventCode) {
+            'registration_system'   => 'registered',
+            'sent_to'               => 'in_transit',
+            'arrived_at'            => 'arrived',
+            'distributed_route'     => 'out_for_delivery',
+            'successful_delivery'   => 'delivered',
+            'unsuccessful_delivery' => 'delivery_failed',
+            default                 => 'registered',
         };
         $order->update(['delivery_status' => $deliveryStatus]);
         return response()->json([
             'delivery_status' => $deliveryStatus,
-            'message' => data_get($data, 'status.name'),
+            'message' => data_get($lastEvent, 'event_ru'),
             'tracking' => $data['tracking'] ?? [],
             'origin' => data_get($data, 'origin_region.name'),
             'destination' => data_get($data, 'destination_region.name'),

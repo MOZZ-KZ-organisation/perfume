@@ -43,41 +43,6 @@ class ExlineService
         return collect($response->json('regions'))->firstWhere('id', $regionId);
     }
 
-    public function createPickupOrder(int $quantity, string $pickupDate)
-    {
-        $secret = env('EXLINE_SECRET');
-        $body = [
-            "sender_iin_bin"        => env('EXLINE_IIN_BIN'),
-            "payer_iin_bin"         => env('EXLINE_IIN_BIN'),
-            "payment_method"        => env('EXLINE_PAYMENT'),
-            "pickup_address" => [
-                "region_id" => env('EXLINE_ORIGIN_ID'),
-                "street"    => env('EXLINE_STREET'),
-                "home"      => env('EXLINE_HOME'),
-                "apartment"  => env('EXLINE_APARTMENT')
-            ],
-            "quantity"     => $quantity,
-            "pickup_date"  => $pickupDate,
-            "contact_person" => env('EXLINE_NAME'),
-            "contact_person_phone" => env('EXLINE_PHONE'),
-            "note"                  => "",
-        ];
-        $baseUrl = env('EXLINE_API_BASE_URL');
-        $response = Http::acceptJson()->post(
-            "{$baseUrl}/api/client/v1/orders?secret={$secret}",
-            $body
-        );
-        if (!$response->successful()) {
-            Log::error("Exline Create Pickup Error", $response->json());
-            return null;
-        }
-        Log::info('Exline Pickup Created', [
-            'quantity'    => $quantity,
-            'pickup_date' => $pickupDate
-        ]);
-        return $response->json();
-    }
-
     public function createWaybill(Order $order)
     {
         $clientId = env('EXLINE_CLIENT_ID');
