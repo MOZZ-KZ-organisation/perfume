@@ -12,6 +12,7 @@ use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -87,7 +88,7 @@ class AuthController extends Controller
         return response()->json(['message' => 'FCM token saved successfully']);
     }
 
-    public function deleteAccount(DeleteAccountRequest $request)
+    public function deleteAccount(Request $request)
     {
         $user = auth()->user();
         DB::transaction(function () use ($user) {
