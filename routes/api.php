@@ -28,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/products/viewed', [ProductController::class, 'viewed']);
     Route::get('/products/{id}', [ProductController::class, 'show']);
     Route::get('/profile', [AuthController::class, 'show']);
+    Route::delete('/user/delete-account', [AuthController::class, 'deleteAccount']);
     Route::get('/my-bonuses', [AuthController::class, 'myBonuses']);
     Route::get('/rewards', [RewardController::class, 'index']);
     Route::post('/favorites/toggle', [FavoriteController::class, 'toggle']);

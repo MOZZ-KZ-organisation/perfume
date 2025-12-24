@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\DeviceTokenRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
@@ -12,6 +13,7 @@ use App\Models\BonusTransaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -83,5 +85,21 @@ class AuthController extends Controller
         $user = auth()->user();
         $user->update(['device_token' => $request->device_token]);
         return response()->json(['message' => 'FCM token saved successfully']);
+    }
+
+    public function deleteAccount(DeleteAccountRequest $request)
+    {
+        $user = auth()->user();
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            // $user->bonusTransactions()->delete();
+            $user->cartItems()->delete();
+            $user->favorites()->delete();
+            // $user->addresses()->delete();
+            $user->gameTokens()->delete();
+            $user->segments()->detach();
+            $user->delete();
+        });
+        return response()->json(['message' => 'Аккаунт успешно удалён']);
     }
 }
