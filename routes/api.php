@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ExlineRegionController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LogoController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
 use App\Http\Controllers\ProductController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\RobokassaController;
 use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/app-logo', [LogoController::class, 'show']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/device-token', [AuthController::class, 'saveDeviceToken'])
