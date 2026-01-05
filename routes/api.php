@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\BonusController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\CartController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/app-logo', [LogoController::class, 'show']);
+Route::get('/banner', [BannerController::class, 'index']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/device-token', [AuthController::class, 'saveDeviceToken'])
