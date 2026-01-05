@@ -50,7 +50,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Аромат для дома, стойкий и стильный.',
                 'price' => 22225,
                 'discount' => 0,
-                'image' => '/products/diffuser1.jpg',
                 'is_new' => true,
             ],
             [
@@ -58,7 +57,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Насыщенный аромат с восточными нотками.',
                 'price' => 22225,
                 'discount' => 10,
-                'image' => '/products/diffuser2.jpg',
                 'is_new' => false,
             ],
             [
@@ -66,7 +64,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Цветочный аромат с нотами жасмина.',
                 'price' => 35000,
                 'discount' => 15,
-                'image' => '/products/perfume1.jpg',
                 'is_new' => true,
             ],
             [
@@ -74,7 +71,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Свежий аромат для повседневного использования.',
                 'price' => 28000,
                 'discount' => 5,
-                'image' => '/products/perfume2.jpg',
                 'is_new' => false,
             ],
         ]);
@@ -118,12 +114,12 @@ class DatabaseSeeder extends Seeder
             'name' => 'Аромадиффузоры',
             'cover_image' => 'covers/diffuser.jpg',
         ]);
-        $discount->products()->attach([1, 2]);   // продукты со скидками
-        $perfume->products()->attach([3]);       // парфюмерия
+        $discount->products()->attach([1, 2]);  
+        $perfume->products()->attach([3]);      
         $diffuser->products()->attach([4]);  
         $rewards = [
             [
-                'product_id'  => 1, // допустим у тебя есть продукты с id 1–4
+                'product_id'  => 1,
                 'tokens_cost' => 10,
             ],
             [

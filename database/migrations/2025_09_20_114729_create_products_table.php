@@ -14,7 +14,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 12, 2);
             $table->integer('discount')->default(0); 
-            $table->string('image')->nullable();     
             $table->boolean('is_new')->default(false); 
             $table->timestamps();
         });

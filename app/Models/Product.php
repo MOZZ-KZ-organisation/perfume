@@ -14,9 +14,13 @@ class Product extends Model
         'description',
         'price',
         'discount',
-        'image',
         'is_new',
     ];
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class);
+    }
 
     public function getDiscountedPriceAttribute(): float
     {
