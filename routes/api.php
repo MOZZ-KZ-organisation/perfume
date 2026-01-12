@@ -15,7 +15,9 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\RobokassaController;
 use App\Http\Controllers\UserAddressController;
+use App\Http\Resources\DocumentResource;
 use App\Http\Resources\PageResource;
+use App\Models\Document;
 use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,10 @@ Route::get('/pickup-points', [PickupPointController::class, 'index']);
 Route::get('/pages/{key}', function ($key) {
     $page = Page::where('key', $key)->firstOrFail();
     return new PageResource($page);
+});
+Route::get('/documents/{key}', function ($key) {
+    $doc = Document::where('key', $key)->firstOrFail();
+    return new DocumentResource($doc);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
