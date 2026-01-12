@@ -22,6 +22,7 @@ class ProductResource extends JsonResource
                 'url' => url(Storage::url($image->path)),
             ]),
             'is_new'           => (bool) $this->is_new,
+            'gender'             => $this->gender,
         ];
     }
 }
