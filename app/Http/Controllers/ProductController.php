@@ -21,6 +21,9 @@ class ProductController extends Controller
             $s = $request->get('search');
             $query->where('name', 'like', "%$s%");
         }
+        if ($request->filled('gender')) {
+            $query->whereIn('gender', [$request->gender, 'unisex']);
+        }
         return ProductResource::collection(
             $query->paginate(10)
         );

@@ -16,6 +16,7 @@ class Product extends Model
         'price',
         'discount',
         'is_new',
+        'gender',
     ];
 
     public function images()
