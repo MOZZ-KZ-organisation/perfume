@@ -15,6 +15,8 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\RobokassaController;
 use App\Http\Controllers\UserAddressController;
+use App\Http\Resources\PageResource;
+use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/app-logo', [LogoController::class, 'show']);
@@ -26,6 +28,10 @@ Route::post('/device-token', [AuthController::class, 'saveDeviceToken'])
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/collections', [CollectionController::class, 'index']);
 Route::get('/pickup-points', [PickupPointController::class, 'index']);
+Route::get('/pages/{key}', function ($key) {
+    $page = Page::where('key', $key)->firstOrFail();
+    return new PageResource($page);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/products/picked-for-you', [ProductController::class, 'pickedForYou']);
