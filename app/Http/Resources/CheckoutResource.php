@@ -48,10 +48,6 @@ class CheckoutResource extends JsonResource
                 'code' => $m->code,
                 'name' => $m->name,
             ]),
-            'selected_delivery_method' =>
-                $deliveryMethods->count() === 1
-                    ? $deliveryMethods->first()->code
-                    : null,
             'pickup_points' => $pickupEnabled
                 ? PickupPointResource::collection(PickupPoint::all())
                 : [],
