@@ -21,15 +21,18 @@ class CheckoutResource extends JsonResource
         $finalTotal = max($total - $bonusToUse, 0);
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
+        $deliveryMethods = \App\Models\DeliveryMethod::active()->get();
+        $pickupEnabled = $deliveryMethods->contains('code', 'pickup');
+        $courierEnabled = $deliveryMethods->contains('code', 'courier');
         $delivery = null;
-        if ($request->has('user_address_id')) {
+        if ($courierEnabled && $request->has('user_address_id')) {
             $address = $this->addresses()->find($request->user_address_id);
             if ($address && $address->exline_region_id && $address->exline_zone) {
-                $zonePrice = DeliveryZonePrice::where('zone',$address->exline_zone)->first();
+                $zonePrice = DeliveryZonePrice::where('zone', $address->exline_zone)->first();
                 $exlineCalc = ExlineService::calculate($address->exline_region_id);
                 $delivery = [
                     'price' => $zonePrice?->price ?? 0,
-                    'human_range'   => $exlineCalc['human_range'] ?? null,
+                    'human_range' => $exlineCalc['human_range'] ?? null,
                 ];
             }
         }
@@ -41,9 +44,19 @@ class CheckoutResource extends JsonResource
             'bonus_to_use'    => (int) $bonusToUse,
             'final_total'     => (int) $finalTotal,
             'cashback_future' => (int) $cashbackFuture,
-            'delivery'        => $delivery,
+            'delivery_methods' => $deliveryMethods->map(fn($m) => [
+                'code' => $m->code,
+                'name' => $m->name,
+            ]),
+            'selected_delivery_method' =>
+                $deliveryMethods->count() === 1
+                    ? $deliveryMethods->first()->code
+                    : null,
+            'pickup_points' => $pickupEnabled
+                ? PickupPointResource::collection(PickupPoint::all())
+                : [],
+            'delivery' => $courierEnabled ? $delivery : null,
             'cards' => CardResource::collection($this->cards),
-            'pickup_points' => PickupPointResource::collection(PickupPoint::all()),
             'addresses' => UserAddressResource::collection($this->addresses),
         ];
     }
