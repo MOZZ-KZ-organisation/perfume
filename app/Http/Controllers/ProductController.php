@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ProductResource;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ViewedProduct;
 use Illuminate\Http\Request;
 
@@ -76,6 +77,33 @@ class ProductController extends Controller
             Product::where('id', '<>', $product->id)
                 ->where('position', '>=', $product->position)
                 ->increment('position');
+        }
+        return response()->json(['success' => true]);
+    }
+
+    public function moveImage(Request $request, ProductImage $image)
+    {
+        $direction = $request->input('direction');
+        if (!in_array($direction, ['left', 'right'])) {
+            return response()->json(['success' => false, 'message' => 'Invalid direction']);
+        }
+        $currentPos = $image->position;
+        $productId = $image->product_id;
+        if ($direction === 'left') {
+            $swap = ProductImage::where('product_id', $productId)
+                ->where('position', '<', $currentPos)
+                ->orderBy('position', 'desc')
+                ->first();
+        } else {
+            $swap = ProductImage::where('product_id', $productId)
+                ->where('position', '>', $currentPos)
+                ->orderBy('position', 'asc')
+                ->first();
+        }
+        if ($swap) {
+            $swapPos = $swap->position;
+            $swap->update(['position' => $currentPos]);
+            $image->update(['position' => $swapPos]);
         }
         return response()->json(['success' => true]);
     }

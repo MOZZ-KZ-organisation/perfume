@@ -30,6 +30,7 @@ Route::get('admin/collections/all', function () {
 });
 Route::post('admin/collections/{collection}/move',[CollectionController::class, 'move'])
     ->name('collections.move');
+Route::post('admin/images/{image}/move', [ProductController::class, 'moveImage']);
 
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
