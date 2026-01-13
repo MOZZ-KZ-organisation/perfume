@@ -33,12 +33,7 @@ class Product extends Model
 
     public function scopeOrderByPosition($query)
     {
-        if (
-            !request()->has('order_by') || 
-            request('order_by') === 'position'
-        ) {
-            $query->orderBy('position', 'asc');
-        }
+        $query->orderBy('position', 'asc');
     }
 
     protected static function booted()
