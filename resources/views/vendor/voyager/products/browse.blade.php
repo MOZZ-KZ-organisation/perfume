@@ -317,9 +317,6 @@
             <div class="modal-content">
                 <div class="modal-header d-flex justify-content-between align-items-center">
                     <h5 class="modal-title mb-0">Переместить товар</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Закрыть">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
                 </div>
                 <div class="modal-body">
                     <label>Выберите товар, после которого вставить:</label>
@@ -338,7 +335,6 @@
     </div>
 
     <style>
-    /* Немного gap между кнопками футера и отступы */
     .modal-footer .btn {
         min-width: 140px;
     }
