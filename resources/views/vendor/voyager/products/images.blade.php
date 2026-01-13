@@ -14,8 +14,8 @@
                  style="position:relative;">
                 <img src="{{ Voyager::image($img->path) }}"
                      style="
-                        width:160px;
-                        height:110px;
+                        width:180px;
+                        height:150px;
                         object-fit:cover;
                         border-radius:10px;
                         border:1px solid #e5e5e5;
