@@ -432,7 +432,7 @@
                 moveProductId = $(this).data('id');
                 $('#move_product_id').val(moveProductId);
 
-                $('#move_product_select').html('<option value="">-- Выберите продукт --</option>');
+                $('#move_product_select').html('<option value="">Выберите продукт</option>');
 
                 $.get('/admin/products/all', function(products) {
                     products.forEach(function(p) {
