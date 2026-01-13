@@ -11,6 +11,7 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
+        'position',
         'name',
         'description',
         'price',
@@ -31,6 +32,11 @@ class Product extends Model
 
     protected static function booted()
     {
+        static::creating(function (Product $product) {
+            if (!$product->position || $product->position === 0) {
+                $product->position = Product::max('position') + 1;
+            }
+        });
         static::saved(function (Product $product) {
             $request = request();
             if (!$request) {
@@ -53,6 +59,7 @@ class Product extends Model
                     $path = $file->store('products', 'public');
                     $product->images()->create([
                         'path' => $path,
+                        'position' => $product->images()->max('position') + 1,
                     ]);
                 }
             }
