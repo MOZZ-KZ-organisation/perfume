@@ -58,4 +58,25 @@ class ProductController extends Controller
         $products = Product::whereIn('id', $viewed)->get();
         return ProductResource::collection($products);
     }
+
+    public function move(Request $request, Product $product)
+    {
+        $request->validate([
+            'after_product_id' => 'nullable|exists:products,id',
+            'position' => 'nullable|in:first,after',
+        ]);
+        if ($request->position === 'first') {
+            Product::where('id', '<>', $product->id)->increment('position');
+            $product->position = 1;
+            $product->save();
+        } elseif ($request->position === 'after' && $request->after_product_id) {
+            $afterProduct = Product::find($request->after_product_id);
+            $product->position = $afterProduct->position + 1;
+            $product->save();
+            Product::where('id', '<>', $product->id)
+                ->where('position', '>=', $product->position)
+                ->increment('position');
+        }
+        return response()->json(['success' => true]);
+    }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\BTransactionAdminController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserAddressController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,6 @@ Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name(
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });
+
+Route::post('products/{product}/move', [ProductController::class, 'move'])
+    ->name('products.move');
