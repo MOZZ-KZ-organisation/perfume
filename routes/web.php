@@ -18,11 +18,8 @@ Route::post('admin/users/mass-push', [UserAddressController::class, 'massPush'])
     ->name('voyager.users.massPush');
 
 Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name('voyager.analytics');
-Route::get('/admin/products/search', function(Request $request) {
-    $term = $request->get('q');
-    return Product::where('name', 'like', "%{$term}%")
-        ->select('id','name')
-        ->limit(10)->get();
+Route::get('admin/products/all', function() {
+    return Product::select('id','name')->orderBy('name')->get();
 });
 
 Route::group(['prefix' => 'admin'], function () {
