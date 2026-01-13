@@ -11,6 +11,7 @@ class CollectionResource extends JsonResource
     {
         return [
             'id'          => $this->id,
+            'position'    => $this->position,
             'name'        => $this->name,
             'cover_image' => $this->cover_image ? url('storage/' . $this->cover_image) : null,
         ];
