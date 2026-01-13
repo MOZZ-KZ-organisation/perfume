@@ -12,6 +12,7 @@ class ProductResource extends JsonResource
     {
         return [
             'id'               => $this->id,
+            'position'         => $this->position,
             'name'             => $this->name,
             'description'      => $this->description,
             'price'            => (float) $this->price,
