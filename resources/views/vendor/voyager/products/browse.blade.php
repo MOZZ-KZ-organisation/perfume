@@ -313,27 +313,39 @@
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
     <div class="modal fade" id="moveModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-dialog modal-md" role="document"> {{-- увеличенная ширина --}}
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Переместить товар</h5>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <div class="modal-header d-flex justify-content-between align-items-center">
+                    <h5 class="modal-title mb-0">Переместить товар</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Закрыть">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
                     <label>Выберите товар, после которого вставить:</label>
                     <select id="move_product_select" class="form-control">
-                        <option value="">-- Выберите продукт --</option>
+                        <option value="">Выберите продукт</option>
                     </select>
                     <input type="hidden" id="move_product_id">
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer d-flex gap-2">
                     <button type="button" class="btn btn-primary" id="move_first">Сделать первым</button>
                     <button type="button" class="btn btn-success" id="move_after">Поставить после выбранного</button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-secondary ml-auto" data-dismiss="modal">Отмена</button>
                 </div>
             </div>
         </div>
     </div>
+
+    <style>
+    /* Немного gap между кнопками футера и отступы */
+    .modal-footer .btn {
+        min-width: 140px;
+    }
+    .modal-footer .ml-auto {
+        margin-left: auto;
+    }
+    </style>
 @stop
 
 @section('css')
@@ -446,7 +458,7 @@
                 var afterId = $('#move_product_select').val();
                 if(!afterId) { alert("Выберите товар"); return; }
 
-                $.post('/admin/products/' + moveProductId + '/move', {
+                $.post('/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'after',
                     after_product_id: afterId
