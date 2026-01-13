@@ -258,6 +258,9 @@
                                                     @include('voyager::bread.partials.actions', ['action' => $action])
                                                 @endif
                                             @endforeach
+                                            <button class="btn btn-success btn-move" data-id="{{ $data->id }}">
+                                                <i class="voyager-move"></i> Переместить
+                                            </button>
                                         </td>
                                     </tr>
                                     @endforeach
