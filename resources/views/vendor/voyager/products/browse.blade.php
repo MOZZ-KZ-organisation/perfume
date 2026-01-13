@@ -431,10 +431,25 @@
                     location.reload();
                 });
             });
-
+            $('#move_search').autocomplete({
+                source: function(request, response) {
+                    $.get('/admin/products/search', { q: request.term }, function(data) {
+                        response(data.map(function(item) {
+                            return {
+                                label: item.name,
+                                value: item.id
+                            };
+                        }));
+                    });
+                },
+                select: function(event, ui) {
+                    $('#move_product_id').val(ui.item.value);
+                }
+            });
             $('#move_after').click(function() {
-                var afterId = prompt("ID товара, после которого поставить:"); 
-                $.post('/admin/products/' + moveProductId + '/move', {
+                var afterId = $('#move_product_id').val();
+                if(!afterId) { alert("Выберите товар"); return; }
+                $.post('/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'after',
                     after_product_id: afterId
