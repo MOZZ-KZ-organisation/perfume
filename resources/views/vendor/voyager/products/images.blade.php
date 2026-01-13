@@ -15,8 +15,8 @@
                             style="position:absolute; top:-6px; right:-6px; background:#f00; color:#fff; border:none; border-radius:50%; width:18px; height:18px; cursor:pointer;">×
                     </button>
                     <div style="position:absolute; bottom:2px; left:2px; display:flex; gap:2px;">
-                        <button type="button" class="btn-move-left btn btn-sm btn-light" style="padding:0 4px;">←</button>
-                        <button type="button" class="btn-move-right btn btn-sm btn-light" style="padding:0 4px;">→</button>
+                        <button type="button" class="btn-move-left btn btn-sm btn-light" style="padding:0 4px; color:#000">←</button>
+                        <button type="button" class="btn-move-right btn btn-sm btn-light" style="padding:0 4px; color:#000">→</button>
                     </div>
                 @endif
             </div>
