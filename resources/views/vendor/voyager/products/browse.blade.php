@@ -425,40 +425,45 @@
             $('.selected_ids').val(ids);
         });
         $(document).ready(function() {
-            var moveProductId;
-
-            // Перемещение товаров
-            $('.btn-move').click(function() {
+            var moveProductId = null;
+            $('#dataTable').on('click', '.btn-move', function () {
                 moveProductId = $(this).data('id');
                 $('#move_product_id').val(moveProductId);
-
-                $('#move_product_select').html('<option value="">Выберите продукт</option>');
-
-                $.get('/admin/products/all', function(products) {
-                    products.forEach(function(p) {
-                        $('#move_product_select').append('<option value="'+p.id+'">'+p.name+'</option>');
+                const $select = $('#move_product_select');
+                $select.html('<option value="">Выберите продукт</option>');
+                $.get('/admin/products/all', function (products) {
+                    products.forEach(function (p) {
+                        $select.append(
+                            '<option value="' + p.id + '">' + p.name + '</option>'
+                        );
                     });
                 });
-
                 $('#moveModal').modal('show');
             });
 
-            $('#move_first').click(function() {
+            $('#move_first').on('click', function () {
+                if (!moveProductId) return;
                 $.post('/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'first'
-                }, function() { location.reload(); });
+                }, function () {
+                    location.reload();
+                });
             });
 
-            $('#move_after').click(function() {
-                var afterId = $('#move_product_select').val();
-                if(!afterId) { alert("Выберите товар"); return; }
-
+            $('#move_after').on('click', function () {
+                const afterId = $('#move_product_select').val();
+                if (!afterId) {
+                    alert('Выберите товар');
+                    return;
+                }
                 $.post('/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'after',
                     after_product_id: afterId
-                }, function() { location.reload(); });
+                }, function () {
+                    location.reload();
+                });
             });
         });
 </script>
