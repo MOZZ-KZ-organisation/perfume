@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('key')->unique(); // loyalty, offer, privacy
             $table->string('title');
-            $table->string('file_path');
+            $table->longText('file_path');
             $table->timestamps();
         });
     }
