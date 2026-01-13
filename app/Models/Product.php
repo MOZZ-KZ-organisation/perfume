@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,16 @@ class Product extends Model
     public function getDiscountedPriceAttribute(): float
     {
         return round($this->price * (1 - $this->discount / 100), 2);
+    }
+
+    public function scopeOrderByPosition($query)
+    {
+        if (
+            !request()->has('order_by') || 
+            request('order_by') === 'position'
+        ) {
+            $query->orderBy('position', 'asc');
+        }
     }
 
     protected static function booted()
