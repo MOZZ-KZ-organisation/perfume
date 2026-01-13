@@ -13,7 +13,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::orderBy('position');
+        $query = Product::with('images')->orderBy('position');
         if ($request->has('collection_id')) {
             $collection = Collection::findOrFail($request->get('collection_id'));
             $query = $collection->products();
@@ -32,7 +32,7 @@ class ProductController extends Controller
 
     public function show(Request $request, $id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::with('images')->findOrFail($id);
         ViewedProduct::firstOrCreate([
             'user_id' => $request->user()->id,
             'product_id' => $product->id,

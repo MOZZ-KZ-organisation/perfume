@@ -18,10 +18,11 @@ class ProductResource extends JsonResource
             'price'            => (float) $this->price,
             'discount'         => $this->discount,
             'price_with_discount' => (float) $this->discounted_price,
-            'images'                => $this->images->map(fn ($image) => [
+            'images'           => $this->images->map(fn ($image) => [
                 'id'  => $image->id,
+                'position' => $image->position,
                 'url' => url(Storage::url($image->path)),
-            ]),
+            ])->values(),
             'is_new'           => (bool) $this->is_new,
             'gender'             => $this->gender,
         ];
