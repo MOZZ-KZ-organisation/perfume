@@ -168,35 +168,35 @@ class DatabaseSeeder extends Seeder
         //     ['code' => 'courier'],
         //     ['name' => 'Доставка курьером', 'is_active' => true]
         // );
-        Page::updateOrCreate(
-            ['key' => 'about'],
-            [
-                'title'   => 'О нас',
-                'content' => "change"
-            ]
-        );
-        $documents = [
-            [
-                'key'   => 'loyalty',
-                'title' => 'Условия программы лояльности',
-                'file_path' => 'documents/loyalty.pdf',
-            ],
-            [
-                'key'   => 'offer',
-                'title' => 'Публичная оферта',
-                'file_path' => 'documents/offer.pdf',
-            ],
-            [
-                'key'   => 'privacy',
-                'title' => 'Политика обработки персональных данных',
-                'file_path' => 'documents/privacy.pdf',
-            ],
-        ];
-        foreach ($documents as $doc) {
-            Document::updateOrCreate(
-                ['key' => $doc['key']],
-                $doc
-            );
-        }
+        // Page::updateOrCreate(
+        //     ['key' => 'about'],
+        //     [
+        //         'title'   => 'О нас',
+        //         'content' => "change"
+        //     ]
+        // );
+        // $documents = [
+        //     [
+        //         'key'   => 'loyalty',
+        //         'title' => 'Условия программы лояльности',
+        //         'file_path' => 'documents/loyalty.pdf',
+        //     ],
+        //     [
+        //         'key'   => 'offer',
+        //         'title' => 'Публичная оферта',
+        //         'file_path' => 'documents/offer.pdf',
+        //     ],
+        //     [
+        //         'key'   => 'privacy',
+        //         'title' => 'Политика обработки персональных данных',
+        //         'file_path' => 'documents/privacy.pdf',
+        //     ],
+        // ];
+        // foreach ($documents as $doc) {
+        //     Document::updateOrCreate(
+        //         ['key' => $doc['key']],
+        //         $doc
+        //     );
+        // }
     }
 }
