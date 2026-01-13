@@ -14,6 +14,7 @@ return new class extends Migration
                 ->constrained('products')
                 ->cascadeOnDelete();
             $table->string('path'); 
+            $table->integer('position')->default(0)->index();
             $table->timestamps();
         });
     }

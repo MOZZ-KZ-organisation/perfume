@@ -15,6 +15,7 @@ return new class extends Migration
             $table->decimal('price', 12, 2);
             $table->integer('discount')->default(0); 
             $table->boolean('is_new')->default(false); 
+            $table->integer('position')->default(0)->index();
             $table->timestamps();
         });
     }

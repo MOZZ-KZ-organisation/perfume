@@ -12,7 +12,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::query();
+        $query = Product::orderBy('position');
         if ($request->has('collection_id')) {
             $collection = Collection::findOrFail($request->get('collection_id'));
             $query = $collection->products();
