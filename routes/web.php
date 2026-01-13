@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\BTransactionAdminController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserAddressController;
+use App\Models\Collection;
 use App\Models\Product;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,10 +23,14 @@ Route::get('admin/analytics', [AdminAnalyticsController::class, 'index'])->name(
 Route::get('admin/products/all', function() {
     return Product::select('id','name')->orderBy('name')->get();
 });
+Route::post('admin/products/{product}/move', [ProductController::class, 'move'])
+    ->name('products.move');
+Route::get('admin/collections/all', function () {
+    return Collection::orderBy('name')->select('id', 'name')->get();
+});
+Route::post('admin/collections/{collection}/move',[CollectionController::class, 'move'])
+    ->name('collections.move');
 
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });
-
-Route::post('products/{product}/move', [ProductController::class, 'move'])
-    ->name('products.move');

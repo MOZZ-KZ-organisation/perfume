@@ -443,7 +443,7 @@
 
             $('#move_first').on('click', function () {
                 if (!moveProductId) return;
-                $.post('/products/' + moveProductId + '/move', {
+                $.post('/admin/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'first'
                 }, function () {
@@ -457,7 +457,7 @@
                     alert('Выберите товар');
                     return;
                 }
-                $.post('/products/' + moveProductId + '/move', {
+                $.post('/admin/products/' + moveProductId + '/move', {
                     _token: '{{ csrf_token() }}',
                     position: 'after',
                     after_product_id: afterId

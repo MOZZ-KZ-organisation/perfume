@@ -10,8 +10,9 @@ return new class extends Migration
     {
         Schema::create('collections', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); // название коллекции
-            $table->string('cover_image')->nullable(); // обложка
+            $table->string('name'); 
+            $table->string('cover_image')->nullable();
+            $table->integer('position')->default(0)->index();
             $table->timestamps();
         });
 
