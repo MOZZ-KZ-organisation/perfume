@@ -10,7 +10,9 @@ class RewardController extends Controller
 {
     public function index(Request $request)
     {
-        $rewards = Reward::with('product')->get();
-        return RewardResource::collection($rewards);
+        $user = $request->user();
+        $tokens = $user?->active_tokens ?? 0;
+        $rewards = Reward::ordered()->with('images')->get();
+        return RewardResource::collection($rewards)->additional(['user_tokens' => $tokens]);
     }
 }

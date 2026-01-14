@@ -10,8 +10,10 @@ return new class extends Migration
     {
         Schema::create('rewards', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->integer('tokens_cost'); // цена в жетонах
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->unsignedInteger('tokens_cost');
+            $table->unsignedInteger('position')->default(0)->index();
             $table->timestamps();
         });
     }

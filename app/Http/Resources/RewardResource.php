@@ -4,22 +4,32 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class RewardResource extends JsonResource
 {
-    public function toArray($request): array
+    public function toArray(Request $request): array
     {
         $user = $request->user();
         $userTokens = $user?->active_tokens ?? 0;
-        $tokensCost = (int) $this->tokens_cost;
+        $cost = (int) $this->tokens_cost;
+        $isAvailable = $userTokens >= $cost;
         return [
             'id'          => $this->id,
-            'tokens_cost' => $tokensCost,
-            'progress'    => $userTokens . '/' . $tokensCost,
-            'percent'     => $tokensCost > 0 
-                                ? round(min(100, ($userTokens / $tokensCost) * 100)) 
-                                : 0,
-            'product'     => new ProductResource($this->whenLoaded('product')),
+            'position'    => $this->position,
+            'tokens_cost' => $cost,
+            'progress'    => "{$userTokens}/{$cost}",
+            'percent'     => $cost > 0
+                ? round(min(100, ($userTokens / $cost) * 100))
+                : 0,
+            'is_available' => $isAvailable,
+            'reward' => [
+                'name'        => $this->title,
+                'description' => $this->description,
+                'image'       => $this->images->first()
+                    ? url(Storage::url($this->images->first()->path))
+                    : null,
+            ],
         ];
     }
 }

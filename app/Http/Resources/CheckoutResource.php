@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Models\DeliveryMethod;
 use App\Models\DeliveryZonePrice;
 use App\Models\PickupPoint;
+use App\Models\Reward;
 use App\Services\ExlineService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -21,7 +23,9 @@ class CheckoutResource extends JsonResource
         $finalTotal = max($total - $bonusToUse, 0);
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
-        $deliveryMethods = \App\Models\DeliveryMethod::active()->get();
+        $availableRewards = Reward::where('tokens_cost', '<=', $this->active_tokens)
+            ->with('images')->orderBy('position')->get();
+        $deliveryMethods = DeliveryMethod::active()->get();
         $pickupEnabled = $deliveryMethods->contains('code', 'pickup');
         $courierEnabled = $deliveryMethods->contains('code', 'courier');
         $delivery = null;
@@ -54,6 +58,7 @@ class CheckoutResource extends JsonResource
             'delivery' => $courierEnabled ? $delivery : null,
             'cards' => CardResource::collection($this->cards),
             'addresses' => UserAddressResource::collection($this->addresses),
+            'rewards' => RewardCheckoutResource::collection($availableRewards),
         ];
     }
 }
