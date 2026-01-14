@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\BTransactionAdminController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RewardController;
 use App\Http\Controllers\UserAddressController;
 use App\Models\Collection;
 use App\Models\Product;
@@ -31,6 +32,7 @@ Route::get('admin/collections/all', function () {
 Route::post('admin/collections/{collection}/move',[CollectionController::class, 'move'])
     ->name('collections.move');
 Route::post('admin/images/{image}/move', [ProductController::class, 'moveImage']);
+Route::post('admin/rewards/images/{image}/move', [RewardController::class, 'moveImage']);
 
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
