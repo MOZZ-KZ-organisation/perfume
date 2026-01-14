@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Reward extends Model
 {
@@ -28,6 +29,38 @@ class Reward extends Model
         static::creating(function ($reward) {
             if (!$reward->position) {
                 $reward->position = Reward::max('position') + 1;
+            }
+        });
+        static::saved(function (Reward $reward) {
+            $request = request();
+            if (!$request) {
+                return;
+            }
+            if ($request->filled('deleted_images')) {
+                $ids = json_decode($request->deleted_images, true);
+                if (is_array($ids) && count($ids)) {
+                    $images = $reward->images()
+                        ->whereIn('id', $ids)
+                        ->get();
+                    foreach ($images as $image) {
+                        Storage::disk('public')->delete($image->path);
+                        $image->delete();
+                    }
+                }
+            }
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $file) {
+                    $path = $file->store('rewards', 'public');
+                    $reward->images()->create([
+                        'path' => $path,
+                        'position' => $reward->images()->max('position') + 1,
+                    ]);
+                }
+            }
+        });
+        static::deleting(function (Reward $reward) {
+            foreach ($reward->images as $image) {
+                Storage::disk('public')->delete($image->path);
             }
         });
     }

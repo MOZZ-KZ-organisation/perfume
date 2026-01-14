@@ -9,6 +9,7 @@ class RewardClaim extends Model
     protected $fillable = [
         'user_id',
         'reward_id',
+        'order_id',
         'claimed_at',
     ];
 
@@ -16,8 +17,18 @@ class RewardClaim extends Model
         'claimed_at' => 'datetime',
     ];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function reward()
     {
         return $this->belongsTo(Reward::class);
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 }
