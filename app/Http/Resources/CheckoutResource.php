@@ -48,7 +48,6 @@ class CheckoutResource extends JsonResource
             'bonus_to_use'    => (int) $bonusToUse,
             'final_total'     => (int) $finalTotal,
             'cashback_future' => (int) $cashbackFuture,
-            'active_tokens'   => (int) $this->active_tokens,
             'delivery_methods' => $deliveryMethods->map(fn($m) => [
                 'code' => $m->code,
                 'name' => $m->name,
@@ -59,6 +58,7 @@ class CheckoutResource extends JsonResource
             'delivery' => $courierEnabled ? $delivery : null,
             'cards' => CardResource::collection($this->cards),
             'addresses' => UserAddressResource::collection($this->addresses),
+            'active_tokens'   => (int) $this->active_tokens,
             'rewards' => RewardCheckoutResource::collection($availableRewards),
         ];
     }
