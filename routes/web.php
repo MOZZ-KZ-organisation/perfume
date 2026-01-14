@@ -35,7 +35,7 @@ Route::post('admin/collections/{collection}/move',[CollectionController::class, 
 Route::post('admin/images/{image}/move', [ProductController::class, 'moveImage']);
 Route::post('admin/rewards/images/{image}/move', [RewardController::class, 'moveImage']);
 Route::get('admin/rewards/all', function() {
-    return Reward::select('id','name')->orderBy('name')->get();
+    return Reward::select('id','title')->orderBy('title')->get();
 });
 Route::post('admin/rewards/{reward}/move', [RewardController::class, 'move'])
     ->name('rewards.move');

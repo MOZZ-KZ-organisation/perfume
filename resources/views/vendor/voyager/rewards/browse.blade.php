@@ -434,7 +434,7 @@
                 $.get('/admin/rewards/all', function (rewards) {
                     rewards.forEach(function (p) {
                         $select.append(
-                            '<option value="' + p.id + '">' + p.name + '</option>'
+                            '<option value="' + p.id + '">' + p.title + '</option>'
                         );
                     });
                 });
