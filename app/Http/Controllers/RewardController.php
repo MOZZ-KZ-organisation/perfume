@@ -17,6 +17,27 @@ class RewardController extends Controller
         return RewardResource::collection($rewards)->additional(['user_tokens' => $tokens]);
     }
 
+    public function move(Request $request, Reward $reward)
+    {
+        $request->validate([
+            'after_reward_id' => 'nullable|exists:rewards,id',
+            'position' => 'nullable|in:first,after',
+        ]);
+        if ($request->position === 'first') {
+            Reward::where('id', '<>', $reward->id)->increment('position');
+            $reward->position = 1;
+            $reward->save();
+        } elseif ($request->position === 'after' && $request->after_reward_id) {
+            $afterReward = Reward::find($request->after_reward_id);
+            $reward->position = $afterReward->position + 1;
+            $reward->save();
+            Reward::where('id', '<>', $reward->id)
+                ->where('position', '>=', $reward->position)
+                ->increment('position');
+        }
+        return response()->json(['success' => true]);
+    }
+
     public function moveImage(Request $request, RewardImage $image)
     {
         $direction = $request->input('direction');

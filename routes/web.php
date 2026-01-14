@@ -8,6 +8,7 @@ use App\Http\Controllers\RewardController;
 use App\Http\Controllers\UserAddressController;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Models\Reward;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,11 @@ Route::post('admin/collections/{collection}/move',[CollectionController::class, 
     ->name('collections.move');
 Route::post('admin/images/{image}/move', [ProductController::class, 'moveImage']);
 Route::post('admin/rewards/images/{image}/move', [RewardController::class, 'moveImage']);
+Route::get('admin/rewards/all', function() {
+    return Reward::select('id','name')->orderBy('name')->get();
+});
+Route::post('admin/rewards/{reward}/move', [RewardController::class, 'move'])
+    ->name('rewards.move');
 
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
