@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CreatePaymentRequest;
 use Illuminate\Support\Facades\Log;
 use App\Models\Order;
+use App\Models\RewardClaim;
+use App\Models\UserToken;
 use App\Services\ExlineService;
 use Illuminate\Http\Request;
 
@@ -63,10 +65,34 @@ class RobokassaController extends Controller
         $order->update([
             'status' => 'paid'
         ]);
-        Log::info("Robokassa payment successful", [
-            'order_id' => $invId,
-            'amount'   => $outSum
-        ]);
+        $user = $order->user;
+        foreach ($order->rewards as $reward) {
+            $user->deductTokens($reward->tokens_cost);
+            RewardClaim::firstOrCreate([
+                'user_id'   => $user->id,
+                'reward_id' => $reward->id,
+                'order_id'  => $order->id,
+            ], [
+                'claimed_at' => now(),
+            ]);
+        }
+        $cashbackPercent = $user->getCashbackPercent();
+        $cashbackEarned = floor(
+            $order->paid_money * $cashbackPercent / 100
+        );
+        if ($cashbackEarned > 0) {
+            $user->cash_bonus += $cashbackEarned;
+        }
+        $moneyPerToken = (int) setting('tokens.money_per_token', 7000);
+        $tokensEarned = floor($order->paid_money / $moneyPerToken);
+        if ($tokensEarned > 0) {
+            UserToken::create([
+                'user_id'    => $user->id,
+                'amount'     => $tokensEarned,
+                'expires_at' => now()->addDays(180),
+            ]);
+        }
+        $user->save();
         if ($order->delivery_type === 'courier') {
             $exline = new ExlineService();
             $waybill = $exline->createWaybill($order);
@@ -78,6 +104,10 @@ class RobokassaController extends Controller
                 ]);
             }
         }
+        Log::info("Robokassa payment successful", [
+            'order_id' => $invId,
+            'amount'   => $outSum
+        ]);
         return response("OK$invId", 200);
     }
 

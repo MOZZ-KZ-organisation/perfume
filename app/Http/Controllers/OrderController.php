@@ -66,9 +66,9 @@ class OrderController extends Controller
             }
         }
         $finalPrice = $total - $bonusUsed;
-        $cashbackPercent = $user->getCashbackPercent();
-        $cashbackEarned = floor($finalPrice * $cashbackPercent / 100);
-        $tokensEarned = floor($finalPrice / 5000);
+        // $cashbackPercent = $user->getCashbackPercent();
+        // $cashbackEarned = floor($finalPrice * $cashbackPercent / 100);
+        // $tokensEarned = floor($finalPrice / 5000);
         $deliveryPrice = 0;
         if ($request->delivery_type === 'courier') {
             $address = $user->addresses()->find($request->user_address_id);
@@ -83,7 +83,7 @@ class OrderController extends Controller
             'total'          => $total,
             'paid_money'     => $finalPrice,
             'bonus_used'     => $bonusUsed,
-            'cashback_earned'=> $cashbackEarned,
+            'cashback_earned'=> 0,
             'status'         => 'pending',
             'card_id'        => $request->card_id,
             'delivery_type'  => $request->delivery_type,
@@ -102,23 +102,26 @@ class OrderController extends Controller
                 'price'      => $item->product->price,
             ]);
         }
+        if ($request->filled('reward_ids')) {
+            $order->rewards()->sync($request->reward_ids);
+        }
         // кэшбэк
-        if ($cashbackEarned > 0) {
-            $user->cash_bonus += $cashbackEarned;
-            // BonusTransaction::create([
-            //     'user_id'   => $user->id,
-            //     'type'      => 'credit',
-            //     'amount'    => $cashbackEarned,
-            //     'reason'    => 'Кэшбэк за заказ #' . $order->id,
-            // ]);
-        }
-        if ($tokensEarned > 0) {
-            UserToken::create([
-                'user_id' => $user->id,
-                'amount'  => $tokensEarned,
-                'expires_at' => now()->addDays(180), // срок жизни 180 дней
-            ]);
-        }
+        // if ($cashbackEarned > 0) {
+        //     $user->cash_bonus += $cashbackEarned;
+        //     // BonusTransaction::create([
+        //     //     'user_id'   => $user->id,
+        //     //     'type'      => 'credit',
+        //     //     'amount'    => $cashbackEarned,
+        //     //     'reason'    => 'Кэшбэк за заказ #' . $order->id,
+        //     // ]);
+        // }
+        // if ($tokensEarned > 0) {
+        //     UserToken::create([
+        //         'user_id' => $user->id,
+        //         'amount'  => $tokensEarned,
+        //         'expires_at' => now()->addDays(180), // срок жизни 180 дней
+        //     ]);
+        // }
         $user->save();
         $user->cartItems()->delete();
         return new OrderResource(

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends \TCG\Voyager\Models\User
@@ -126,5 +127,32 @@ class User extends \TCG\Voyager\Models\User
             );
         }
         return $query;
+    }
+
+    public function deductTokens(int $amount): void
+    {
+        DB::transaction(function () use ($amount) {
+            $remaining = $amount;
+            $tokens = $this->gameTokens()
+                ->where('expires_at', '>', now())
+                ->orderBy('expires_at')
+                ->lockForUpdate()->get();
+            foreach ($tokens as $token) {
+                if ($remaining <= 0) {
+                    break;
+                }
+                if ($token->amount <= $remaining) {
+                    $remaining -= $token->amount;
+                    $token->delete();
+                } else {
+                    $token->amount -= $remaining;
+                    $token->save();
+                    $remaining = 0;
+                }
+            }
+            if ($remaining > 0) {
+                throw new \Exception('Not enough tokens');
+            }
+        });
     }
 }
