@@ -428,7 +428,7 @@
             var moveRewardId = null;
             $('#dataTable').on('click', '.btn-move', function () {
                 moveRewardId = $(this).data('id');
-                $('#move_reward_id').val(moveProductId);
+                $('#move_reward_id').val(moveRewardId);
                 const $select = $('#move_reward_select');
                 $select.html('<option value="">Выберите подарок</option>');
                 $.get('/admin/rewards/all', function (rewards) {
