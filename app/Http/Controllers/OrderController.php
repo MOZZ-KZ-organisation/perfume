@@ -9,6 +9,7 @@ use App\Models\BonusTransaction;
 use App\Models\DeliveryZonePrice;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Reward;
 use App\Models\UserToken;
 use App\Services\ExlineService;
 use Illuminate\Support\Facades\Auth;
@@ -102,8 +103,18 @@ class OrderController extends Controller
                 'price'      => $item->product->price,
             ]);
         }
-        if ($request->filled('reward_ids')) {
-            $order->rewards()->sync($request->reward_ids);
+        $rewardIds = $request->input('reward_ids', []);
+        $rewards = Reward::whereIn('id', $rewardIds)->get();
+        $totalTokensCost = $rewards->sum('tokens_cost');
+        if ($totalTokensCost > $user->active_tokens) {
+            return response()->json([
+                'message' => 'Недостаточно жетонов'
+            ], 422);
+        }
+        foreach ($rewards as $reward) {
+            $order->rewards()->attach($reward->id, [
+                'tokens_cost' => $reward->tokens_cost,
+            ]);
         }
         // кэшбэк
         // if ($cashbackEarned > 0) {

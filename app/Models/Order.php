@@ -29,10 +29,8 @@ class Order extends Model
     {
         return $this->belongsToMany(
             Reward::class,
-            'reward_claims',
-            'order_id',
-            'reward_id'
-        )->withPivot('claimed_at');
+            'order_rewards'
+        )->withPivot('tokens_cost')->withTimestamps();
     }
 
     public function pickupPoint()

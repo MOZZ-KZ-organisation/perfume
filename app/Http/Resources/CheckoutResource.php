@@ -48,6 +48,7 @@ class CheckoutResource extends JsonResource
             'bonus_to_use'    => (int) $bonusToUse,
             'final_total'     => (int) $finalTotal,
             'cashback_future' => (int) $cashbackFuture,
+            'active_tokens'   => (int) $this->active_tokens,
             'delivery_methods' => $deliveryMethods->map(fn($m) => [
                 'code' => $m->code,
                 'name' => $m->name,

@@ -18,6 +18,14 @@ class Reward extends Model
     {
         return $this->hasMany(RewardImage::class)->orderBy('position');
     }
+    
+    public function orders()
+    {
+        return $this->belongsToMany(
+            Order::class,
+            'order_rewards'
+        )->withPivot('tokens_cost')->withTimestamps();
+    }
 
     public function claims()
     {
