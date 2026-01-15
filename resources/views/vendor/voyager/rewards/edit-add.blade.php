@@ -2,39 +2,41 @@
 
 @section('content')
     @parent
-    <div class="panel panel-bordered" id="reward-options"
-         style="{{ old('has_options', $dataTypeContent->has_options ?? false) ? '' : 'display:none' }}">
-        <div class="panel-heading">
-            <h3 class="panel-title">Опции награды</h3>
-        </div>
-        <div class="panel-body">
-            <div id="options-list">
-                @php
-                    $options = old(
-                        'options',
-                        isset($dataTypeContent)
-                            ? $dataTypeContent->options->pluck('name')->toArray()
-                            : []
-                    );
-                @endphp
-                @foreach($options as $option)
-                    <div class="option-row" style="margin-bottom:10px;">
-                        <input type="text"
-                               name="options[]"
-                               class="form-control"
-                               value="{{ $option }}"
-                               placeholder="Название опции">
-                        <button type="button"
-                                class="btn btn-danger btn-sm remove-option"
-                                style="margin-top:5px">
-                            Удалить
-                        </button>
-                    </div>
-                @endforeach
+    <div class="col-md-12">
+        <div class="panel panel-bordered" id="reward-options"
+            style="{{ old('has_options', $dataTypeContent->has_options ?? false) ? '' : 'display:none' }}">
+            <div class="panel-heading">
+                <h3 class="panel-title">Опции награды</h3>
             </div>
-            <button type="button" class="btn btn-primary" id="add-option">
-                Добавить опцию
-            </button>
+            <div class="panel-body">
+                <div id="options-list">
+                    @php
+                        $options = old(
+                            'options',
+                            isset($dataTypeContent)
+                                ? $dataTypeContent->options->pluck('name')->toArray()
+                                : []
+                        );
+                    @endphp
+                    @foreach($options as $option)
+                        <div class="option-row" style="margin-bottom:10px;">
+                            <input type="text"
+                                name="options[]"
+                                class="form-control"
+                                value="{{ $option }}"
+                                placeholder="Название опции">
+                            <button type="button"
+                                    class="btn btn-danger btn-sm remove-option"
+                                    style="margin-top:5px">
+                                Удалить
+                            </button>
+                        </div>
+                    @endforeach
+                </div>
+                <button type="button" class="btn btn-primary" id="add-option">
+                    Добавить опцию
+                </button>
+            </div>
         </div>
     </div>
 @endsection
