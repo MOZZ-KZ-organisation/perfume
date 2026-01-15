@@ -15,6 +15,10 @@ class Reward extends Model
         'has_options',
     ];
 
+    protected $casts = [
+        'has_options' => 'boolean',
+    ];
+
     public function images()
     {
         return $this->hasMany(RewardImage::class)->orderBy('position');
