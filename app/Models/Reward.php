@@ -12,13 +12,19 @@ class Reward extends Model
         'description',
         'tokens_cost',
         'position',
+        'has_options',
     ];
 
     public function images()
     {
         return $this->hasMany(RewardImage::class)->orderBy('position');
     }
-    
+
+    public function options()
+    {
+        return $this->hasMany(RewardOption::class);
+    }
+
     public function orders()
     {
         return $this->belongsToMany(
@@ -65,11 +71,29 @@ class Reward extends Model
                     ]);
                 }
             }
+            if (!$reward->has_options) {
+                $reward->options()->delete();
+                return;
+            }
+            if ($request->filled('options')) {
+                $options = is_array($request->options)
+                    ? $request->options
+                    : json_decode($request->options, true);
+                $reward->options()->delete();
+                foreach ($options as $name) {
+                    if (!empty(trim($name))) {
+                        $reward->options()->create([
+                            'name' => trim($name),
+                        ]);
+                    }
+                }
+            }
         });
         static::deleting(function (Reward $reward) {
             foreach ($reward->images as $image) {
                 Storage::disk('public')->delete($image->path);
             }
+            $reward->options()->delete();
         });
     }
 

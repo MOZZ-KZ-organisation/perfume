@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->unsignedInteger('tokens_cost');
+            $table->boolean('has_options')->default(false)->index();
             $table->unsignedInteger('position')->default(0)->index();
             $table->timestamps();
         });
