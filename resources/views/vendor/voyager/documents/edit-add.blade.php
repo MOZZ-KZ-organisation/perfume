@@ -67,7 +67,7 @@
                                     <legend class="text-{{ $row->details->legend->align ?? 'center' }}" style="background-color: {{ $row->details->legend->bgcolor ?? '#f0f0f0' }};padding: 5px;">{{ $row->details->legend->text }}</legend>
                                 @endif
                                 @if(isset($row->details->hint))
-                                    <p class="text-muted small" style="margin-top: 5px;">
+                                    <p class="text-muted" style="margin-top: 5px;">
                                         {{ $row->details->hint }}
                                     </p>
                                 @endif
