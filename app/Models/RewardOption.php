@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class RewardOption extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'reward_id',
         'name',
