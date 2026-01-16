@@ -40,11 +40,13 @@
                     <div class="panel-body">
 
                         {{-- STANDARD VOYAGER FIELDS --}}
-                        @foreach($dataTypeRows as $row)
-                            @php
-                                $display_options = $row->details;
-                            @endphp
+                        @php
+                            $rows = $dataTypeContent->id
+                                ? $dataType->editRows
+                                : $dataType->addRows;
+                        @endphp
 
+                        @foreach($rows as $row)
                             <div class="form-group">
                                 <label>
                                     {{ $row->display_name }}
@@ -54,11 +56,9 @@
                                 </label>
 
                                 {!! app('voyager')->formField($row, $dataType, $dataTypeContent) !!}
-
                                 {!! app('voyager')->afterFormField($row, $dataType, $dataTypeContent) !!}
                             </div>
                         @endforeach
-
                         {{-- REWARD OPTIONS PANEL --}}
                         <div
                             class="panel panel-bordered"
