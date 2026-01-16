@@ -32,9 +32,11 @@ class Reward extends Model
     public function orders()
     {
         return $this->belongsToMany(
-            Order::class,
-            'order_rewards'
-        )->withPivot('tokens_cost')->withTimestamps();
+            Order::class,'order_rewards')
+        ->withPivot([
+            'tokens_cost',
+            'reward_option_id',
+        ])->withTimestamps();
     }
 
     public function claims()
