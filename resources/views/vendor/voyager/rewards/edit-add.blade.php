@@ -56,7 +56,10 @@
                                 </label>
 
                                 {!! app('voyager')->formField($row, $dataType, $dataTypeContent) !!}
-                                {!! app('voyager')->afterFormField($row, $dataType, $dataTypeContent) !!}
+
+                                @if (isset($row->details->view))
+                                    @include($row->details->view)
+                                @endif
                             </div>
                         @endforeach
                         {{-- REWARD OPTIONS PANEL --}}
