@@ -83,6 +83,9 @@ class RobokassaController extends Controller
         );
         if ($cashbackEarned > 0) {
             $user->cash_bonus += $cashbackEarned;
+            $order->update([
+                'cashback_earned' => $cashbackEarned
+            ]);
         }
         $moneyPerToken = (int) setting('tokens.money_per_token', 7000);
         $tokensEarned = floor($order->paid_money / $moneyPerToken);
