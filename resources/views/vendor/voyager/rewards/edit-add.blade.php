@@ -123,10 +123,6 @@
                                 <button type="button" class="btn btn-primary" id="add-option">
                                     Добавить опцию
                                 </button>
-
-                                <p class="text-muted" style="margin-top:10px;">
-                                    Опции используются, если включён переключатель «Есть опции»
-                                </p>
                             </div>
                         </div>
 
