@@ -24,7 +24,7 @@ class CheckoutResource extends JsonResource
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
         $availableRewards = Reward::where('tokens_cost', '<=', $this->active_tokens)
-            ->with('images')->orderBy('position')->get();
+            ->with(['images', 'options'])->orderBy('position')->get();
         $deliveryMethods = DeliveryMethod::active()->get();
         $pickupEnabled = $deliveryMethods->contains('code', 'pickup');
         $courierEnabled = $deliveryMethods->contains('code', 'courier');

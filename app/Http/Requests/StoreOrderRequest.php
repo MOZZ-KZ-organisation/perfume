@@ -27,8 +27,17 @@ class StoreOrderRequest extends FormRequest
             ],
             'card_id' => ['required', 'exists:cards,id'],
             'use_bonus' => ['boolean'],
-            'reward_ids' => ['nullable', 'array'],
-            'reward_ids.*' => ['integer', 'exists:rewards,id'],
+            'rewards' => ['nullable', 'array'],
+            'rewards.*.id' => [
+                'required',
+                'integer',
+                'exists:rewards,id',
+            ],
+            'rewards.*.option_id' => [
+                'nullable',
+                'integer',
+                'exists:reward_options,id',
+            ],
         ];
     }
 }

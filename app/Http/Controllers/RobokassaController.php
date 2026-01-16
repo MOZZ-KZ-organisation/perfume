@@ -67,11 +67,12 @@ class RobokassaController extends Controller
         ]);
         $user = $order->user;
         foreach ($order->rewards as $reward) {
-            $user->deductTokens($reward->tokens_cost);
+            $user->deductTokens($reward->pivot->tokens_cost);
             RewardClaim::firstOrCreate([
-                'user_id'   => $user->id,
+                'user_id' => $user->id,
                 'reward_id' => $reward->id,
-                'order_id'  => $order->id,
+                'reward_option_id' => $reward->pivot->reward_option_id,
+                'order_id' => $order->id,
             ], [
                 'claimed_at' => now(),
             ]);

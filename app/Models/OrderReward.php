@@ -11,8 +11,14 @@ class OrderReward extends Model
     protected $fillable = [
         'order_id',
         'reward_id',
+        'reward_option_id',
         'tokens_cost',
     ];
+
+    public function option()
+    {
+        return $this->belongsTo(RewardOption::class, 'reward_option_id');
+    }
 
     public function order()
     {

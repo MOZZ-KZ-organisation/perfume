@@ -103,17 +103,35 @@ class OrderController extends Controller
                 'price'      => $item->product->price,
             ]);
         }
-        $rewardIds = $request->input('reward_ids', []);
-        $rewards = Reward::whereIn('id', $rewardIds)->get();
+        $rewardPayloads = $request->input('rewards', []);
+        $rewardIds = collect($rewardPayloads)->pluck('id');
+        $rewards = Reward::with('options')->whereIn('id', $rewardIds)->get();
         $totalTokensCost = $rewards->sum('tokens_cost');
         if ($totalTokensCost > $user->active_tokens) {
             return response()->json([
                 'message' => 'Недостаточно жетонов'
             ], 422);
         }
-        foreach ($rewards as $reward) {
+        foreach ($rewardPayloads as $payload) {
+            $reward = $rewards->firstWhere('id', $payload['id']);
+            if (!$reward) {
+                continue;
+            }
+            if ($reward->has_options) {
+                if (empty($payload['option_id'])) {
+                    return response()->json([
+                        'message' => "Не выбрана опция для награды {$reward->title}"
+                    ], 422);
+                }
+                if (!$reward->options->contains('id', $payload['option_id'])) {
+                    return response()->json([
+                        'message' => "Неверная опция награды {$reward->title}"
+                    ], 422);
+                }
+            }
             $order->rewards()->attach($reward->id, [
                 'tokens_cost' => $reward->tokens_cost,
+                'reward_option_id' => $payload['option_id'] ?? null,
             ]);
         }
         // кэшбэк

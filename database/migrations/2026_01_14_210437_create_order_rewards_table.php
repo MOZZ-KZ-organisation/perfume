@@ -16,12 +16,14 @@ return new class extends Migration
             $table->foreignId('reward_id')
                 ->constrained()
                 ->cascadeOnDelete();
+            $table->foreignId('reward_option_id')
+                ->nullable()->constrained()->nullOnDelete();
             $table->unsignedInteger('tokens_cost');
             $table->timestamps();
             $table->unique(['order_id', 'reward_id']);
         });
     }
-    
+
     public function down(): void
     {
         Schema::dropIfExists('order_rewards');
