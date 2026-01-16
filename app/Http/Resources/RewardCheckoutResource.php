@@ -12,6 +12,10 @@ class RewardCheckoutResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'name' => $this->title,
+            'image' => $this->images->first()
+                ? url(Storage::url($this->images->first()->path))
+                : null,
             'tokens_cost' => (int) $this->tokens_cost,
             'has_options' => (bool) $this->has_options,
             'options' => $this->has_options
@@ -19,13 +23,7 @@ class RewardCheckoutResource extends JsonResource
                     'id' => $o->id,
                     'name' => $o->name,
                 ])
-                : [],
-            'reward' => [
-                'name' => $this->title,
-                'image' => $this->images->first()
-                    ? url(Storage::url($this->images->first()->path))
-                    : null,
-            ],
+                : []
         ];
     }
 }
