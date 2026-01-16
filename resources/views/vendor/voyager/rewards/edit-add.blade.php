@@ -1,67 +1,171 @@
-@extends('voyager::bread.edit-add')
+@extends('voyager::master')
+
+@section('page_title')
+    {{ $dataTypeContent->id ? __('voyager::generic.edit') : __('voyager::generic.add') }}
+    {{ $dataType->display_name_singular }}
+@endsection
+
+@section('page_header')
+    <h1 class="page-title">
+        <i class="{{ $dataType->icon }}"></i>
+        {{ $dataTypeContent->id ? __('voyager::generic.edit') : __('voyager::generic.add') }}
+        {{ $dataType->display_name_singular }}
+    </h1>
+@stop
 
 @section('content')
-    @parent
-    <div class="col-md-12">
-        <div class="panel panel-bordered" id="reward-options"
-            style="{{ old('has_options', $dataTypeContent->has_options ?? false) ? '' : 'display:none' }}">
-            <div class="panel-heading">
-                <h3 class="panel-title">Опции награды</h3>
-            </div>
-            <div class="panel-body">
-                <div id="options-list">
-                    @php
-                        $options = old(
-                            'options',
-                            isset($dataTypeContent)
-                                ? $dataTypeContent->options->pluck('name')->toArray()
-                                : []
-                        );
-                    @endphp
-                    @foreach($options as $option)
-                        <div class="option-row" style="margin-bottom:10px;">
-                            <input type="text"
-                                name="options[]"
-                                class="form-control"
-                                value="{{ $option }}"
-                                placeholder="Название опции">
-                            <button type="button"
-                                    class="btn btn-danger btn-sm remove-option"
-                                    style="margin-top:5px">
-                                Удалить
-                            </button>
+<div class="page-content edit-add container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+
+            <form
+                role="form"
+                class="form-edit-add"
+                action="{{ $dataTypeContent->id
+                    ? route('voyager.' . $dataType->slug . '.update', $dataTypeContent->id)
+                    : route('voyager.' . $dataType->slug . '.store') }}"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+                @csrf
+                @if($dataTypeContent->id)
+                    @method('PUT')
+                @endif
+
+                {{-- hidden fields --}}
+                <input type="hidden" name="id" value="{{ $dataTypeContent->id ?? '' }}">
+
+                <div class="panel panel-bordered">
+
+                    <div class="panel-body">
+
+                        {{-- STANDARD VOYAGER FIELDS --}}
+                        @foreach($dataTypeRows as $row)
+                            @php
+                                $display_options = $row->details;
+                            @endphp
+
+                            <div class="form-group">
+                                <label>
+                                    {{ $row->display_name }}
+                                    @if($row->required)
+                                        <span class="text-danger">*</span>
+                                    @endif
+                                </label>
+
+                                {!! app('voyager')->formField($row, $dataType, $dataTypeContent) !!}
+
+                                {!! app('voyager')->afterFormField($row, $dataType, $dataTypeContent) !!}
+                            </div>
+                        @endforeach
+
+                        {{-- REWARD OPTIONS PANEL --}}
+                        <div
+                            class="panel panel-bordered"
+                            id="reward-options"
+                            style="{{ old('has_options', $dataTypeContent->has_options ?? false) ? '' : 'display:none' }}"
+                        >
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Опции награды</h3>
+                            </div>
+
+                            <div class="panel-body">
+                                <div id="options-list">
+                                    @php
+                                        $options = old(
+                                            'options',
+                                            $dataTypeContent->exists
+                                                ? $dataTypeContent->options->pluck('name')->toArray()
+                                                : []
+                                        );
+                                    @endphp
+
+                                    @foreach($options as $option)
+                                        <div class="option-row" style="margin-bottom:10px;">
+                                            <input
+                                                type="text"
+                                                name="options[]"
+                                                class="form-control"
+                                                value="{{ $option }}"
+                                                placeholder="Название опции"
+                                            >
+                                            <button
+                                                type="button"
+                                                class="btn btn-danger btn-sm remove-option"
+                                                style="margin-top:5px"
+                                            >
+                                                Удалить
+                                            </button>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <button type="button" class="btn btn-primary" id="add-option">
+                                    Добавить опцию
+                                </button>
+
+                                <p class="text-muted" style="margin-top:10px;">
+                                    Опции используются, если включён переключатель «Есть опции»
+                                </p>
+                            </div>
                         </div>
-                    @endforeach
+
+                    </div>
+
+                    <div class="panel-footer">
+                        <button type="submit" class="btn btn-success save">
+                            {{ __('voyager::generic.save') }}
+                        </button>
+                    </div>
+
                 </div>
-                <button type="button" class="btn btn-primary" id="add-option">
-                    Добавить опцию
-                </button>
-            </div>
+            </form>
+
         </div>
     </div>
-@endsection
+</div>
+@stop
+
 @section('javascript')
 <script>
-    const hasOptionsCheckbox = document.querySelector('input[name="has_options"]');
+document.addEventListener('DOMContentLoaded', function () {
+
+    const hasOptionsInput = document.querySelector('input[name="has_options"]');
     const optionsBlock = document.getElementById('reward-options');
     const optionsList = document.getElementById('options-list');
-    hasOptionsCheckbox?.addEventListener('change', function () {
-        optionsBlock.style.display = this.checked ? 'block' : 'none';
-    });
-    document.getElementById('add-option')?.addEventListener('click', () => {
+    const addButton = document.getElementById('add-option');
+
+    if (hasOptionsInput) {
+        hasOptionsInput.addEventListener('change', function () {
+            optionsBlock.style.display = this.checked ? 'block' : 'none';
+        });
+    }
+
+    addButton?.addEventListener('click', function () {
         optionsList.insertAdjacentHTML('beforeend', `
             <div class="option-row" style="margin-bottom:10px;">
-                <input type="text" name="options[]" class="form-control" placeholder="Название опции">
-                <button type="button" class="btn btn-danger btn-sm remove-option" style="margin-top:5px">
+                <input
+                    type="text"
+                    name="options[]"
+                    class="form-control"
+                    placeholder="Название опции"
+                >
+                <button
+                    type="button"
+                    class="btn btn-danger btn-sm remove-option"
+                    style="margin-top:5px"
+                >
                     Удалить
                 </button>
             </div>
         `);
     });
+
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('remove-option')) {
             e.target.closest('.option-row').remove();
         }
     });
+});
 </script>
-@endsection
+@stop
