@@ -55,8 +55,25 @@
                                     @endif
                                 </label>
 
-                                {!! app('voyager')->formField($row, $dataType, $dataTypeContent) !!}
+                                {{-- 🔴 ВАЖНО: relationship --}}
+                                @if($row->type === 'relationship')
+                                    @include('voyager::formfields.relationship', [
+                                        'row' => $row,
+                                        'dataType' => $dataType,
+                                        'dataTypeContent' => $dataTypeContent,
+                                    ])
+                                @else
+                                    {!! app('voyager')->formField($row, $dataType, $dataTypeContent) !!}
+                                @endif
 
+                                {{-- description / hint --}}
+                                @if(isset($row->details->description))
+                                    <small class="text-muted">
+                                        {{ $row->details->description }}
+                                    </small>
+                                @endif
+
+                                {{-- кастомные view --}}
                                 @if (isset($row->details->view))
                                     @include($row->details->view)
                                 @endif
