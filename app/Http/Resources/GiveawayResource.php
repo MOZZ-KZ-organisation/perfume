@@ -14,8 +14,8 @@ class GiveawayResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'photo' => url(Storage::url($this->photo)),
-            'start_at' => $this->start_at->toISOString(),
-            'end_at' => $this->end_at->toISOString(),
+            'start_at' => $this->start_at->format('d.m.Y'),
+            'end_at' => $this->end_at->format('d.m.Y'),
         ];
     }
 }
