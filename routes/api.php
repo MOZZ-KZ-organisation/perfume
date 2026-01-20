@@ -8,6 +8,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ExlineRegionController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\GiveawayController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
@@ -75,3 +76,6 @@ Route::get('/payment/success', [RobokassaController::class, 'success']);
 Route::get('/payment/fail', [RobokassaController::class, 'fail']);
 
 Route::get('/exline/regions', [ExlineRegionController::class, 'search']);
+
+Route::get('/giveaways', [GiveawayController::class, 'index']);
+Route::get('/giveaways/{giveaway}', [GiveawayController::class, 'show']);
