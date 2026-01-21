@@ -44,11 +44,14 @@ class UserToken extends Model
     public static function generateForUser(User $user, int $amount = 1)
     {
         $tokens = [];
+        $now = now();
         for ($i = 0; $i < $amount; $i++) {
             $tokens[] = [
                 'user_id'    => $user->id,
                 'token_code' => self::generateUniqueTokenCode(),
-                'expires_at' => now()->addDays(180),
+                'expires_at' => $now->copy()->addDays(180),
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         }
         self::insert($tokens);
