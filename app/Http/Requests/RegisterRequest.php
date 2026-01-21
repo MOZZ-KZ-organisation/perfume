@@ -21,6 +21,7 @@ class RegisterRequest extends FormRequest
             'birth_date'  => 'nullable|date',
             'gender'      => 'nullable|in:male,female,other',
             'avatar'      => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
+            'accepted_terms' => 'required|boolean|in:true',
         ];
     }
 }

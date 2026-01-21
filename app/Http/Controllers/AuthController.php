@@ -24,12 +24,10 @@ class AuthController extends Controller
     public function register(RegisterRequest $request)
     {
         $data = $request->validated();
-        // Загружаем аватар, если есть
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
             $avatarPath = $request->file('avatar')->store('avatars', 'public');
         }
-        // Создаем пользователя
         $user = User::create([
             'name'       => $data['name'],
             'email'      => $data['email'],
@@ -38,16 +36,14 @@ class AuthController extends Controller
             'birth_date' => $data['birth_date'] ?? null,
             'gender'     => $data['gender'] ?? null,
             'avatar'     => $avatarPath,
+            'terms_accepted_at' => now(),
         ]);
-        // 🎁 Бонус за регистрацию
         $bonusAmount = BonusSetting::getValue('registration_bonus');
         $days = BonusSetting::getDays('registration_bonus');
         $expireAt = Carbon::now()->addDays($days);
-        // увеличиваем баланс
         $user->promo_bonus += $bonusAmount;
         $user->promo_bonus_expire_at = $expireAt;
         $user->save();
-        // создаем транзакцию
         BonusTransaction::create([
             'user_id'   => $user->id,
             'type'      => 'promo',

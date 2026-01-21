@@ -19,7 +19,8 @@ class User extends \TCG\Voyager\Models\User
         'birth_date', 'gender', 'avatar',
         'cash_bonus', 'promo_bonus',
         'cash_bonus_expire_at', 'promo_bonus_expire_at',
-        'total_spent', 'device_token', 'last_login_at'
+        'total_spent', 'device_token', 'last_login_at',
+        'terms_accepted_at',
     ];
 
     protected $hidden = [
@@ -35,6 +36,7 @@ class User extends \TCG\Voyager\Models\User
         'cash_bonus_expire_at'   => 'datetime',
         'promo_bonus_expire_at'  => 'datetime',
         'last_login_at'          => 'datetime',
+        'terms_accepted_at'      => 'datetime',
     ];
 
     public function cashBonusExpired(): bool
