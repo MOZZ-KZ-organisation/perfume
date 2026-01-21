@@ -118,7 +118,12 @@ class User extends \TCG\Voyager\Models\User
     {
         return $this->gameTokens()
             ->where('expires_at', '>', now())
-            ->sum('amount');
+            ->where('spent', false)->count();
+    }
+
+    public function tokensForGiveaway(int $giveawayId)
+    {
+        return $this->gameTokens()->where('giveaway_id', $giveawayId);
     }
 
     public function scopeFilterBySegment($query)
@@ -137,23 +142,19 @@ class User extends \TCG\Voyager\Models\User
             $remaining = $amount;
             $tokens = $this->gameTokens()
                 ->where('expires_at', '>', now())
-                ->orderBy('expires_at')
+                ->where('spent', false)
+                ->orderBy('created_at')
                 ->lockForUpdate()->get();
+            if ($tokens->count() < $amount) {
+                throw new \Exception('Not enough tokens');
+            }
             foreach ($tokens as $token) {
+                $token->spent = true;
+                $token->save();
+                $remaining--;
                 if ($remaining <= 0) {
                     break;
                 }
-                if ($token->amount <= $remaining) {
-                    $remaining -= $token->amount;
-                    $token->delete();
-                } else {
-                    $token->amount -= $remaining;
-                    $token->save();
-                    $remaining = 0;
-                }
-            }
-            if ($remaining > 0) {
-                throw new \Exception('Not enough tokens');
             }
         });
     }

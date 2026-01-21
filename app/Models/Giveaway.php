@@ -22,4 +22,9 @@ class Giveaway extends Model
         'end_at' => 'datetime',
         'is_archived' => 'boolean',
     ];
+
+    public function tokens()
+    {
+        return $this->hasMany(UserToken::class, 'giveaway_id');
+    }
 }

@@ -11,8 +11,10 @@ return new class extends Migration
         Schema::create('user_tokens', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->integer('amount'); // сколько жетонов начислили или списали (+/-)
-            $table->timestamp('expires_at')->nullable(); // дата сгорания
+            $table->foreignId('giveaway_id')->nullable()->constrained('giveaways')->nullOnDelete();
+            $table->string('token_code')->unique();
+            $table->timestamp('expires_at')->nullable();
+            $table->boolean('spent')->default(false);
             $table->timestamps();
         });
     }

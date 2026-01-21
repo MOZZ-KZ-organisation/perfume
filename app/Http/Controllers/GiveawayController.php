@@ -17,8 +17,9 @@ class GiveawayController extends Controller
         );
     }
 
-    public function show(Giveaway $giveaway)
+    public function show(Request $request, Giveaway $giveaway)
     {
-        return new GiveawayDetailsResource($giveaway);
+        $user = auth('sanctum')->user();
+        return new GiveawayDetailsResource($giveaway, $user);
     }
 }
