@@ -26,9 +26,9 @@ class RewardResource extends JsonResource
             'reward' => [
                 'name'        => $this->title,
                 'description' => $this->description,
-                'image'       => $this->images->first()
-                    ? url(Storage::url($this->images->first()->path))
-                    : null,
+                'images' => $this->images->map(
+                    fn ($img) => url(Storage::url($img->path))
+                )->values(),
             ],
         ];
     }

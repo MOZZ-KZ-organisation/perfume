@@ -13,9 +13,9 @@ class RewardCheckoutResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->title,
-            'image' => $this->images->first()
-                ? url(Storage::url($this->images->first()->path))
-                : null,
+            'images' => $this->images->map(
+                fn ($img) => url(Storage::url($img->path))
+            )->values(),
             'tokens_cost' => (int) $this->tokens_cost,
             'has_options' => (bool) $this->has_options,
             'options' => $this->has_options
