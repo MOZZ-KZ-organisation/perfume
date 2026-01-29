@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\BonusTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,10 +22,26 @@ class BonusResource extends JsonResource
         $progressPercent = $nextLevel
             ? min(100, ($totalSpent / $nextLevel->threshold) * 100)
             : 100;
+        $soonExpiringTx = BonusTransaction::select([
+            'id', 'amount', 'used_amount', 'expire_at'])
+            ->where('user_id', $this->id)->where('type', 'promo')
+            ->where('expired', false)->whereNotNull('expire_at')
+            ->where('expire_at', '>', now())
+            ->where('expire_at', '<=', now()->addDays(7))
+            ->whereColumn('used_amount', '<', 'amount')
+            ->orderBy('expire_at')->limit(1)->first();
+        $expiringPromo = null;
+        if ($soonExpiringTx) {
+            $expiringPromo = [
+                'amount'     => (float) ($soonExpiringTx->amount - $soonExpiringTx->used_amount),
+                'expire_at'  => $soonExpiringTx->expire_at->toDateString()
+            ];
+        }
         return [
             'total_bonus'             => (float) $totalBonus,
             'cashback_bonus'          => (float) $cashbackBonus,
             'promo_bonus'             => (float) $promoBonus,
+            'promo_expiring_soon'     => $expiringPromo,
             'cashback_percent'        => (int) ($currentLevel?->cashback_percent ?? 0),
             'current_status'                  => $currentLevel?->name ?? 'Новичок',
             'next_cashback_percent'   => (int) ($nextLevel?->cashback_percent ?? 0),
