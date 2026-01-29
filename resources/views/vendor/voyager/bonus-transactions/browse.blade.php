@@ -111,15 +111,11 @@
                                                     {{ $data->user?->name ?? '—' }}
                                                 @elseif (Str::endsWith($row->field, '_at') && !empty($data->{$row->field}))
                                                     {{ \Carbon\Carbon::parse($data->{$row->field})->format('Y-m-d') }}
-                                                @else
-                                                    @if ($row->field === 'expired')
-                                                        @if ($data->expired)
-                                                            <span class="badge badge-danger">Да</span>
-                                                        @else
-                                                            <span class="badge badge-success">Нет</span>
-                                                        @endif
+                                                @if ($row->field === 'expired')
+                                                    @if ($data->expired)
+                                                        <span class="label label-danger">Истёк</span>
                                                     @else
-                                                        {{ $data->{$row->field} }}
+                                                        <span class="label label-success">Активен</span>
                                                     @endif
                                                 @endif
                                             </td>
