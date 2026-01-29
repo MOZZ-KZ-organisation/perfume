@@ -26,7 +26,10 @@ class ExpirePromoBonuses extends Command
             foreach ($transactions as $tx) {
                 $remaining = $tx->amount - $tx->used_amount;
                 if ($remaining > 0 && $user = User::find($tx->user_id)) {
-                    $user->decrement('promo_bonus', $remaining);
+                    $decrement = min($user->promo_bonus, $remaining);
+                    if ($decrement > 0) {
+                        $user->decrement('promo_bonus', $decrement);
+                    }
                     if ($user->promo_bonus < 0) {
                         $user->promo_bonus = 0;
                         $user->save();
