@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Reward;
 use App\Models\UserToken;
 use App\Services\ExlineService;
+use App\Services\PromoBonusService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -43,14 +44,17 @@ class OrderController extends Controller
         $maxBonusUsage = floor($total * 0.3);
         $bonusUsed = 0;
         if ($request->boolean('use_bonus')) {
+            $promoService = app(PromoBonusService::class);
             $bonusUsed = min($bonusAvailable, $maxBonusUsage);
             // списываем сначала promo_bonus, потом cash_bonus
             if ($bonusUsed > 0) {
                 $remaining = $bonusUsed;
                 if ($user->promo_bonus > 0) {
                     $promoToUse = min($remaining, $user->promo_bonus);
-                    $user->promo_bonus -= $promoToUse;
-                    $remaining -= $promoToUse;
+                    if ($promoToUse > 0) {
+                        $promoService->consume($user, $promoToUse);
+                        $remaining -= $promoToUse;
+                    }
                 }
                 if ($remaining > 0 && $user->cash_bonus > 0) {
                     $cashToUse = min($remaining, $user->cash_bonus);

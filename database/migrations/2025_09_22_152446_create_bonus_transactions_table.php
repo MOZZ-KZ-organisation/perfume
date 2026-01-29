@@ -13,8 +13,10 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->enum('type', ['cash', 'promo'])->default('promo'); 
             $table->decimal('amount', 12, 2);
+            $table->decimal('used_amount', 12, 2)->default(0);
             $table->string('reason'); // регистрация, день рождения
             $table->timestamp('expire_at')->nullable();
+            $table->boolean('expired')->default(false);
             $table->timestamps();
         });
     }

@@ -21,11 +21,8 @@ class GiveBirthdayBonus extends Command
             $bonusAmount = BonusSetting::getValue('birthday_bonus');
             $days = BonusSetting::getDays('birthday_bonus');
             $expireAt = Carbon::now()->addDays($days);
-            // начисляем бонус
             $user->promo_bonus += $bonusAmount;
-            $user->promo_bonus_expire_at = $expireAt;
             $user->save();
-            // логируем транзакцию
             BonusTransaction::create([
                 'user_id'   => $user->id,
                 'type'      => 'promo',

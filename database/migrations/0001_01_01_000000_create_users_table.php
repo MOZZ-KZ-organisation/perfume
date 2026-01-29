@@ -20,7 +20,6 @@ return new class extends Migration
             $table->decimal('cash_bonus', 12, 2)->default(0); 
             $table->decimal('promo_bonus', 12, 2)->default(0);
             $table->timestamp('cash_bonus_expire_at')->nullable();
-            $table->timestamp('promo_bonus_expire_at')->nullable();
             $table->decimal('total_spent', 12, 2)->default(0);
             $table->timestamps();
         });

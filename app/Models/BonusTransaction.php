@@ -11,26 +11,22 @@ class BonusTransaction extends Model
 
     protected $fillable = [
         'user_id',
-        'type',       // cash | promo
+        'type',
         'amount',
-        'reason',     // регистрация, день рождения и т.д.
+        'used_amount',
+        'reason',
         'expire_at',
+        'expired',
     ];
 
     protected $casts = [
         'expire_at' => 'datetime',
         'amount'    => 'decimal:2',
+        'expired'   => 'boolean',
     ];
 
-    // 🔗 Связь: каждая транзакция принадлежит пользователю
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    // Проверка, просрочен ли бонус
-    public function isExpired(): bool
-    {
-        return $this->expire_at && $this->expire_at->isPast();
     }
 }

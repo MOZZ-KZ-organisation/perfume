@@ -18,7 +18,7 @@ class User extends \TCG\Voyager\Models\User
         'name', 'email', 'phone', 'password',
         'birth_date', 'gender', 'avatar',
         'cash_bonus', 'promo_bonus',
-        'cash_bonus_expire_at', 'promo_bonus_expire_at',
+        'cash_bonus_expire_at',
         'total_spent', 'device_token', 'last_login_at',
         'terms_accepted_at',
     ];
@@ -34,7 +34,6 @@ class User extends \TCG\Voyager\Models\User
         'cash_bonus'             => 'decimal:2',
         'promo_bonus'            => 'decimal:2',
         'cash_bonus_expire_at'   => 'datetime',
-        'promo_bonus_expire_at'  => 'datetime',
         'last_login_at'          => 'datetime',
         'terms_accepted_at'      => 'datetime',
     ];
@@ -43,12 +42,6 @@ class User extends \TCG\Voyager\Models\User
     {
         return $this->cash_bonus_expire_at !== null
             && $this->cash_bonus_expire_at->isPast();
-    }
-
-    public function promoBonusExpired(): bool
-    {
-        return $this->promo_bonus_expire_at !== null
-            && $this->promo_bonus_expire_at->isPast();
     }
 
     public function orders()

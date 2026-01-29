@@ -46,7 +46,6 @@ class BTransactionAdminController extends VoyagerBaseController
         $user = User::find($data['user_id']);
         if ($user) {
             $user->promo_bonus += $transaction->amount;
-            $user->promo_bonus_expire_at = $transaction->expire_at;
             $user->save();
         }
         return redirect()
@@ -73,7 +72,6 @@ class BTransactionAdminController extends VoyagerBaseController
         if ($user) {
             $difference = $transaction->amount - $oldAmount;
             $user->promo_bonus += $difference;
-            $user->promo_bonus_expire_at = $transaction->expire_at;
             $user->save();
         }
         return redirect()
@@ -144,7 +142,6 @@ class BTransactionAdminController extends VoyagerBaseController
                 'expire_at' => $expireAt,
             ]);
             $user->promo_bonus += $amount;
-            $user->promo_bonus_expire_at = $expireAt;
             $user->save();
         }
         return redirect()

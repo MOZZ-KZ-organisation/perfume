@@ -42,7 +42,6 @@ class AuthController extends Controller
         $days = BonusSetting::getDays('registration_bonus');
         $expireAt = Carbon::now()->addDays($days);
         $user->promo_bonus += $bonusAmount;
-        $user->promo_bonus_expire_at = $expireAt;
         $user->save();
         BonusTransaction::create([
             'user_id'   => $user->id,
