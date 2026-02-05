@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreatePaymentRequest;
+use App\Models\BonusTransaction;
 use Illuminate\Support\Facades\Log;
 use App\Models\Order;
 use App\Models\RewardClaim;
 use App\Models\UserToken;
 use App\Services\ExlineService;
+use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
 
 class RobokassaController extends Controller
@@ -66,6 +68,33 @@ class RobokassaController extends Controller
             'status' => 'paid'
         ]);
         $user = $order->user;
+        if ($order->bonus_used > 0) {
+            $remaining = $order->bonus_used;
+            if ($user->promo_bonus > 0) {
+                $promoToUse = min($remaining, $user->promo_bonus);
+                if ($promoToUse > 0) {
+                    app(PromoBonusService::class)->consume($user, $promoToUse);
+                    $remaining -= $promoToUse;
+                    BonusTransaction::create([
+                        'user_id' => $user->id,
+                        'type'    => 'promo',
+                        'amount'  => -$promoToUse,
+                        'reason'  => 'Списание promo-бонусов за заказ',
+                    ]);
+                }
+            }
+            if ($remaining > 0 && $user->cash_bonus > 0) {
+                $cashToUse = min($remaining, $user->cash_bonus);
+                $user->cash_bonus -= $cashToUse;
+                $remaining -= $cashToUse;
+                BonusTransaction::create([
+                    'user_id' => $user->id,
+                    'type'    => 'cash',
+                    'amount'  => -$cashToUse,
+                    'reason'  => 'Списание cash-бонусов за заказ',
+                ]);
+            }
+        }
         foreach ($order->rewards as $reward) {
             $user->deductTokens($reward->pivot->tokens_cost);
             RewardClaim::firstOrCreate([
@@ -83,8 +112,16 @@ class RobokassaController extends Controller
         );
         if ($cashbackEarned > 0) {
             $user->cash_bonus += $cashbackEarned;
+            $user->cash_bonus_expire_at = now()->addDays(180);
             $order->update([
                 'cashback_earned' => $cashbackEarned
+            ]);
+            BonusTransaction::create([
+                'user_id' => $user->id,
+                'type'    => 'cash',
+                'amount'  => $cashbackEarned,
+                'reason'  => 'Кэшбэк за заказ',
+                'expire_at' => $user->cash_bonus_expire_at,
             ]);
         }
         $moneyPerToken = (int) setting('tokens.money_per_token', 7000);

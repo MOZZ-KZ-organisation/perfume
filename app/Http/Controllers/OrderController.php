@@ -44,36 +44,9 @@ class OrderController extends Controller
         $maxBonusUsage = floor($total * 0.3);
         $bonusUsed = 0;
         if ($request->boolean('use_bonus')) {
-            $promoService = app(PromoBonusService::class);
             $bonusUsed = min($bonusAvailable, $maxBonusUsage);
-            // списываем сначала promo_bonus, потом cash_bonus
-            if ($bonusUsed > 0) {
-                $remaining = $bonusUsed;
-                if ($user->promo_bonus > 0) {
-                    $promoToUse = min($remaining, $user->promo_bonus);
-                    if ($promoToUse > 0) {
-                        $promoService->consume($user, $promoToUse);
-                        $remaining -= $promoToUse;
-                    }
-                }
-                if ($remaining > 0 && $user->cash_bonus > 0) {
-                    $cashToUse = min($remaining, $user->cash_bonus);
-                    $user->cash_bonus -= $cashToUse;
-                    $remaining -= $cashToUse;
-                }
-                // транзакция списания
-                // BonusTransaction::create([
-                //     'user_id' => $user->id,
-                //     'type'    => 'debit',
-                //     'amount'  => -$bonusUsed,
-                //     'reason'  => 'Списание бонусов при заказе',
-                // ]);
-            }
         }
         $finalPrice = $total - $bonusUsed;
-        // $cashbackPercent = $user->getCashbackPercent();
-        // $cashbackEarned = floor($finalPrice * $cashbackPercent / 100);
-        // $tokensEarned = floor($finalPrice / 5000);
         $deliveryPrice = 0;
         if ($request->delivery_type === 'courier') {
             $address = $user->addresses()->find($request->user_address_id);
@@ -147,13 +120,6 @@ class OrderController extends Controller
         //     //     'amount'    => $cashbackEarned,
         //     //     'reason'    => 'Кэшбэк за заказ #' . $order->id,
         //     // ]);
-        // }
-        // if ($tokensEarned > 0) {
-        //     UserToken::create([
-        //         'user_id' => $user->id,
-        //         'amount'  => $tokensEarned,
-        //         'expires_at' => now()->addDays(180), // срок жизни 180 дней
-        //     ]);
         // }
         $user->save();
         $user->cartItems()->delete();
