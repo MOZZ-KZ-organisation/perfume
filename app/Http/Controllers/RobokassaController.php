@@ -79,7 +79,7 @@ class RobokassaController extends Controller
                         'user_id' => $user->id,
                         'type'    => 'promo',
                         'amount'  => -$promoToUse,
-                        'reason'  => 'Списание promo-бонусов за заказ',
+                        'reason'  => 'Списание промо-бонусов за заказ',
                     ]);
                 }
             }
@@ -91,7 +91,7 @@ class RobokassaController extends Controller
                     'user_id' => $user->id,
                     'type'    => 'cash',
                     'amount'  => -$cashToUse,
-                    'reason'  => 'Списание cash-бонусов за заказ',
+                    'reason'  => 'Списание кэш-бонусов за заказ',
                 ]);
             }
         }
