@@ -111,16 +111,6 @@ class OrderController extends Controller
                 'reward_option_id' => $payload['option_id'] ?? null,
             ]);
         }
-        // кэшбэк
-        // if ($cashbackEarned > 0) {
-        //     $user->cash_bonus += $cashbackEarned;
-        //     // BonusTransaction::create([
-        //     //     'user_id'   => $user->id,
-        //     //     'type'      => 'credit',
-        //     //     'amount'    => $cashbackEarned,
-        //     //     'reason'    => 'Кэшбэк за заказ #' . $order->id,
-        //     // ]);
-        // }
         $user->save();
         $user->cartItems()->delete();
         return new OrderResource(
