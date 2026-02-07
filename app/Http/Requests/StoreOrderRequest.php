@@ -25,7 +25,7 @@ class StoreOrderRequest extends FormRequest
                 'nullable',
                 'exists:user_addresses,id'
             ],
-            'card_id' => ['required', 'exists:cards,id'],
+            // 'card_id' => ['required', 'exists:cards,id'],
             'use_bonus' => ['boolean'],
             'rewards' => ['nullable', 'array'],
             'rewards.*.id' => [
