@@ -34,7 +34,7 @@ class CdekService
         $response = Http::withToken($token)
             ->acceptJson()
             ->post(config('services.cdek.base_url') . '/v2/calculator/tariff', [
-                'tariff_code' => 137,
+                'tariff_code' => 139,
                 'from_location' => [
                     'code' => config('services.cdek.from_city_code'),
                 ],
