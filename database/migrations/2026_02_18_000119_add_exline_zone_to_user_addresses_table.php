@@ -9,14 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_addresses', function (Blueprint $table) {
-            $table->string('cdek_zone')->nullable()->after('cdek_city_code');
+            $table->unsignedTinyInteger('cdek_zone_id')->nullable()->after('cdek_city_code');
         });
     }
 
     public function down(): void
     {
         Schema::table('user_addresses', function (Blueprint $table) {
-            $table->dropColumn('exline_zone');
+            $table->dropColumn('cdek_zone_id');
         });
     }
 };

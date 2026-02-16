@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\BonusSetting;
+use App\Models\CdekZone;
 use App\Models\Collection;
 use App\Models\DeliveryMethod;
-use App\Models\DeliveryZonePrice;
+use App\Models\DeliveryPriceInterval;
 use App\Models\Document;
 use App\Models\LoyaltyLevel;
 use App\Models\Page;
@@ -14,6 +15,7 @@ use App\Models\Product;
 use App\Models\Reward;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -140,26 +142,65 @@ class DatabaseSeeder extends Seeder
         //         ['tokens_cost' => $reward['tokens_cost']]
         //     );
         // }
-        // $zones = [
-        //     [
-        //         'zone'  => 'kz_1',
-        //         'price' => 0,
-        //     ],
-        //     [
-        //         'zone'  => 'kz_2',
-        //         'price' => 500,
-        //     ],
-        //     [
-        //         'zone'  => 'kz_3',
-        //         'price' => 1000,
-        //     ],
-        // ];
-        // foreach ($zones as $zone) {
-        //     DeliveryZonePrice::updateOrCreate(
-        //         ['zone' => $zone['zone']],
-        //         ['price' => $zone['price']]
-        //     );
-        // }
+        DB::table('delivery_price_intervals')->insert([
+            ['min_order_sum' => 0,     'max_order_sum' => 12000],
+            ['min_order_sum' => 12001, 'max_order_sum' => 25000],
+            ['min_order_sum' => 25001, 'max_order_sum' => null],
+        ]);
+        DB::table('cdek_zones')->insert([
+            ['code' => 'standard',   'min_sum' => 0,    'max_sum' => 3100],
+            ['code' => 'small_city', 'min_sum' => 3101, 'max_sum' => 4500],
+            ['code' => 'remote',     'min_sum' => 4501, 'max_sum' => null],
+        ]);
+        $intervals = DeliveryPriceInterval::all()->keyBy('min_order_sum');
+        $zones = CdekZone::all()->keyBy('code');
+        DB::table('cdek_zone_prices')->insert([
+            [
+                'cdek_zone_id' => $zones['standard']->id,
+                'delivery_price_interval_id' => $intervals[0]->id,
+                'delivery_price' => 1500,
+            ],
+            [
+                'cdek_zone_id' => $zones['standard']->id,
+                'delivery_price_interval_id' => $intervals[12001]->id,
+                'delivery_price' => 700,
+            ],
+            [
+                'cdek_zone_id' => $zones['standard']->id,
+                'delivery_price_interval_id' => $intervals[25001]->id,
+                'delivery_price' => 0,
+            ],
+            [
+                'cdek_zone_id' => $zones['small_city']->id,
+                'delivery_price_interval_id' => $intervals[0]->id,
+                'delivery_price' => 2500,
+            ],
+            [
+                'cdek_zone_id' => $zones['small_city']->id,
+                'delivery_price_interval_id' => $intervals[12001]->id,
+                'delivery_price' => 1700,
+            ],
+            [
+                'cdek_zone_id' => $zones['small_city']->id,
+                'delivery_price_interval_id' => $intervals[25001]->id,
+                'delivery_price' => 1000,
+            ],
+            [
+                'cdek_zone_id' => $zones['remote']->id,
+                'delivery_price_interval_id' => $intervals[0]->id,
+                'delivery_price' => 3500,
+            ],
+            [
+                'cdek_zone_id' => $zones['remote']->id,
+                'delivery_price_interval_id' => $intervals[12001]->id,
+                'delivery_price' => 2700,
+            ],
+            [
+                'cdek_zone_id' => $zones['remote']->id,
+                'delivery_price_interval_id' => $intervals[25001]->id,
+                'delivery_price' => 2000,
+            ],
+        ]);
         // DeliveryMethod::updateOrCreate(
         //     ['code' => 'pickup'],
         //     ['name' => 'Самовывоз', 'is_active' => true]

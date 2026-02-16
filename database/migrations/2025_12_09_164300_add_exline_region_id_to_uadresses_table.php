@@ -16,7 +16,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('user_addresses', function (Blueprint $table) {
-            $table->dropColumn('exline_region_id');
+            $table->dropColumn('cdek_city_code');
         });
     }
 };

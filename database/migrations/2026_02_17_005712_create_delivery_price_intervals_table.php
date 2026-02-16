@@ -8,16 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('delivery_zone_prices', function (Blueprint $table) {
+        Schema::create('delivery_price_intervals', function (Blueprint $table) {
             $table->id();
-            $table->string('zone')->unique();
-            $table->unsignedInteger('price');
+            $table->unsignedInteger('min_order_sum');
+            $table->unsignedInteger('max_order_sum')->nullable();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('delivery_zone_prices');
+        Schema::dropIfExists('delivery_price_intervals');
     }
 };

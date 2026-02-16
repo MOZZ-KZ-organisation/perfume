@@ -15,11 +15,16 @@ class UserAddress extends Model
         'apartment',
         'is_default',
         'cdek_city_code',
-        'cdek_zone',
+        'cdek_zone_id',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function cdekZone()
+    {
+        return $this->belongsTo(CdekZone::class);
     }
 }

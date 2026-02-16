@@ -7,6 +7,7 @@ use App\Http\Requests\StoreUserAddressRequest;
 use App\Http\Requests\UpdateUserAddressRequest;
 use App\Http\Resources\UserAddressResource;
 use App\Jobs\SendPushNotificationJob;
+use App\Models\CdekZone;
 use App\Models\PushNotification;
 use App\Models\Segment;
 use App\Models\UserAddress;
@@ -15,17 +16,6 @@ use Illuminate\Http\Request;
 
 class UserAddressController extends Controller
 {
-    private function detectCdekZone(float $totalSum): string
-    {
-        if ($totalSum <= 3100) {
-            return 'standard';
-        }
-        if ($totalSum <= 4500) {
-            return 'small_city';
-        }
-        return 'remote';
-    }
-
     public function index(Request $request)
     {
         return UserAddressResource::collection($request->user()->addresses);
@@ -40,7 +30,8 @@ class UserAddressController extends Controller
                 'message' => 'Failed to calculate CDEK tariff'
             ], 422);
         }
-        $data['cdek_zone'] = $this->detectCdekZone($tariff['total_sum']);
+        $zone = CdekZone::detectByCdekSum($tariff['total_sum']);
+        $data['cdek_zone_id'] = $zone->id;
         $address = $request->user()->addresses()->create($data);
         return new UserAddressResource($address);
     }
@@ -55,7 +46,8 @@ class UserAddressController extends Controller
                 return response()->json([
                     'message' => 'Failed to calculate CDEK tariff'], 422);
             }
-            $data['cdek_zone'] = $this->detectCdekZone($tariff['total_sum']);
+            $zone = CdekZone::detectByCdekSum($tariff['total_sum']);
+            $data['cdek_zone_id'] = $zone->id;
         }
         $address->update($data);
         return new UserAddressResource($address);

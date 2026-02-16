@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('user_addresses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('city');
             $table->string('street');
             $table->string('house');
             $table->string('entrance')->nullable();
