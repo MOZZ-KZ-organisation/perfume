@@ -15,7 +15,7 @@ class CdekService
     public static function getToken(): string
     {
         return Cache::remember(self::CACHE_KEY, 3500, function () {
-            $response = Http::acceptJson()
+            $response = Http::asForm()->acceptJson()
                 ->post(config('services.cdek.base_url') . '/v2/oauth/token', [
                     'grant_type'    => 'client_credentials',
                     'client_id'     => config('services.cdek.client_id'),
