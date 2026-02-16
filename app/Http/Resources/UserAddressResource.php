@@ -18,8 +18,8 @@ class UserAddressResource extends JsonResource
             'floor'     => $this->floor,
             'apartment' => $this->apartment,
             'is_default'=> (bool) $this->is_default,
-            'exline_region_id' => $this->exline_region_id,
-            'exline_zone'      => $this->exline_zone,
+            'cdek_city_code' => $this->cdek_city_code,
+            'cdek_zone'      => $this->cdek_zone,
         ];
     }
 }
