@@ -38,4 +38,11 @@ return [
     'fcm' => [
         'project_id' => env('FIREBASE_PROJECT_ID'),
     ],
+    
+    'cdek' => [
+        'client_id'     => env('CDEK_CLIENT_ID'),
+        'client_secret' => env('CDEK_CLIENT_SECRET'),
+        'from_city_code'=> 4756,
+        'base_url'      => 'https://api.cdek.ru',
+    ],
 ];

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_addresses', function (Blueprint $table) {
-            $table->string('exline_zone')->nullable()->after('exline_region_id');
+            $table->string('cdek_zone')->nullable()->after('cdek_city_code');
         });
     }
 

@@ -10,11 +10,22 @@ use App\Jobs\SendPushNotificationJob;
 use App\Models\PushNotification;
 use App\Models\Segment;
 use App\Models\UserAddress;
-use App\Services\ExlineService;
+use App\Services\CdekService;
 use Illuminate\Http\Request;
 
 class UserAddressController extends Controller
 {
+    private function detectCdekZone(float $totalSum): string
+    {
+        if ($totalSum <= 3100) {
+            return 'standard';
+        }
+        if ($totalSum <= 4500) {
+            return 'small_city';
+        }
+        return 'remote';
+    }
+
     public function index(Request $request)
     {
         return UserAddressResource::collection($request->user()->addresses);
@@ -23,20 +34,14 @@ class UserAddressController extends Controller
     public function store(StoreUserAddressRequest $request)
     {
         $data = $request->validated();
-        $region = ExlineService::getRegionById($data['exline_region_id']);
-        if (!$region || empty($region['zone'])) {
+        $tariff = CdekService::calculateTariff($data['cdek_city_code']);
+        if (!isset($tariff['total_sum'])) {
             return response()->json([
-                'message' => 'Failed to detect delivery zone'
+                'message' => 'Failed to calculate CDEK tariff'
             ], 422);
         }
-        $data['exline_zone'] = $region['zone'];
+        $data['cdek_zone'] = $this->detectCdekZone($tariff['total_sum']);
         $address = $request->user()->addresses()->create($data);
-        return new UserAddressResource($address);
-    }
-
-    public function show(Request $request, UserAddress $address)
-    {
-        $this->authorizeAddress($request, $address);
         return new UserAddressResource($address);
     }
 
@@ -44,16 +49,21 @@ class UserAddressController extends Controller
     {
         $this->authorizeAddress($request, $address);
         $data = $request->validated();
-        if (isset($data['exline_region_id'])) {
-            $region = ExlineService::getRegionById($data['exline_region_id']);
-            if (!$region || empty($region['zone'])) {
+        if (isset($data['cdek_city_code'])) {
+            $tariff = CdekService::calculateTariff($data['cdek_city_code']);
+            if (!isset($tariff['total_sum'])) {
                 return response()->json([
-                    'message' => 'Failed to detect delivery zone'
-                ], 422);
+                    'message' => 'Failed to calculate CDEK tariff'], 422);
             }
-            $data['exline_zone'] = $region['zone'];
+            $data['cdek_zone'] = $this->detectCdekZone($tariff['total_sum']);
         }
         $address->update($data);
+        return new UserAddressResource($address);
+    }
+
+    public function show(Request $request, UserAddress $address)
+    {
+        $this->authorizeAddress($request, $address);
         return new UserAddressResource($address);
     }
 

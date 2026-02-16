@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_addresses', function (Blueprint $table) {
-            $table->unsignedBigInteger('exline_region_id')->nullable()->after('city');
+            $table->unsignedBigInteger('cdek_city_code')->nullable()->after('city');
         });
     }
 

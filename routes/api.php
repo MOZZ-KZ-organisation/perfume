@@ -6,7 +6,7 @@ use App\Http\Controllers\BonusController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CollectionController;
-use App\Http\Controllers\ExlineRegionController;
+use App\Http\Controllers\CdekLocationController ;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GiveawayController;
 use App\Http\Controllers\LogoController;
@@ -67,7 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::get('/bonuses/history', [BonusController::class, 'history']);
-    Route::get('/orders/{order}/track', [ExlineRegionController::class, 'track']);
+    Route::get('/orders/{order}/track', [CdekLocationController::class, 'track']);
 });
 
 Route::post('/payment/create', [RobokassaController::class, 'createPayment']);
@@ -75,7 +75,7 @@ Route::post('/payment/result', [RobokassaController::class, 'result']);
 Route::get('/payment/success', [RobokassaController::class, 'success']);
 Route::get('/payment/fail', [RobokassaController::class, 'fail']);
 
-Route::get('/exline/regions', [ExlineRegionController::class, 'search']);
+Route::get('/cdek/cities', [CdekLocationController::class, 'search']);
 
 Route::get('/giveaways', [GiveawayController::class, 'index']);
 Route::get('/giveaways/{giveaway}', [GiveawayController::class, 'show']);

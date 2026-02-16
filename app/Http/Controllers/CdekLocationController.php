@@ -4,26 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchRegionRequest;
 use App\Models\Order;
+use App\Services\CdekService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class ExlineRegionController extends Controller
+class CdekLocationController extends Controller
 {
-    public function search(SearchRegionRequest $request)
+    public function search(Request $request)
     {
-        $title = $request->title;
-        $url = "https://cabinet-api.exline.kz/api/public/v1/regions/destination?title=" . urlencode($title);
+        $query = $request->get('name');
+        if (!$query) return response()->json([], 200);
         try {
-            $response = Http::acceptJson()->get($url);
+            $token = CdekService::getToken();
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->get(config('services.cdek.base_url') . '/v2/location/suggest/cities', [
+                    'name' => $query]);
             if (!$response->successful()) {
-                Log::error("Exline API error", $response->json());
-                return response()->json(['message' => 'Exline API error'], 500);
+                return response()->json(['message' => 'Failed to fetch cities from CDEK'], 422);
             }
             return response()->json($response->json());
-        } catch (\Exception $e) {
-            Log::error("Exline API request failed", ['exception' => $e]);
-            return response()->json(['message' => 'Failed to fetch regions'], 500);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 
