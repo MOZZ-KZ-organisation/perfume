@@ -21,7 +21,7 @@ class UpdateUserAddressRequest extends FormRequest
             'floor'     => 'nullable|string|max:50',
             'apartment' => 'nullable|string|max:50',
             'is_default'=> 'boolean',
-            'exline_region_id'  => 'sometimes|required|integer|min:1',
+            'cdek_city_code'  => 'sometimes|required|integer|min:1',
         ];
     }
 }
