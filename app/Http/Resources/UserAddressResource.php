@@ -19,7 +19,7 @@ class UserAddressResource extends JsonResource
             'apartment' => $this->apartment,
             'is_default'=> (bool) $this->is_default,
             'cdek_city_code' => $this->cdek_city_code,
-            'cdek_zone'      => $this->cdek_zone,
+            'cdek_zone'      => $this->cdekZone->code,
         ];
     }
 }
