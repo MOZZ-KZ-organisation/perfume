@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::table('orders', function (Blueprint $table) {
             $table->enum('delivery_type', ['pickup', 'courier'])->default('pickup');
             $table->unsignedBigInteger('user_address_id')->nullable();
-            $table->unsignedBigInteger('waybill_id')->nullable();
-            $table->string('waybill_name')->nullable();
+            $table->string('cdek_number')->nullable();
+            $table->string('cdek_order_uuid')->nullable();
             $table->decimal('delivery_price', 10, 2)->default(0);
         });
     }

@@ -12,7 +12,7 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'total', 'paid_money', 'bonus_used', 'cashback_earned',
         'pickup_point_id', 'user_address_id', 'delivery_type', 'cdek_order_uuid', 'pickup_order_id', 'delivery_price',
-        'card_id', 'status', 'delivery_status'
+        'card_id', 'status', 'delivery_status', 'cdek_number'
     ];
 
     public function user()

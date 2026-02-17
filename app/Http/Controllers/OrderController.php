@@ -36,9 +36,24 @@ class OrderController extends Controller
             $order->delivery_type === 'courier'
             && $order->cdek_order_uuid
         ) {
-            $status = CdekService::getOrderStatus($order->cdek_order_uuid);
-            if ($status && $order->delivery_status !== $status['name']) {
-                $order->update(['delivery_status' => $status['name']]);
+            $data = CdekService::getOrderStatus($order->cdek_order_uuid);
+            if ($data) {
+                $update = [];
+                if (
+                    isset($data['status_name'])
+                    && $order->delivery_status !== $data['status_name']
+                ) {
+                    $update['delivery_status'] = $data['status_name'];
+                }
+                if (
+                    isset($data['cdek_number'])
+                    && !$order->cdek_number
+                ) {
+                    $update['cdek_number'] = $data['cdek_number'];
+                }
+                if (!empty($update)) {
+                    $order->update($update);
+                }
             }
         }
         return new OrderResource($order->load(['products', 'address', 'pickupPoint']));

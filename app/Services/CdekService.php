@@ -134,16 +134,20 @@ class CdekService
             ]);
             return null;
         }
-        $statuses = $response->json('entity.statuses', []);
-        if (empty($statuses)) {
+        $entity = $response->json('entity');
+        if (!$entity) {
+            return null;
+        }
+        $statuses = $entity['statuses'] ?? [];
+        if (!count($statuses)) {
             return null;
         }
         usort($statuses, fn ($a, $b) =>
             strtotime($b['date_time']) <=> strtotime($a['date_time'])
         );
         return [
-            'name' => $statuses[0]['name'],
-            'date_time' => $statuses[0]['date_time'],
+            'status_name' => $statuses[0]['name'],
+            'cdek_number' => $entity['cdek_number'] ?? null,
         ];
     }
 }
