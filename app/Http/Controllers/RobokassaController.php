@@ -137,7 +137,7 @@ class RobokassaController extends Controller
             if ($cdekResponse && isset($cdekResponse['entity']['uuid'])) {
                 $order->update([
                     'cdek_order_uuid' => $cdekResponse['entity']['uuid'],
-                    'delivery_status' => 'created',
+                    'delivery_status' => 'Создан',
                 ]);
             }
         }

@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Reward;
 use App\Models\UserToken;
+use App\Services\CdekService;
 use App\Services\ExlineService;
 use App\Services\PromoBonusService;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,15 @@ class OrderController extends Controller
     {
         if ($order->user_id !== Auth::id()) {
             abort(403, 'Forbidden');
+        }
+        if (
+            $order->delivery_type === 'courier'
+            && $order->cdek_order_uuid
+        ) {
+            $status = CdekService::getOrderStatus($order->cdek_order_uuid);
+            if ($status && $order->delivery_status !== $status['name']) {
+                $order->update(['delivery_status' => $status['name']]);
+            }
         }
         return new OrderResource($order->load(['products', 'address', 'pickupPoint']));
     }

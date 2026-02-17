@@ -121,4 +121,29 @@ class CdekService
         }
         return $response->json();
     }
+
+    public static function getOrderStatus(string $uuid): ?array
+    {
+        $token = self::getToken();
+        $response = Http::withToken($token)->acceptJson()
+            ->get(config('services.cdek.base_url') . "/v2/orders/{$uuid}");
+        if (!$response->successful()) {
+            Log::error('CDEK get order failed', [
+                'uuid' => $uuid,
+                'response' => $response->body(),
+            ]);
+            return null;
+        }
+        $statuses = $response->json('entity.statuses', []);
+        if (empty($statuses)) {
+            return null;
+        }
+        usort($statuses, fn ($a, $b) =>
+            strtotime($b['date_time']) <=> strtotime($a['date_time'])
+        );
+        return [
+            'name' => $statuses[0]['name'],
+            'date_time' => $statuses[0]['date_time'],
+        ];
+    }
 }
