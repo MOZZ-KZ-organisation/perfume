@@ -21,7 +21,7 @@ class OrderResource extends JsonResource
             'created_at'      => $this->created_at?->toDateTimeString(),
             'delivery_type'    => $this->delivery_type,
             'delivery_price'   => (float) $this->delivery_price,
-            'waybill_name'     => $this->waybill_name,
+            'cdek_number'     => $this->cdek_number,
             'pickup_order_id'   => $this->pickup_order_id, 
             'address' => $this->whenLoaded('address', function () {
                 return new UserAddressResource($this->address);
