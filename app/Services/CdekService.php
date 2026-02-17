@@ -64,7 +64,7 @@ class CdekService
             $weight = 250 * $orderItem->quantity;
             $totalWeight += $weight;
             $items[] = [
-                'name' => $orderItem->product->title,
+                'name' => $orderItem->product->name,
                 'ware_key' => $orderItem->product_id,
                 'payment' => [
                     'value' => 0,
