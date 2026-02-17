@@ -54,4 +54,71 @@ class CdekService
         }
         return $response->json();
     }
+
+    public static function createOrder(Order $order): ?array
+    {
+        $token = self::getToken();
+        $items = [];
+        $totalWeight = 0;
+        foreach ($order->products as $orderItem) {
+            $weight = 250 * $orderItem->quantity;
+            $totalWeight += $weight;
+            $items[] = [
+                'name' => $orderItem->product->title,
+                'ware_key' => $orderItem->product_id,
+                'payment' => [
+                    'value' => 0,
+                ],
+                'weight' => 250,
+                'amount' => $orderItem->quantity,
+                'cost' => 15000,
+            ];
+        }
+        foreach ($order->rewards as $reward) {
+            $items[] = [
+                'name' => $reward->title,
+                'ware_key' => 'reward_' . $reward->id,
+                'payment' => ['value' => 0],
+                'weight' => 250,
+                'amount' => 1,
+                'cost' => 0,
+            ];
+            $totalWeight += 250;
+        }
+        $response = Http::withToken($token)->acceptJson()
+            ->post(config('services.cdek.base_url') . '/v2/orders', [
+                'tariff_code' => 139,
+                'recipient' => [
+                    'name' => $order->user->name,
+                    'phones' => [
+                        ['number' => $order->user->phone],
+                    ],
+                ],
+                'from_location' => [
+                    'code' => config('services.cdek.from_city_code'),
+                    'country_code' => 'KZ',
+                    'address' => config('services.cdek.from_address'),
+                ],
+                'to_location' => [
+                    'code' => $order->address->cdek_city_code,
+                    'country_code' => 'KZ',
+                    'address' => $order->address->full_address,
+                ],
+                'packages' => [
+                    [
+                        'number' => 1,
+                        'weight' => $totalWeight,
+                        'items' => $items,
+                    ],
+                ],
+            ]);
+        if (!$response->successful()) {
+            Log::error('CDEK order create failed', [
+                'order_id' => $order->id,
+                'response' => $response->body(),
+            ]);
+            return null;
+        }
+        return $response->json();
+    }
 }

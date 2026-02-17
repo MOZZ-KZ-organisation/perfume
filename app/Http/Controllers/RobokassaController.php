@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Order;
 use App\Models\RewardClaim;
 use App\Models\UserToken;
+use App\Services\CdekService;
 use App\Services\ExlineService;
 use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
@@ -131,13 +132,12 @@ class RobokassaController extends Controller
         }
         $user->save();
         if ($order->delivery_type === 'courier') {
-            $exline = new ExlineService();
-            $waybill = $exline->createWaybill($order);
-            if ($waybill) {
+            $order->load(['products.product', 'address', 'rewards', 'user']);
+            $cdekResponse = CdekService::createOrder($order);
+            if ($cdekResponse && isset($cdekResponse['entity']['uuid'])) {
                 $order->update([
-                    'waybill_id'   => $waybill['id'],
-                    'waybill_name' => $waybill['name'],
-                    'delivery_status' => 'waybill_created'
+                    'cdek_order_uuid' => $cdekResponse['entity']['uuid'],
+                    'delivery_status' => 'created',
                 ]);
             }
         }

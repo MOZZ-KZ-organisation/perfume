@@ -20,6 +20,8 @@ class UserAddress extends Model
         'cdek_period_max'
     ];
 
+    protected $appends = ['full_address']; 
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -28,5 +30,17 @@ class UserAddress extends Model
     public function cdekZone()
     {
         return $this->belongsTo(CdekZone::class);
+    }
+
+    public function getFullAddressAttribute(): string
+    {
+        $parts = [
+            $this->street,
+            $this->house ? 'д. ' . $this->house : null,
+            $this->entrance ? 'подъезд ' . $this->entrance : null,
+            $this->floor ? 'этаж ' . $this->floor : null,
+            $this->apartment ? 'кв. ' . $this->apartment : null,
+        ];
+        return implode(', ', array_filter($parts));
     }
 }
