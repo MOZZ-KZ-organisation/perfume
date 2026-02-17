@@ -6,6 +6,8 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\CheckoutResource;
 use App\Http\Resources\OrderResource;
 use App\Models\BonusTransaction;
+use App\Models\CdekZonePrice;
+use App\Models\DeliveryPriceInterval;
 use App\Models\DeliveryZonePrice;
 use App\Models\Order;
 use App\Models\Product;
@@ -50,11 +52,15 @@ class OrderController extends Controller
         $deliveryPrice = 0;
         if ($request->delivery_type === 'courier') {
             $address = $user->addresses()->find($request->user_address_id);
-            if (!$address) {
+            if (!$address || !$address->cdek_zone_id) {
                 return response()->json(['message' => 'Invalid address'], 422);
             }
-            $zonePrice = DeliveryZonePrice::where('zone', $address->exline_zone)->first();
-            $deliveryPrice = $zonePrice?->price ?? 0;
+            $interval = DeliveryPriceInterval::detectByOrderSum($finalPrice);
+            if ($interval) {
+                $deliveryPrice = CdekZonePrice::where('cdek_zone_id', $address->cdek_zone_id)
+                    ->where('delivery_price_interval_id', $interval->id)
+                    ->value('delivery_price') ?? 0;
+            }
         }
         $order = Order::create([
             'user_id'        => $user->id,

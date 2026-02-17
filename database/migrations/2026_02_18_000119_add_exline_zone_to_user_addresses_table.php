@@ -10,6 +10,8 @@ return new class extends Migration
     {
         Schema::table('user_addresses', function (Blueprint $table) {
             $table->unsignedTinyInteger('cdek_zone_id')->nullable()->after('cdek_city_code');
+            $table->unsignedSmallInteger('cdek_period_min')->nullable();
+            $table->unsignedSmallInteger('cdek_period_max')->nullable();
         });
     }
 

@@ -2,14 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\CdekZonePrice;
 use App\Models\DeliveryMethod;
-use App\Models\DeliveryZonePrice;
+use App\Models\DeliveryPriceInterval;
 use App\Models\PickupPoint;
 use App\Models\Reward;
-use App\Services\ExlineService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Http;
 
 class CheckoutResource extends JsonResource
 {
@@ -31,12 +29,15 @@ class CheckoutResource extends JsonResource
         $delivery = null;
         if ($courierEnabled && $request->has('user_address_id')) {
             $address = $this->addresses()->find($request->user_address_id);
-            if ($address && $address->exline_region_id && $address->exline_zone) {
-                $zonePrice = DeliveryZonePrice::where('zone', $address->exline_zone)->first();
-                $exlineCalc = ExlineService::calculate($address->exline_region_id);
+            if ($address && $address->cdek_zone_id) {
+                $interval = DeliveryPriceInterval::detectByOrderSum($finalTotal);
+                $zonePrice = CdekZonePrice::where('cdek_zone_id', $address->cdek_zone_id)
+                    ->where('delivery_price_interval_id', $interval->id)
+                    ->value('delivery_price');
                 $delivery = [
-                    'price' => $zonePrice?->price ?? 0,
-                    'human_range' => $exlineCalc['human_range'] ?? null,
+                    'price' => $zonePrice ?? 0,
+                    'period_min' => $address->cdek_period_min,
+                    'period_max' => $address->cdek_period_max,
                 ];
             }
         }

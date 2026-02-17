@@ -16,6 +16,8 @@ class UserAddress extends Model
         'is_default',
         'cdek_city_code',
         'cdek_zone_id',
+        'cdek_period_min',
+        'cdek_period_max'
     ];
 
     public function user()

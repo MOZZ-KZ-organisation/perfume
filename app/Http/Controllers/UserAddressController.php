@@ -32,6 +32,8 @@ class UserAddressController extends Controller
         }
         $zone = CdekZone::detectByCdekSum($tariff['total_sum']);
         $data['cdek_zone_id'] = $zone->id;
+        $data['cdek_period_min'] = $tariff['period_min'] ?? null;
+        $data['cdek_period_max'] = $tariff['period_max'] ?? null;
         $address = $request->user()->addresses()->create($data);
         return new UserAddressResource($address);
     }
@@ -48,6 +50,8 @@ class UserAddressController extends Controller
             }
             $zone = CdekZone::detectByCdekSum($tariff['total_sum']);
             $data['cdek_zone_id'] = $zone->id;
+            $data['cdek_period_min'] = $tariff['period_min'] ?? null;
+            $data['cdek_period_max'] = $tariff['period_max'] ?? null;
         }
         $address->update($data);
         return new UserAddressResource($address);
