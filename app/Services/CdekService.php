@@ -150,4 +150,35 @@ class CdekService
             'cdek_number' => $entity['cdek_number'] ?? null,
         ];
     }
+
+    public static function getOrderTracking(string $uuid): ?array
+    {
+        $token = self::getToken();
+        $response = Http::withToken($token)->acceptJson()
+            ->get(config('services.cdek.base_url') . "/v2/orders/{$uuid}");
+        if (!$response->successful()) {
+            Log::error('CDEK tracking failed', [
+                'uuid' => $uuid,
+                'response' => $response->body(),
+            ]);
+            return null;
+        }
+        $entity = $response->json('entity');
+        if (!$entity) {
+            return null;
+        }
+        $statuses = $entity['statuses'] ?? [];
+        usort($statuses, fn ($a, $b) =>
+            strtotime($a['date_time']) <=> strtotime($b['date_time'])
+        );
+        return [
+            'cdek_number' => $entity['cdek_number'] ?? null,
+            'current_status' => end($statuses)['name'] ?? null,
+            'history' => collect($statuses)->map(fn ($status) => [
+                'name' => $status['name'] ?? null,
+                'city' => $status['city'] ?? null,
+                'date_time' => $status['date_time'] ?? null,
+            ])->values(),
+        ];
+    }
 }
