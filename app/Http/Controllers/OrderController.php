@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\CheckoutResource;
+use App\Http\Resources\OrderListResource;
 use App\Http\Resources\OrderResource;
 use App\Models\BonusTransaction;
 use App\Models\CdekZonePrice;
@@ -24,7 +25,7 @@ class OrderController extends Controller
     public function index()
     {
         $orders = Auth::user()->orders()->with('products')->latest()->get();
-        return OrderResource::collection($orders);
+        return OrderListResource::collection($orders);
     }
 
     public function show(Order $order)
