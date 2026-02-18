@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\UserAddress;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -180,5 +181,46 @@ class CdekService
                 'date_time' => $status['date_time'] ?? null,
             ])->values(),
         ];
+    }
+
+    public static function getIntakeSchedule(): array
+    {
+        $now = Carbon::now();
+        if ($now->hour < 16) {
+            $date = $now->toDateString();
+        } else {
+            $date = $now->addDay()->toDateString();
+        }
+        return [
+            'intake_date' => $date,
+            'intake_time_from' => '16:00',
+            'intake_time_to' => '18:00',
+        ];
+    }
+
+    public static function createCourierIntake(Order $order): ?array
+    {
+        if (!$order->cdek_order_uuid) {
+            return null;
+        }
+        $token = self::getToken();
+        $schedule = self::getIntakeSchedule();
+        $response = Http::withToken($token)
+            ->acceptJson()
+            ->post(config('services.cdek.base_url') . '/v2/intakes', [
+                'order_uuid' => $order->cdek_order_uuid,
+                'intake_date' => $schedule['intake_date'],
+                'intake_time_from' => $schedule['intake_time_from'],
+                'intake_time_to' => $schedule['intake_time_to'],
+                'comment' => 'Забор заказов интернет-магазина',
+            ]);
+        if (!$response->successful()) {
+            Log::error('CDEK intake failed', [
+                'order_id' => $order->id,
+                'response' => $response->body(),
+            ]);
+            return null;
+        }
+        return $response->json();
     }
 }
