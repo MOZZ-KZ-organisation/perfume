@@ -9,6 +9,14 @@
     ];
 @endphp
 <div class="page-content container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="page-title">
+                <i class="voyager-truck"></i>
+                Тарифы доставки
+            </h1>
+        </div>
+    </div>
     <form method="POST" action="{{ route('admin.delivery-prices.update') }}">
         @csrf
         <div class="panel panel-bordered">
