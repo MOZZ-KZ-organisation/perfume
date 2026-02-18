@@ -43,7 +43,6 @@ return [
         'client_id'     => env('CDEK_CLIENT_ID'),
         'client_secret' => env('CDEK_CLIENT_SECRET'),
         'from_city_code'=> 4756,
-        'from_address'=> '7-я улица, 142/80, Алгабас м-н',
         'base_url'      => 'https://api.cdek.ru',
     ],
 ];

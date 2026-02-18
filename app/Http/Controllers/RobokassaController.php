@@ -139,7 +139,6 @@ class RobokassaController extends Controller
                     'cdek_order_uuid' => $cdekResponse['entity']['uuid'],
                     'delivery_status' => 'Создан',
                 ]);
-                CdekService::createCourierIntake($order);
             }
         }
         Log::info("Robokassa payment successful", [

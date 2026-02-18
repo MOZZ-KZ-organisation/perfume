@@ -88,18 +88,14 @@ class CdekService
         }
         $response = Http::withToken($token)->acceptJson()
             ->post(config('services.cdek.base_url') . '/v2/orders', [
-                'tariff_code' => 139,
+                'tariff_code' => 137,
                 'recipient' => [
                     'name' => $order->user->name,
                     'phones' => [
                         ['number' => $order->user->phone],
                     ],
                 ],
-                'from_location' => [
-                    'code' => config('services.cdek.from_city_code'),
-                    'country_code' => 'KZ',
-                    'address' => config('services.cdek.from_address'),
-                ],
+                'shipment_point' => 'ALM182',
                 'to_location' => [
                     'code' => $order->address->cdek_city_code,
                     'country_code' => 'KZ',
@@ -198,29 +194,29 @@ class CdekService
         ];
     }
 
-    public static function createCourierIntake(Order $order): ?array
-    {
-        if (!$order->cdek_order_uuid) {
-            return null;
-        }
-        $token = self::getToken();
-        $schedule = self::getIntakeSchedule();
-        $response = Http::withToken($token)
-            ->acceptJson()
-            ->post(config('services.cdek.base_url') . '/v2/intakes', [
-                'order_uuid' => $order->cdek_order_uuid,
-                'intake_date' => $schedule['intake_date'],
-                'intake_time_from' => $schedule['intake_time_from'],
-                'intake_time_to' => $schedule['intake_time_to'],
-                'comment' => 'Забор заказов интернет-магазина',
-            ]);
-        if (!$response->successful()) {
-            Log::error('CDEK intake failed', [
-                'order_id' => $order->id,
-                'response' => $response->body(),
-            ]);
-            return null;
-        }
-        return $response->json();
-    }
+    // public static function createCourierIntake(Order $order): ?array
+    // {
+    //     if (!$order->cdek_order_uuid) {
+    //         return null;
+    //     }
+    //     $token = self::getToken();
+    //     $schedule = self::getIntakeSchedule();
+    //     $response = Http::withToken($token)
+    //         ->acceptJson()
+    //         ->post(config('services.cdek.base_url') . '/v2/intakes', [
+    //             'order_uuid' => $order->cdek_order_uuid,
+    //             'intake_date' => $schedule['intake_date'],
+    //             'intake_time_from' => $schedule['intake_time_from'],
+    //             'intake_time_to' => $schedule['intake_time_to'],
+    //             'comment' => 'Забор заказов интернет-магазина',
+    //         ]);
+    //     if (!$response->successful()) {
+    //         Log::error('CDEK intake failed', [
+    //             'order_id' => $order->id,
+    //             'response' => $response->body(),
+    //         ]);
+    //         return null;
+    //     }
+    //     return $response->json();
+    // }
 }
