@@ -15,7 +15,7 @@ class DeliveryPriceController extends Controller
         $zones = CdekZone::orderBy('id')->get();
         $prices = CdekZonePrice::all()
             ->keyBy(fn ($p) => $p->delivery_price_interval_id.'_'.$p->cdek_zone_id);
-        return view('admin.delivery-prices.index', compact(
+        return view('vendor.voyager.delivery-prices.index', compact(
             'intervals', 'zones', 'prices'));
     }
 
