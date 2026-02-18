@@ -1,22 +1,25 @@
 @extends('voyager::master')
-
 @section('page_title', 'Тарифы доставки')
-
 @section('content')
+@php
+    $zoneNames = [
+        'standard' => 'Стандарт',
+        'small_city' => 'Малые города',
+        'remote' => 'Отдаленные',
+    ];
+@endphp
 <div class="page-content container-fluid">
     <form method="POST" action="{{ route('admin.delivery-prices.update') }}">
         @csrf
-
         <div class="panel panel-bordered">
             <div class="panel-body">
-
                 <table class="table table-bordered text-center">
                     <thead>
                         <tr>
-                            <th>Сумма заказа</th>
+                            <th class="text-center align-middle">Сумма заказа</th>
                             @foreach ($zones as $zone)
                                 <th>
-                                    {{ ucfirst(str_replace('_', ' ', $zone->code)) }}
+                                    {{ $zoneNames[$zone->code] ?? $zone->code }}
                                     <br>
                                     <small>
                                         {{ $zone->min_sum }} – {{ $zone->max_sum ?? '∞' }} тг
@@ -25,7 +28,6 @@
                             @endforeach
                         </tr>
                     </thead>
-
                     <tbody>
                         @foreach ($intervals as $interval)
                             <tr>
@@ -34,7 +36,6 @@
                                     –
                                     {{ $interval->max_order_sum ?? '∞' }} тг
                                 </td>
-
                                 @foreach ($zones as $zone)
                                     @php
                                         $key = $interval->id . '_' . $zone->id;
@@ -53,11 +54,9 @@
                         @endforeach
                     </tbody>
                 </table>
-
                 <button class="btn btn-primary">
                     Сохранить
                 </button>
-
             </div>
         </div>
     </form>
