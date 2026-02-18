@@ -3,9 +3,9 @@
 @section('content')
 @php
     $zoneNames = [
-        'standard' => 'Стандарт',
+        'standard'   => 'Стандарт',
         'small_city' => 'Малые города',
-        'remote' => 'Отдаленные',
+        'remote'     => 'Отдаленные',
     ];
 @endphp
 <div class="page-content container-fluid">
@@ -19,16 +19,35 @@
         @csrf
         <div class="panel panel-bordered">
             <div class="panel-body">
-                <table class="table table-bordered text-center">
+                <table class="table table-bordered text-center align-middle">
                     <thead>
                         <tr>
-                            <th class="text-center align-middle">Сумма заказа</th>
+                            <th class="text-center align-middle" style="width: 220px;">
+                                Сумма заказа
+                            </th>
                             @foreach ($zones as $zone)
-                                <th>
-                                    {{ $zoneNames[$zone->code] ?? $zone->code }}
-                                    <br>
-                                    <small>
-                                        {{ $zone->min_sum }} – {{ $zone->max_sum ?? '∞' }} тг
+                                <th class="text-center align-middle">
+                                    <strong>
+                                        {{ $zoneNames[$zone->code] ?? $zone->code }}
+                                    </strong>
+                                    <div class="d-flex gap-1 mt-2">
+                                        <input
+                                            type="number"
+                                            class="form-control input-sm text-center"
+                                            name="zones[{{ $zone->id }}][min_sum]"
+                                            value="{{ $zone->min_sum }}"
+                                            placeholder="от"
+                                        >
+                                        <input
+                                            type="number"
+                                            class="form-control input-sm text-center"
+                                            name="zones[{{ $zone->id }}][max_sum]"
+                                            value="{{ $zone->max_sum }}"
+                                            placeholder="до"
+                                        >
+                                    </div>
+                                    <small class="text-muted">
+                                        пороги CDEK
                                     </small>
                                 </th>
                             @endforeach
@@ -37,22 +56,39 @@
                     <tbody>
                         @foreach ($intervals as $interval)
                             <tr>
-                                <td>
-                                    {{ $interval->min_order_sum }}
-                                    –
-                                    {{ $interval->max_order_sum ?? '∞' }} тг
+                                <td class="align-middle">
+                                    <div class="d-flex gap-1">
+                                        <input
+                                            type="number"
+                                            class="form-control text-center"
+                                            name="intervals[{{ $interval->id }}][min_order_sum]"
+                                            value="{{ $interval->min_order_sum }}"
+                                            placeholder="от"
+                                        >
+                                        <input
+                                            type="number"
+                                            class="form-control text-center"
+                                            name="intervals[{{ $interval->id }}][max_order_sum]"
+                                            value="{{ $interval->max_order_sum }}"
+                                            placeholder="до"
+                                        >
+                                    </div>
+                                    <small class="text-muted">
+                                        диапазон заказа
+                                    </small>
                                 </td>
                                 @foreach ($zones as $zone)
                                     @php
                                         $key = $interval->id . '_' . $zone->id;
                                         $value = $prices[$key]->delivery_price ?? '';
                                     @endphp
-                                    <td>
+                                    <td class="align-middle">
                                         <input
                                             type="number"
                                             class="form-control text-center"
                                             name="prices[{{ $interval->id }}][{{ $zone->id }}]"
                                             value="{{ $value }}"
+                                            placeholder="₸"
                                         >
                                     </td>
                                 @endforeach
@@ -60,9 +96,12 @@
                         @endforeach
                     </tbody>
                 </table>
-                <button class="btn btn-primary">
-                    Сохранить
-                </button>
+                <div class="text-right">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="voyager-check"></i>
+                        Сохранить
+                    </button>
+                </div>
             </div>
         </div>
     </form>
