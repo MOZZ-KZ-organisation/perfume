@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\BTransactionAdminController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\DeliveryPriceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\UserAddressController;
@@ -42,4 +43,10 @@ Route::post('admin/rewards/{reward}/move', [RewardController::class, 'move'])
 
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
+    Route::get(
+        'delivery-prices', [DeliveryPriceController::class, 'index']
+    )->name('admin.delivery-prices');
+    Route::post(
+        'delivery-prices', [DeliveryPriceController::class, 'update']
+    )->name('admin.delivery-prices.update');
 });
