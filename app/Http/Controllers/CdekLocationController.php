@@ -20,7 +20,9 @@ class CdekLocationController extends Controller
             $response = Http::withToken($token)
                 ->acceptJson()
                 ->get(config('services.cdek.base_url') . '/v2/location/suggest/cities', [
-                    'name' => $query]);
+                    'name' => $query,
+                    'country_code' => 'KZ',
+                ]);
             if (!$response->successful()) {
                 return response()->json(['message' => 'Failed to fetch cities from CDEK'], 422);
             }
