@@ -42,7 +42,7 @@ Route::post('admin/rewards/{reward}/move', [RewardController::class, 'move'])
     ->name('rewards.move');
 Route::group([
     'prefix' => 'admin',
-    'middleware' => ['web', 'auth', 'admin.user'],
+    'middleware' => ['admin.user'],
 ], function () {
     Route::get(
         'delivery-prices',
