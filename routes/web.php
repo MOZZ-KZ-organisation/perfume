@@ -40,13 +40,19 @@ Route::get('admin/rewards/all', function() {
 });
 Route::post('admin/rewards/{reward}/move', [RewardController::class, 'move'])
     ->name('rewards.move');
-
-Route::group(['prefix' => 'admin'], function () {
-    Voyager::routes();
+Route::group([
+    'prefix' => 'admin',
+    'middleware' => ['web', 'auth', 'admin.user'],
+], function () {
     Route::get(
-        'delivery-prices', [DeliveryPriceController::class, 'index']
+        'delivery-prices',
+        [DeliveryPriceController::class, 'index']
     )->name('admin.delivery-prices');
     Route::post(
-        'delivery-prices', [DeliveryPriceController::class, 'update']
+        'delivery-prices',
+        [DeliveryPriceController::class, 'update']
     )->name('admin.delivery-prices.update');
+});
+Route::group(['prefix' => 'admin'], function () {
+    Voyager::routes();
 });
