@@ -16,7 +16,12 @@ class RegisterRequest extends FormRequest
         return [
             'name'        => 'required|string|max:255',
             'email'       => 'required|string|email|unique:users,email',
-            'phone'       => ['required', 'string', 'max:20', 'unique:users'],
+            'phone'       => [
+                'required',
+                'string',
+                'unique:users,phone',
+                'regex:/^(\+7|7|8)?7\d{9}$/',
+            ],
             'password'    => 'required|string|min:8|confirmed',
             'birth_date'  => 'nullable|date',
             'gender'      => 'nullable|in:male,female,other',

@@ -17,7 +17,12 @@ class UpdateProfileRequest extends FormRequest
 
         return [
             'name'   => ['sometimes', 'string', 'max:255'],
-            'phone'  => ['sometimes', 'string', 'max:30', "unique:users,phone,{$userId}"],
+            'phone'  => [
+                'sometimes',
+                'string',
+                'regex:/^(\+7|7|8)?7\d{9}$/',
+                "unique:users,phone,{$userId}",
+            ],
             'email'  => ['sometimes', 'email', 'max:255', "unique:users,email,{$userId}"],
             'gender' => ['sometimes', 'in:male,female,unisex'],
             'avatar' => [
