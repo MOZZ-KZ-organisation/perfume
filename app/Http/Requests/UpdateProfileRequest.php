@@ -24,6 +24,11 @@ class UpdateProfileRequest extends FormRequest
                 "unique:users,phone,{$userId}",
             ],
             'email'  => ['sometimes', 'email', 'max:255', "unique:users,email,{$userId}"],
+            'birth_date' => [
+                'sometimes',
+                'date',
+                'before:today',
+            ],
             'gender' => ['sometimes', 'in:male,female,unisex'],
             'avatar' => [
                 'sometimes',
