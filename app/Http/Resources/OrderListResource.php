@@ -11,7 +11,7 @@ class OrderListResource extends JsonResource
     {
         return [
             'id'             => $this->id,
-            'total'          => (float) $this->total,
+            'total'          => (float) $this->total + (float) $this->delivery_price,
             'paid_money'     => (float) $this->paid_money,
             'status'         => $this->status ?? 'pending',
             'delivery_type'  => $this->delivery_type,
