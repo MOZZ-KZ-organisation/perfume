@@ -47,4 +47,10 @@ class Order extends Model
     {
         return $this->belongsTo(Card::class);
     }
+
+    public function getPaidTotalAttribute(): float
+    {
+        return (float) ($this->paid_money ?? 0)
+             + (float) ($this->delivery_price ?? 0);
+    }
 }
