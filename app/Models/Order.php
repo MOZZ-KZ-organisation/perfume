@@ -15,6 +15,8 @@ class Order extends Model
         'card_id', 'status', 'delivery_status', 'cdek_number'
     ];
 
+    protected $appends = ['plain_address'];
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -41,6 +43,11 @@ class Order extends Model
     public function address()
     {
         return $this->belongsTo(UserAddress::class, 'user_address_id');
+    }
+
+    public function getPlainAddressAttribute(): ?string
+    {
+        return $this->address?->plain_address;
     }
 
     public function card()

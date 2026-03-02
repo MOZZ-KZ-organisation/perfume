@@ -43,4 +43,16 @@ class UserAddress extends Model
         ];
         return implode(', ', array_filter($parts));
     }
+
+    public function getPlainAddressAttribute(): string
+    {
+        $parts = [
+            $this->street,
+            $this->house,
+            $this->entrance,
+            $this->floor,
+            $this->apartment,
+        ];
+        return implode(', ', array_filter($parts));
+    }
 }
