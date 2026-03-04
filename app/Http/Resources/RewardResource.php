@@ -29,6 +29,15 @@ class RewardResource extends JsonResource
                 'images' => $this->images->map(
                     fn ($img) => url(Storage::url($img->path))
                 )->values(),
+                'has_options' => $this->has_options,
+                'options'     => $this->when(
+                    $this->has_options,
+                    $this->options->map(fn ($option) => [
+                        'id'   => $option->id,
+                        'name' => $option->name,
+                    ])->values(),
+                    []
+                ),
             ],
         ];
     }

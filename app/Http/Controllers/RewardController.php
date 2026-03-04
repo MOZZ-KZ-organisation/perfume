@@ -13,7 +13,7 @@ class RewardController extends Controller
     {
         $user = $request->user();
         $tokens = $user?->active_tokens ?? 0;
-        $rewards = Reward::ordered()->with('images')->get();
+        $rewards = Reward::ordered()->with(['images', 'options'])->get();
         return RewardResource::collection($rewards)->additional(['user_tokens' => $tokens]);
     }
 
