@@ -9,7 +9,7 @@ use App\Models\Segment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminAnalyticsController extends Controller
 {
