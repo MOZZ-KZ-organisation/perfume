@@ -12,6 +12,7 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\VerifyCodeRequest;
 use App\Http\Resources\BonusResource;
 use App\Http\Resources\UserResource;
+use App\Mail\OtpMail;
 use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
 use App\Models\PasswordReset;
@@ -137,12 +138,8 @@ class AuthController extends Controller
                 'expires_at' => now()->addMinutes(10)
             ]
         );
-        Mail::raw("Ваш код восстановления: $code", function ($msg) use ($request) {
-            $msg->to($request->email)->subject('Восстановление пароля');
-        });
-        return response()->json([
-            'message' => 'Код отправлен'
-        ]);
+        Mail::to($request->email)->queue(new OtpMail($code));
+        return response()->json(['message' => 'Код отправлен']);
     }
 
     public function verifyCode(VerifyCodeRequest $request)
@@ -159,9 +156,7 @@ class AuthController extends Controller
                 'message' => 'Код истек'
             ], 400);
         }
-        return response()->json([
-            'message' => 'Код подтвержден'
-        ]);
+        return response()->json(['message' => 'Код подтвержден']);
     }
 
     public function resetPassword(ResetPasswordRequest $request)
@@ -170,8 +165,6 @@ class AuthController extends Controller
         $user->password = Hash::make($request->password);
         $user->save();
         PasswordReset::where('email', $request->email)->delete();
-        return response()->json([
-            'message' => 'Пароль успешно изменен'
-        ]);
+        return response()->json(['message' => 'Пароль успешно изменен']);
     }
 }
