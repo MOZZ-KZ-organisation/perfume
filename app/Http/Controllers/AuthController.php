@@ -123,6 +123,12 @@ class AuthController extends Controller
 
     public function forgotPassword(ForgotPasswordRequest $request)
     {
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            return response()->json([
+                'message' => 'Пользователь с таким email не найден'
+            ], 404);
+        }
         $code = rand(1000, 9999);
         PasswordReset::updateOrCreate(
             ['email' => $request->email],
