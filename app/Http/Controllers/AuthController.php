@@ -4,19 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\DeviceTokenRequest;
+use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\VerifyCodeRequest;
 use App\Http\Resources\BonusResource;
 use App\Http\Resources\UserResource;
 use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
+use App\Models\PasswordReset;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
@@ -114,5 +119,53 @@ class AuthController extends Controller
         }
         $user->update($data);
         return new UserResource($user->refresh());
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request)
+    {
+        $code = rand(1000, 9999);
+        PasswordReset::updateOrCreate(
+            ['email' => $request->email],
+            [
+                'code' => $code,
+                'expires_at' => now()->addMinutes(10)
+            ]
+        );
+        Mail::raw("Ваш код восстановления: $code", function ($msg) use ($request) {
+            $msg->to($request->email)->subject('Восстановление пароля');
+        });
+        return response()->json([
+            'message' => 'Код отправлен'
+        ]);
+    }
+
+    public function verifyCode(VerifyCodeRequest $request)
+    {
+        $reset = PasswordReset::where('email', $request->email)
+            ->where('code', $request->code)->first();
+        if (!$reset) {
+            return response()->json([
+                'message' => 'Неверный код'
+            ], 400);
+        }
+        if ($reset->expires_at->isPast()) {
+            return response()->json([
+                'message' => 'Код истек'
+            ], 400);
+        }
+        return response()->json([
+            'message' => 'Код подтвержден'
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request)
+    {
+        $user = User::where('email', $request->email)->first();
+        $user->password = Hash::make($request->password);
+        $user->save();
+        PasswordReset::where('email', $request->email)->delete();
+        return response()->json([
+            'message' => 'Пароль успешно изменен'
+        ]);
     }
 }

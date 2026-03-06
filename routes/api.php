@@ -39,6 +39,9 @@ Route::get('/documents/{key}', function ($key) {
     $doc = Document::where('key', $key)->firstOrFail();
     return new DocumentResource($doc);
 });
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/verify-code', [AuthController::class, 'verifyCode']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/products/picked-for-you', [ProductController::class, 'pickedForYou']);

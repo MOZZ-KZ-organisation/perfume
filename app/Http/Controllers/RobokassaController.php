@@ -41,7 +41,7 @@ class RobokassaController extends Controller
             'OutSum'          => $amount,
             'InvId'           => $orderId,
             'SignatureValue'  => $signature,
-            // 'IsTest'          => $test,
+            'IsTest'          => $test,
             'Encoding'        => 'utf-8',
             'Culture'         => 'ru',
             'SuccessURL'      => config('robokassa.success_url'),
