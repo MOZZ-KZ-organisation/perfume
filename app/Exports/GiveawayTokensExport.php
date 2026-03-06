@@ -2,7 +2,7 @@
 namespace App\Exports;
 
 use App\Models\UserToken;
-use Excel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class GiveawayTokensExport
 {
