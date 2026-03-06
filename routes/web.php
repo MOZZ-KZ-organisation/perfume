@@ -56,3 +56,7 @@ Route::group([
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });
+Route::get(
+    '/admin/giveaways/{id}/tokens-export',
+    [AdminAnalyticsController::class, 'exportTokens']
+)->name('admin.giveaways.tokens.export');

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\GiveawayTokensExport;
 use App\Models\BonusTransaction;
 use App\Models\Order;
 use App\Models\Segment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Excel;
 
 class AdminAnalyticsController extends Controller
 {
@@ -50,5 +52,13 @@ class AdminAnalyticsController extends Controller
             'activeBalance',
             'segmentsData'
         ));
+    }
+
+    public function exportTokens($id)
+    {
+        return Excel::download(
+            new GiveawayTokensExport($id),
+            "giveaway_tokens_$id.xlsx"
+        );
     }
 }
