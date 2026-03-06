@@ -142,7 +142,7 @@ class AuthController extends Controller
         return response()->json(['message' => 'Код отправлен']);
     }
 
-    public function verifyCode(VerifyCodeRequest $request)
+    public function resetPassword(ResetPasswordRequest $request)
     {
         $reset = PasswordReset::where('email', $request->email)
             ->where('code', $request->code)->first();
@@ -156,11 +156,6 @@ class AuthController extends Controller
                 'message' => 'Код истек'
             ], 400);
         }
-        return response()->json(['message' => 'Код подтвержден']);
-    }
-
-    public function resetPassword(ResetPasswordRequest $request)
-    {
         $user = User::where('email', $request->email)->first();
         $user->password = Hash::make($request->password);
         $user->save();
