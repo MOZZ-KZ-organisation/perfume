@@ -71,7 +71,7 @@ class AdminAnalyticsController extends Controller
                 'User ID',
                 'User Email',
                 'Created At'
-            ]);
+            ], ';');
             foreach ($tokens as $token) {
                 fputcsv($file, [
                     $token->id,
@@ -79,7 +79,7 @@ class AdminAnalyticsController extends Controller
                     $token->user_id,
                     optional($token->user)->email,
                     $token->created_at
-                ]);
+                ], ';');
             }
             fclose($file);
         };
