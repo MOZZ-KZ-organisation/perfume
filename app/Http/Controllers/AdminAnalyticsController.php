@@ -75,10 +75,10 @@ class AdminAnalyticsController extends Controller
             foreach ($tokens as $token) {
                 fputcsv($file, [
                     $token->id,
-                    $token->code,
+                    $token->token_code,
                     $token->user_id,
                     optional($token->user)->email,
-                    $token->created_at
+                    $token->created_at->format('Y-m-d')
                 ], ';');
             }
             fclose($file);
