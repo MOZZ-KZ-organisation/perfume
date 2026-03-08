@@ -129,7 +129,7 @@ class RobokassaController extends Controller
         $moneyPerToken = (int) setting('tokens.money_per_token', 7000);
         $tokensEarned = floor($order->paid_money / $moneyPerToken);
         if ($tokensEarned > 0) {
-            UserToken::generateForUser($user, $tokensEarned);
+            UserToken::generateForUser($user, $tokensEarned, $order->id);
         }
         $user->save();
         if ($order->delivery_type === 'courier') {

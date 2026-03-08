@@ -66,20 +66,20 @@ class AdminAnalyticsController extends Controller
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($file, [
-                'Token ID',
-                'Token Code',
-                'User ID',
-                'User Email',
-                'Created At'
+                'Дата начисления',
+                'Код жетона',
+                'ФИО клиента',
+                'Номер тел. клиента',
+                'ID заказа'
             ], ';');
             foreach ($tokens as $token) {
-                fputcsv($file, [
-                    $token->id,
-                    $token->token_code,
-                    $token->user_id,
-                    optional($token->user)->email,
-                    $token->created_at->format('Y-m-d')
-                ], ';');
+                    fputcsv($file, [
+                        $token->created_at->format('Y-m-d'),
+                        $token->token_code,
+                        optional($token->user)->name,      
+                        optional($token->user)->phone,     
+                        $token->order_id ?? ''             
+                    ], ';');
             }
             fclose($file);
         };

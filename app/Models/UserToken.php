@@ -11,6 +11,7 @@ class UserToken extends Model
     protected $fillable = [
         'user_id',
         'giveaway_id',
+        'order_id',
         'token_code',
         'expires_at',
         'spent', 
@@ -31,6 +32,11 @@ class UserToken extends Model
         return $this->belongsTo(Giveaway::class);
     }
 
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public static function generateUniqueTokenCode(): string
     {
         do {
@@ -41,13 +47,14 @@ class UserToken extends Model
         return $tokenCode;
     }
 
-    public static function generateForUser(User $user, int $amount = 1)
+    public static function generateForUser(User $user, int $amount = 1, ?int $orderId = null)
     {
         $tokens = [];
         $now = now();
         for ($i = 0; $i < $amount; $i++) {
             $tokens[] = [
                 'user_id'    => $user->id,
+                'order_id'   => $orderId,
                 'token_code' => self::generateUniqueTokenCode(),
                 'expires_at' => $now->copy()->addDays(180),
                 'created_at' => $now,
