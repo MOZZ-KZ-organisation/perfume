@@ -151,4 +151,11 @@ class User extends \TCG\Voyager\Models\User
             }
         });
     }
+
+    protected static function booted()
+    {
+        static::deleting(function ($user) {
+            $user->gameTokens()->delete();
+        });
+    }
 }
