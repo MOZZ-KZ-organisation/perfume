@@ -9,8 +9,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\UserToken;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AdminAnalyticsController extends Controller
 {
@@ -59,28 +57,32 @@ class AdminAnalyticsController extends Controller
     {
         $tokens = UserToken::with('user')
             ->where('giveaway_id', $id)->get();
-        $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setCellValue('A1', 'Token ID');
-        $sheet->setCellValue('B1', 'Token Code');
-        $sheet->setCellValue('C1', 'User ID');
-        $sheet->setCellValue('D1', 'User Email');
-        $sheet->setCellValue('E1', 'Created At');
-        $row = 2;
-        foreach ($tokens as $token) {
-            $sheet->setCellValue('A'.$row, $token->id);
-            $sheet->setCellValue('B'.$row, $token->code);
-            $sheet->setCellValue('C'.$row, $token->user_id);
-            $sheet->setCellValue('D'.$row, optional($token->user)->email);
-            $sheet->setCellValue('E'.$row, $token->created_at);
-            $row++;
-        }
-        $writer = new Xlsx($spreadsheet);
-        $filename = "giveaway_tokens_".$id.".xlsx";
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header("Content-Disposition: attachment; filename=\"$filename\"");
-        header('Cache-Control: max-age=0');
-        $writer->save('php://output');
-        exit;
+        $filename = "giveaway_tokens_$id.csv";
+        $headers = [
+            "Content-Type" => "text/csv; charset=UTF-8",
+            "Content-Disposition" => "attachment; filename=$filename",
+        ];
+        $callback = function () use ($tokens) {
+            $file = fopen('php://output', 'w');
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($file, [
+                'Token ID',
+                'Token Code',
+                'User ID',
+                'User Email',
+                'Created At'
+            ]);
+            foreach ($tokens as $token) {
+                fputcsv($file, [
+                    $token->id,
+                    $token->code,
+                    $token->user_id,
+                    optional($token->user)->email,
+                    $token->created_at
+                ]);
+            }
+            fclose($file);
+        };
+        return response()->stream($callback, 200, $headers);
     }
 }
