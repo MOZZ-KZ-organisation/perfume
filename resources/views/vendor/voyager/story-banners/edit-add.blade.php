@@ -60,7 +60,7 @@
 @foreach(App\Models\Collection::all() as $collection)
 
 <option value="{{$collection->id}}">
-{{$collection->title}}
+{{$collection->name}}
 </option>
 
 @endforeach
