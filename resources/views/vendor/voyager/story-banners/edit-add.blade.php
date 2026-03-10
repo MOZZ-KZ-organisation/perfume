@@ -10,132 +10,107 @@
           : route('voyager.story-banners.store') }}"
       enctype="multipart/form-data">
 
-@csrf
-@if(isset($dataTypeContent->id))
-@method("PUT")
-@endif
+    @csrf
+    @if(isset($dataTypeContent->id))
+        @method("PUT")
+    @endif
 
-<div class="panel panel-bordered">
+    <div class="panel panel-bordered">
 
-<div class="panel-body">
+        <div class="panel-body">
 
-<div class="form-group">
-<label>Баннер</label>
-<input type="file" name="image">
-</div>
+            <div class="form-group">
+                <label>Баннер</label>
+                <input type="file" name="image">
+                @if(isset($dataTypeContent->image))
+                    <p>Текущее изображение: <img src="{{ Voyager::image($dataTypeContent->image) }}" width="150"></p>
+                @endif
+            </div>
 
-<div class="form-group">
-<label>Тип ссылки</label>
-<select name="link_type" id="link_type" class="form-control">
+            <div class="form-group">
+                <label>Тип ссылки</label>
+                <select name="link_type" id="link_type" class="form-control">
+                    <option value="product" {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'product' ? 'selected' : '' }}>Товар</option>
+                    <option value="collection" {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'collection' ? 'selected' : '' }}>Коллекция</option>
+                    <option value="giveaway" {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'giveaway' ? 'selected' : '' }}>Розыгрыш</option>
+                    <option value="reward" {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'reward' ? 'selected' : '' }}>Приз</option>
+                </select>
+            </div>
 
-<option value="product">Товар</option>
-<option value="collection">Коллекция</option>
-<option value="giveaway">Розыгрыш</option>
-<option value="reward">Приз</option>
+            <div class="form-group link-field" id="product_field">
+                <label>Товар</label>
+                <select class="form-control">
+                    @foreach(App\Models\Product::all() as $product)
+                        <option value="{{ $product->id }}"
+                            {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'product' && $dataTypeContent->link_value == $product->id ? 'selected' : '' }}>
+                            {{ $product->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-</select>
-</div>
+            <div class="form-group link-field" id="collection_field">
+                <label>Коллекция</label>
+                <select class="form-control">
+                    @foreach(App\Models\Collection::all() as $collection)
+                        <option value="{{ $collection->id }}"
+                            {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'collection' && $dataTypeContent->link_value == $collection->id ? 'selected' : '' }}>
+                            {{ $collection->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-{{-- PRODUCT --}}
-<div class="form-group link-field" id="product_field">
-<label>Товар</label>
-<select name="product_id" class="form-control">
+            <div class="form-group link-field" id="giveaway_field">
+                <label>Розыгрыш</label>
+                <select class="form-control">
+                    @foreach(App\Models\Giveaway::all() as $giveaway)
+                        <option value="{{ $giveaway->id }}"
+                            {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'giveaway' && $dataTypeContent->link_value == $giveaway->id ? 'selected' : '' }}>
+                            {{ $giveaway->title }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-@foreach(App\Models\Product::all() as $product)
+            <div class="form-group link-field" id="reward_field">
+                <label>Приз</label>
+                <select class="form-control">
+                    @foreach(App\Models\Reward::all() as $reward)
+                        <option value="{{ $reward->id }}"
+                            {{ isset($dataTypeContent) && $dataTypeContent->link_type == 'reward' && $dataTypeContent->link_value == $reward->id ? 'selected' : '' }}>
+                            {{ $reward->title }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-<option value="{{$product->id}}">
-{{$product->name}}
-</option>
+        </div>
 
-@endforeach
+        <div class="panel-footer">
+            <button type="submit" class="btn btn-primary">
+                Сохранить
+            </button>
+        </div>
 
-</select>
-</div>
-
-<div class="form-group link-field" id="collection_field">
-<label>Коллекция</label>
-
-<select name="collection_id" class="form-control">
-
-@foreach(App\Models\Collection::all() as $collection)
-
-<option value="{{$collection->id}}">
-{{$collection->name}}
-</option>
-
-@endforeach
-
-</select>
-
-</div>
-
-<div class="form-group link-field" id="giveaway_field">
-
-<label>Розыгрыш</label>
-
-<select name="giveaway_id" class="form-control">
-
-@foreach(App\Models\Giveaway::all() as $giveaway)
-
-<option value="{{$giveaway->id}}">
-{{$giveaway->title}}
-</option>
-
-@endforeach
-
-</select>
-
-</div>
-
-<div class="form-group link-field" id="reward_field">
-
-<label>Приз</label>
-
-<select name="reward_id" class="form-control">
-
-@foreach(App\Models\Reward::all() as $reward)
-
-<option value="{{$reward->id}}">
-{{$reward->title}}
-</option>
-
-@endforeach
-
-</select>
-
-</div>
-
-</div>
-
-<div class="panel-footer">
-<button type="submit" class="btn btn-primary">
-Сохранить
-</button>
-</div>
-
-</div>
+    </div>
 
 </form>
 
 </div>
-
 @endsection
 @section('javascript')
 
 <script>
 function toggleFields(){
     $('.link-field').hide();
-
     let type = $('#link_type').val();
-
     $('#'+type+'_field').show();
 }
-
-$('#link_type').change(toggleFields);
-
 toggleFields();
 
-$('form').submit(function(e){
+$('#link_type').change(toggleFields);
+$('form').submit(function(){
     let type = $('#link_type').val();
     let selectedId = $('#'+type+'_field select').val();
     let input = $('input[name="link_value"]');
@@ -150,5 +125,4 @@ $('form').submit(function(e){
     }
 });
 </script>
-
 @endsection
