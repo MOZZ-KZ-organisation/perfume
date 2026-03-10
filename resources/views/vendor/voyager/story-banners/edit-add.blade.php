@@ -19,20 +19,18 @@
 
 <div class="panel-body">
 
-{{-- IMAGE --}}
 <div class="form-group">
 <label>Баннер</label>
 <input type="file" name="image" class="form-control">
 </div>
 
-{{-- LINK TYPE --}}
 <div class="form-group">
 <label>Тип ссылки</label>
 <select name="link_type" id="link_type" class="form-control">
 
 <option value="product">Товар</option>
 <option value="collection">Коллекция</option>
-<option value="raffle">Розыгрыш</option>
+<option value="giveaway">Розыгрыш</option>
 <option value="reward">Приз</option>
 
 </select>
@@ -54,7 +52,6 @@
 </select>
 </div>
 
-{{-- COLLECTION --}}
 <div class="form-group link-field" id="collection_field">
 <label>Коллекция</label>
 
@@ -72,17 +69,16 @@
 
 </div>
 
-{{-- RAFFLE --}}
-<div class="form-group link-field" id="raffle_field">
+<div class="form-group link-field" id="giveaway_field">
 
 <label>Розыгрыш</label>
 
-<select name="raffle_id" class="form-control">
+<select name="giveaway_id" class="form-control">
 
-@foreach(App\Models\Raffle::all() as $raffle)
+@foreach(App\Models\Giveaway::all() as $giveaway)
 
-<option value="{{$raffle->id}}">
-{{$raffle->title}}
+<option value="{{$giveaway->id}}">
+{{$giveaway->title}}
 </option>
 
 @endforeach
@@ -91,7 +87,6 @@
 
 </div>
 
-{{-- REWARD --}}
 <div class="form-group link-field" id="reward_field">
 
 <label>Приз</label>
