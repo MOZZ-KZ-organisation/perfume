@@ -123,21 +123,32 @@
 @section('javascript')
 
 <script>
-
 function toggleFields(){
+    $('.link-field').hide();
 
-$('.link-field').hide()
+    let type = $('#link_type').val();
 
-let type = $('#link_type').val()
-
-$('#'+type+'_field').show()
-
+    $('#'+type+'_field').show();
 }
 
-$('#link_type').change(toggleFields)
+$('#link_type').change(toggleFields);
 
-toggleFields()
+toggleFields();
 
+$('form').submit(function(e){
+    let type = $('#link_type').val();
+    let selectedId = $('#'+type+'_field select').val();
+    let input = $('input[name="link_value"]');
+    if(input.length){
+        input.val(selectedId);
+    } else {
+        $('<input>').attr({
+            type: 'hidden',
+            name: 'link_value',
+            value: selectedId
+        }).appendTo('form');
+    }
+});
 </script>
 
 @endsection
