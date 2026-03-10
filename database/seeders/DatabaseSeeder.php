@@ -232,6 +232,11 @@ class DatabaseSeeder extends Seeder
         //         'title' => 'Политика обработки персональных данных',
         //         'file_path' => 'documents/privacy.pdf',
         //     ],
+        //     [
+        //         'key'   => 'delivery',
+        //         'title' => 'Условия доставки',
+        //         'file_path' => 'documents/delivery.pdf',
+        //     ],
         // ];
         // foreach ($documents as $doc) {
         //     Document::updateOrCreate(
