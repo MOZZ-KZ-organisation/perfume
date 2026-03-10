@@ -15,6 +15,7 @@ use App\Http\Controllers\PickupPointController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\RobokassaController;
+use App\Http\Controllers\StoryBannerController;
 use App\Http\Controllers\UserAddressController;
 use App\Http\Resources\DocumentResource;
 use App\Http\Resources\PageResource;
@@ -41,6 +42,8 @@ Route::get('/documents/{key}', function ($key) {
 });
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+
+Route::get('/story-banners', [StoryBannerController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/products/picked-for-you', [ProductController::class, 'pickedForYou']);
