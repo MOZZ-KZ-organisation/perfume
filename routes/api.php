@@ -10,6 +10,7 @@ use App\Http\Controllers\CdekLocationController ;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GiveawayController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
 use App\Http\Controllers\ProductController;
@@ -46,6 +47,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/story-banners', [StoryBannerController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/products/picked-for-you', [ProductController::class, 'pickedForYou']);
     Route::get('/products/viewed', [ProductController::class, 'viewed']);
     Route::get('/products/{id}', [ProductController::class, 'show']);
