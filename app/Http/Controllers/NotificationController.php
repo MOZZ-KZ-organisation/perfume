@@ -10,8 +10,7 @@ class NotificationController extends Controller
 {
     public function index(Request $request)
     {
-        $notifications = PushNotification::query()
-            ->where('is_sent', true)->latest()->all();
+        $notifications = PushNotification::where('is_sent', true)->latest()->get();
         return NotificationResource::collection($notifications);
     }
 }
