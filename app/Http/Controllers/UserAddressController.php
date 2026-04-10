@@ -89,12 +89,16 @@ class UserAddressController extends Controller
                 ]);
             }
             $userIds = $segment->users->pluck('id');
-        }
-        elseif ($request->filled('user_ids')) {
+        } elseif ($request->filled('user_ids')) {
             $userIds = collect($request->input('user_ids'))
                 ->flatMap(fn($ids) => explode(',', $ids))
                 ->filter()
                 ->map('trim');
+        } else {
+            return back()->with([
+                'message' => 'Нет получателей!',
+                'alert-type' => 'error',
+            ]);
         }
         $notification = PushNotification::create([
             'title'        => $request->title,
