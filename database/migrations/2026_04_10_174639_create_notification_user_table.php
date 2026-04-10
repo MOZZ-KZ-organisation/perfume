@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('notification_user', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('notification_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('push_notification_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
         });
     }
