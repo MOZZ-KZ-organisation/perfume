@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('body');
+            $table->boolean('is_global')->default(false);
             $table->timestamp('scheduled_at'); 
             $table->boolean('is_sent')->default(false);
             $table->timestamps();

@@ -105,6 +105,7 @@ class UserAddressController extends Controller
             'body'         => $request->body,
             'scheduled_at' => now(),
             'is_sent'      => true,
+            'is_global'    => false,
         ]);
         $notification->users()->attach($userIds);
         dispatch(new SendPushNotificationJob(

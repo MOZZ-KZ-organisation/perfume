@@ -11,8 +11,15 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $notifications = $user->notifications()
-            ->where('is_sent', true)->latest()->get();
+
+        $notifications = PushNotification::query()
+            ->where('is_sent', true)
+            ->where(function ($query) use ($user) {
+                $query->where('is_global', true)
+                    ->orWhereHas('users', function ($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    });
+            })->latest()->get();
         return NotificationResource::collection($notifications);
     }
 }
