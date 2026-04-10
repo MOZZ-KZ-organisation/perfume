@@ -158,4 +158,9 @@ class User extends \TCG\Voyager\Models\User
             $user->gameTokens()->delete();
         });
     }
+
+    public function notifications()
+    {
+        return $this->belongsToMany(PushNotification::class, 'notification_user');
+    }
 }

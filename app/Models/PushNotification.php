@@ -13,4 +13,9 @@ class PushNotification extends Model
     protected $casts = [
         'scheduled_at' => 'datetime',
     ];
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'notification_user');
+    }
 }
