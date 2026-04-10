@@ -51,9 +51,10 @@ class UpdateUserSegments extends Command
             }
             if ($segment->min_tokens) {
                 $query->whereRaw('(
-                    SELECT SUM(amount) FROM user_tokens 
+                    SELECT COUNT(*) FROM user_tokens 
                     WHERE user_tokens.user_id = users.id
                     AND expires_at > NOW()
+                    AND spent = 0
                 ) >= ?', [$segment->min_tokens]);
             }
             if ($segment->status && $segment->status !== 'all') {
