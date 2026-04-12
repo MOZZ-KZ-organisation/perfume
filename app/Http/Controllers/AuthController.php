@@ -12,10 +12,12 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\VerifyCodeRequest;
 use App\Http\Resources\BonusResource;
 use App\Http\Resources\UserResource;
+use App\Jobs\SendRegisterPushNotificationJob;
 use App\Mail\OtpMail;
 use App\Models\BonusSetting;
 use App\Models\BonusTransaction;
 use App\Models\PasswordReset;
+use App\Models\PushNotification;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -56,6 +58,8 @@ class AuthController extends Controller
             'reason'    => 'Регистрация в приложении',
             'expire_at' => $expireAt,
         ]);
+        SendRegisterPushNotificationJob::dispatch(
+            $user,$bonusAmount,$days)->delay(now()->addMinutes(2));
         $token = $user->createToken('auth_token')->plainTextToken;
         $user->update(['last_login_at' => now()]);
         return response()->json(['token' => $token], 201);

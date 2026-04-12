@@ -35,34 +35,39 @@ class SendPushNotificationJob implements ShouldQueue
             \Log::info('FCM: нет доступных пользователей для уведомления.');
             return;
         }
-        $client = new Client();
-        $client->setAuthConfig(storage_path('app/firebase-service-account.json'));
-        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-        $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
-        $projectId = config('services.fcm.project_id');
-        foreach ($tokens as $token) {
-            $response = Http::withToken($accessToken)->post(
-                "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
-                [
-                    'message' => [
-                        'token' => $token,
-                        'notification' => [
-                            'title' => $this->notification->title,
-                            'body'  => $this->notification->body,
+        try {
+            $client = new Client();
+            $client->setAuthConfig(storage_path('app/firebase-service-account.json'));
+            $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+            $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
+            $projectId = config('services.fcm.project_id');
+
+            foreach ($tokens as $token) {
+                $response = Http::withToken($accessToken)->post(
+                    "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
+                    [
+                        'message' => [
+                            'token' => $token,
+                            'notification' => [
+                                'title' => $this->notification->title,
+                                'body'  => $this->notification->body,
+                            ],
                         ],
-                        'data' => [
-                            'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                        ],
-                    ],
-                ]
-            );
-            if ($response->failed()) {
-                \Log::error('FCM send failed', [
-                    'token' => $token,
-                    'response' => $response->json(),
-                ]);
+                    ]
+                );
+
+                if ($response->failed()) {
+                    throw new \Exception('FCM failed');
+                }
             }
+
+            $this->notification->update(['is_sent' => true]);
+
+        } catch (\Throwable $e) {
+            $this->notification->update(['is_sent' => false]); // 👈 откат lock
+            \Log::error($e->getMessage());
+            throw $e;
         }
-        $this->notification->update(['is_sent' => true]);
     }
 }
