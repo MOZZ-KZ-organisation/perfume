@@ -65,7 +65,7 @@ class SendPushNotificationJob implements ShouldQueue
             $this->notification->update(['is_sent' => true]);
 
         } catch (\Throwable $e) {
-            $this->notification->update(['is_sent' => false]); // 👈 откат lock
+            $this->notification->update(['is_sent' => false]);
             \Log::error($e->getMessage());
             throw $e;
         }
