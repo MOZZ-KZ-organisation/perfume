@@ -59,7 +59,7 @@ class AuthController extends Controller
             'expire_at' => $expireAt,
         ]);
         SendRegisterPushNotificationJob::dispatch(
-            $user,$bonusAmount,$days)->delay(now()->addMinutes(2));
+            $user,$bonusAmount,$days)->delay(now()->addMinutes(10));
         $token = $user->createToken('auth_token')->plainTextToken;
         $user->update(['last_login_at' => now()]);
         return response()->json(['token' => $token], 201);
