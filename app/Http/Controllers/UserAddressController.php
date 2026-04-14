@@ -91,9 +91,10 @@ class UserAddressController extends Controller
             $userIds = $segment->users->pluck('id');
         } elseif ($request->filled('user_ids')) {
             $userIds = collect($request->input('user_ids'))
-                ->flatMap(fn($ids) => explode(',', $ids))
-                ->filter()
-                ->map('trim');
+                ->map(fn($id) => (int) $id)
+                ->filter(fn($id) => $id > 0)
+                ->unique()
+                ->values();
         } else {
             return back()->with([
                 'message' => 'Нет получателей!',
