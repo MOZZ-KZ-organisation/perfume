@@ -72,7 +72,7 @@ class CdekService
                 ],
                 'weight' => 250,
                 'amount' => $orderItem->quantity,
-                'cost' => 15000,
+                'cost' => 0,
             ];
         }
         foreach ($order->rewards as $reward) {
