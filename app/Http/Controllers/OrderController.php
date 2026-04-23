@@ -67,7 +67,9 @@ class OrderController extends Controller
         if ($cartItems->isEmpty()) {
             return response()->json(['message' => 'Cart is empty'], 400);
         }
-        $total = $cartItems->sum(fn($item) => $item->product->price * $item->quantity);
+        $total = $cartItems->sum(
+            fn($item) => $item->product->discounted_price * $item->quantity
+        );
         $bonusAvailable = $user->cash_bonus + $user->promo_bonus;
         $maxBonusUsage = floor($total * 0.3);
         $bonusUsed = 0;
@@ -109,7 +111,7 @@ class OrderController extends Controller
             $order->products()->create([
                 'product_id' => $item->product_id,
                 'quantity'   => $item->quantity,
-                'price'      => $item->product->price,
+                'price' => $item->product->discounted_price,
             ]);
         }
         $rewardPayloads = $request->input('rewards', []);

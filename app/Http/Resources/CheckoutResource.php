@@ -14,7 +14,9 @@ class CheckoutResource extends JsonResource
     public function toArray($request)
     {
         $items = $this->cartItems()->with('product')->get();
-        $total = $items->sum(fn($item) => $item->product->price * $item->quantity);
+        $total = $items->sum(
+            fn($item) => $item->product->discounted_price * $item->quantity
+        );
         $bonusAvailable = $this->cash_bonus + $this->promo_bonus;
         $maxBonusUsage = floor($total * 0.3);
         $bonusToUse = min($bonusAvailable, $maxBonusUsage);
