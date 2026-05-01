@@ -88,7 +88,7 @@ class CdekService
         }
         $response = Http::withToken($token)->acceptJson()
             ->post(config('services.cdek.base_url') . '/v2/orders', [
-                'number' => 'Заказ №' . $order->id,
+                'number' => 'ORDER-' . $order->id,
                 'tariff_code' => 137,
                 'recipient' => [
                     'name' => $order->user->name,
