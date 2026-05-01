@@ -37,17 +37,20 @@
                         <td>{{ $order->user->name ?? '-' }}</td>
                         <td>{{ $order->user->phone ?? '-' }}</td>
 
-                        <td>{{ $order->total }}</td>
-                        <td>{{ $order->bonus_used }}</td>
-                        <td>{{ $order->delivery_price }}</td>
-                        <td><b>{{ $order->paid_money }}</b></td>
-                        <td>{{ $order->cashback_earned }}</td>
+                        <td>{{ number_format($order->total, 0, '.', ' ') }}</td>
+                        <td>{{ number_format($order->bonus_used, 0, '.', ' ') }}</td>
+                        <td>{{ number_format($order->delivery_price, 0, '.', ' ') }}</td>
+                        <td><b>{{ number_format($order->paid_money, 0, '.', ' ') }}</b></td>
+                        <td>{{ number_format($order->cashback_earned, 0, '.', ' ') }}</td>
+
                         <td>
                             {{ $order->pickupPoint->name ?? 'Нет данных' }}
                         </td>
+
                         <td>
                             {{ $order->address->full_address ?? 'Нет данных' }}
                         </td>
+
                         <td>
                             <span class="label label-success">
                                 {{ $order->status }}
@@ -65,77 +68,92 @@
                             </button>
                         </td>
                     </tr>
-
-                    {{-- МОДАЛКА --}}
-                    <div class="modal fade" id="productsModal{{ $order->id }}">
-                        <div class="modal-dialog modal-lg">
-                            <div class="modal-content">
-
-                                <div class="modal-header">
-                                    <h4>Заказ #{{ $order->id }}</h4>
-                                </div>
-
-                                <div class="modal-body">
-
-                                    <table class="table table-bordered">
-                                        <thead>
-                                        <tr>
-                                            <th>Товар</th>
-                                            <th>Кол-во</th>
-                                            <th>Цена</th>
-                                            <th>Сумма</th>
-                                        </tr>
-                                        </thead>
-
-                                        <tbody>
-                                        @foreach($order->products as $item)
-                                            <tr>
-                                                <td>{{ $item->product->name ?? 'Товар' }}</td>
-                                                <td>{{ $item->quantity }}</td>
-                                                <td>{{ $item->price }}</td>
-                                                <td>{{ $item->price * $item->quantity }}</td>
-                                            </tr>
-                                        @endforeach
-                                        </tbody>
-                                    </table>
-
-                                    <hr>
-
-                                    @php
-                                        $discount = $order->total - ($order->paid_money + $order->bonus_used);
-                                    @endphp
-
-                                    <div style="font-size:16px;">
-                                        <p>Сумма заказа: {{ $order->total }}</p>
-                                        <p>Скидка: {{ $discount }}</p>
-                                        <p>Бонусы: {{ $order->bonus_used }}</p>
-                                        <p>Доставка: {{ $order->delivery_price }}</p>
-
-                                        <hr>
-
-                                        <p><b>Получено денег: {{ $order->paid_money }}</b></p>
-                                    </div>
-
-                                </div>
-
-                                <div class="modal-footer">
-                                    <button class="btn btn-default" data-dismiss="modal">
-                                        Закрыть
-                                    </button>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-
                 @endforeach
                 </tbody>
-
             </table>
+
+            {{-- Пагинация --}}
+            <div class="text-center">
+                {{ $dataTypeContent->links() }}
+            </div>
 
         </div>
     </div>
 
 </div>
+
+
+{{-- 🔥 ВСЕ МОДАЛКИ ВНЕ ТАБЛИЦЫ --}}
+@foreach($dataTypeContent as $order)
+<div class="modal fade" id="productsModal{{ $order->id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h4>Заказ #{{ $order->id }}</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+
+                {{-- Товары --}}
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Кол-во</th>
+                        <th>Цена</th>
+                        <th>Сумма</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    @forelse($order->products as $item)
+                        <tr>
+                            <td>
+                                {{ $item->product->name ?? $item->product_name ?? 'Товар' }}
+                            </td>
+                            <td>{{ $item->quantity }}</td>
+                            <td>{{ number_format($item->price, 0, '.', ' ') }}</td>
+                            <td>{{ number_format($item->price * $item->quantity, 0, '.', ' ') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center">Нет товаров</td>
+                        </tr>
+                    @endforelse
+                    </tbody>
+                </table>
+
+                <hr>
+
+                {{-- Финансы --}}
+                @php
+                    $discount = $order->total - ($order->paid_money + $order->bonus_used);
+                @endphp
+
+                <div style="font-size:15px;">
+                    <p>Сумма заказа: {{ number_format($order->total, 0, '.', ' ') }}</p>
+                    <p>Скидка: {{ number_format($discount, 0, '.', ' ') }}</p>
+                    <p>Бонусы: {{ number_format($order->bonus_used, 0, '.', ' ') }}</p>
+                    <p>Доставка: {{ number_format($order->delivery_price, 0, '.', ' ') }}</p>
+
+                    <hr>
+
+                    <p><b>Получено денег: {{ number_format($order->paid_money, 0, '.', ' ') }}</b></p>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">
+                    Закрыть
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+@endforeach
 
 @endsection
