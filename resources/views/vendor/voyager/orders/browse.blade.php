@@ -254,7 +254,7 @@
                                         @endforeach
                                         <td class="no-sort no-click bread-actions">
                                             <button
-                                                class="btn btn-primary btn-sm"
+                                                class="btn btn-primary btn-sm pull-right"
                                                 data-toggle="modal"
                                                 data-target="#productsModal-{{ $data->id }}">
                                                 Товары
