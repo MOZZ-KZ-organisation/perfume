@@ -363,7 +363,6 @@
 
                         <div>
                             <p>Сумма: {{ number_format($order->total, 0, '.', ' ') }}</p>
-                            <p>Скидка: {{ number_format($discount, 0, '.', ' ') }}</p>
                             <p>Бонусы: {{ number_format($order->bonus_used, 0, '.', ' ') }}</p>
                             <p>Доставка: {{ number_format($order->delivery_price, 0, '.', ' ') }}</p>
                             <hr>
