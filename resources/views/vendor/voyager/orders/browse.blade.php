@@ -74,7 +74,7 @@
 
             {{-- Пагинация --}}
             <div class="text-center">
-                {{ $dataTypeContent->links() }}
+                {{ $dataTypeContent->render() }}
             </div>
 
         </div>
