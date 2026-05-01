@@ -363,15 +363,23 @@
 
                         <div>
                             <p>Сумма: {{ number_format($order->total, 0, '.', ' ') }}</p>
-                            <p>Бонусы списанные: {{ number_format($order->bonus_used, 0, '.', ' ') }}</p>
+                            <p>Бонусы примененные: {{ number_format($order->bonus_used, 0, '.', ' ') }}</p>
                             <p>Доставка: {{ number_format($order->delivery_price, 0, '.', ' ') }}</p>
                             <hr>
-                            <p>
-                                <b>
-                                    Оплачено (включая доставку):
-                                    {{ number_format($order->paid_money + $order->delivery_price, 0, '.', ' ') }}
-                                </b>
-                            </p>
+                            @if($order->status != 'paid')
+                                <p>
+                                    <b style="color:red">
+                                        Оплата не завершена
+                                    </b>
+                                </p>
+                            @else
+                                <p>
+                                    <b>
+                                        Оплачено (включая доставку):
+                                        {{ number_format($order->paid_money + $order->delivery_price, 0, '.', ' ') }}
+                                    </b>
+                                </p>
+                            @endif
                             <p>Кэшбэк: {{ number_format($order->cashback_earned, 0, '.', ' ') }}</p>
                         </div>
 
