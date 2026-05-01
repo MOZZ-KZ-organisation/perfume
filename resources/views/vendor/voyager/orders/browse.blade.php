@@ -366,7 +366,12 @@
                             <p>Бонусы: {{ number_format($order->bonus_used, 0, '.', ' ') }}</p>
                             <p>Доставка: {{ number_format($order->delivery_price, 0, '.', ' ') }}</p>
                             <hr>
-                            <p><b>Оплачено: {{ number_format($order->paid_money, 0, '.', ' ') }}</b></p>
+                            <p>
+                                <b>
+                                    Оплачено (включая доставку):
+                                    {{ number_format($order->paid_money + $order->delivery_price, 0, '.', ' ') }}
+                                </b>
+                            </p>
                             <p>Кэшбэк: {{ number_format($order->cashback_earned, 0, '.', ' ') }}</p>
                         </div>
 
