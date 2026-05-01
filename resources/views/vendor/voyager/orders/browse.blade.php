@@ -332,7 +332,9 @@
                             <tr>
                                 <th>Товар</th>
                                 <th>Кол-во</th>
-                                <th>Цена</th>
+                                <th>Цена (без скидки)</th>
+                                <th>Скидка %</th>
+                                <th>Цена со скидкой</th>
                                 <th>Сумма</th>
                             </tr>
                             </thead>
@@ -344,6 +346,8 @@
                                         {{ $item->product->name ?? $item->product_name ?? 'Товар' }}
                                     </td>
                                     <td>{{ $item->quantity }}</td>
+                                    <td>{{ number_format($item->original_price, 0, '.', ' ') }}</td>
+                                    <td>{{ $item->discount_percent }}%</td>
                                     <td>{{ number_format($item->price, 0, '.', ' ') }}</td>
                                     <td>{{ number_format($item->price * $item->quantity, 0, '.', ' ') }}</td>
                                 </tr>
