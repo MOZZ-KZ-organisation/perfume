@@ -13,7 +13,9 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->integer('quantity')->default(1);
-            $table->decimal('price', 12, 2); // цена на момент покупки
+            $table->decimal('original_price', 12, 2);
+            $table->decimal('price', 12, 2);         
+            $table->decimal('discount_percent', 5, 2)->default(0);
             $table->timestamps();
         });
     }

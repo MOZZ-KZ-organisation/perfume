@@ -109,9 +109,12 @@ class OrderController extends Controller
         ]);
         foreach ($cartItems as $item) {
             $order->products()->create([
-                'product_id' => $item->product_id,
-                'quantity'   => $item->quantity,
-                'price' => $item->product->discounted_price,
+                'product_id'        => $item->product_id,
+                'product_name'      => $item->product->name,
+                'quantity'          => $item->quantity,
+                'price'             => $item->product->discounted_price,
+                'original_price'    => $item->product->price,
+                'discount_percent'  => $item->product->discount,
             ]);
         }
         $rewardPayloads = $request->input('rewards', []);
