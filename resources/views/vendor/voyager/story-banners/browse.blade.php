@@ -435,7 +435,7 @@
                 $.get('/admin/story-banners/all', function (banners) {
                     banners.forEach(function (b) {
                         $select.append(
-                            '<option value="' + b.id + '">Баннер #' + b.id + '</option>'
+                            '<option value="' + b.id + '">' + b.link_type + ' #' + b.link_value + '</option>'
                         );
                     });
                 });

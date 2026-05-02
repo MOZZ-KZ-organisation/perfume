@@ -11,6 +11,7 @@ use App\Http\Controllers\UserAddressController;
 use App\Models\Collection;
 use App\Models\Product;
 use App\Models\Reward;
+use App\Models\StoryBanner;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,9 @@ Route::post('admin/collections/{collection}/move',[CollectionController::class, 
     ->name('collections.move');
 Route::post('admin/story-banners/{banner}/move', [StoryBannerController::class, 'move'])
     ->name('story-banners.move');
+Route::get('admin/story-banners/all', function () {
+    return StoryBanner::ordered()->select('id', 'link_type', 'link_value')->get();
+});
 Route::post('admin/images/{image}/move', [ProductController::class, 'moveImage']);
 Route::post('admin/rewards/images/{image}/move', [RewardController::class, 'moveImage']);
 Route::get('admin/rewards/all', function() {
