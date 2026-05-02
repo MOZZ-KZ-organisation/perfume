@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('story_banners', function (Blueprint $table) {
             $table->id();
+            $table->integer('position')->default(0);
             $table->string('image');
             $table->string('link_type');
             $table->string('link_value');
