@@ -36,12 +36,14 @@ class RobokassaController extends Controller
         $amount = $request->paid_money + $request->delivery_price;
         $amount = number_format($amount, 2, '.', '');
         $signature = md5("$login:$amount:$orderId:$password1");
+        $opKey = $order->user->robokassa_op_key;
         $query = http_build_query([
             'MerchantLogin'   => $login,
             'OutSum'          => $amount,
             'InvId'           => $orderId,
             'SignatureValue'  => $signature,
             // 'IsTest'          => $test,
+            'OpKey'           => $opKey,
             'Encoding'        => 'utf-8',
             'Culture'         => 'ru',
             'SuccessURL'      => config('robokassa.success_url'),
@@ -64,11 +66,15 @@ class RobokassaController extends Controller
             Log::error('Robokassa bad signature', $request->all());
             return response("bad sign", 400);
         }
+        $opKey = $request->OpKey;
         $order = Order::find($invId);
         $order->update([
             'status' => 'paid'
         ]);
         $user = $order->user;
+        if (!empty($request->OpKey)) {
+            $user->robokassa_op_key = $request->OpKey;
+        }
         if ($order->bonus_used > 0) {
             $remaining = $order->bonus_used;
             if ($user->promo_bonus > 0) {
@@ -147,6 +153,23 @@ class RobokassaController extends Controller
             'amount'   => $outSum
         ]);
         return response("OK$invId", 200);
+    }
+
+    public function saveOpKey(Request $request)
+    {
+        $request->validate(['opKey' => 'nullable|string']);
+        $user = auth()->user();
+        if (!empty($request->opKey)) {
+            $user->robokassa_op_key = $request->opKey;
+            $user->save();
+        }
+        return response()->json(['success' => true]);
+    }
+
+    public function getOpKey()
+    {
+        $user = auth()->user();
+        return response()->json(['opKey' => $user->robokassa_op_key]);
     }
 
     public function success(Request $request)

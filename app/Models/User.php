@@ -20,7 +20,7 @@ class User extends \TCG\Voyager\Models\User
         'cash_bonus', 'promo_bonus',
         'cash_bonus_expire_at',
         'total_spent', 'device_token', 'last_login_at',
-        'terms_accepted_at',
+        'terms_accepted_at', 'robokassa_op_key',
     ];
 
     protected $hidden = [

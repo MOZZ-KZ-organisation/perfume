@@ -16,6 +16,7 @@ return new class extends Migration
             $table->date('birth_date')->nullable();
             $table->string('avatar')->nullable();
             $table->string('password');
+            $table->string('robokassa_op_key')->nullable();
             $table->timestamp('terms_accepted_at')->nullable();
             $table->decimal('cash_bonus', 12, 2)->default(0); 
             $table->decimal('promo_bonus', 12, 2)->default(0);

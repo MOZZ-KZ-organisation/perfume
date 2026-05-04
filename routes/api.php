@@ -75,6 +75,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::get('/bonuses/history', [BonusController::class, 'history']);
     Route::get('/orders/{order}/track', [CdekLocationController::class, 'track']);
+
+    Route::post('/save-opkey', [RobokassaController::class, 'saveOpKey']);
+    Route::get('/get-opkey', [RobokassaController::class, 'getOpKey']);
 });
 
 Route::post('/payment/create', [RobokassaController::class, 'createPayment']);
