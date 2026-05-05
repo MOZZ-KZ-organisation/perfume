@@ -43,6 +43,8 @@ $roles = \TCG\Voyager\Models\Role::all();
                             <input type="hidden" name="email" value="{{ $dataTypeContent->email }}">
                         </div>
 
+                        <input type="hidden" name="promo_bonus" value="{{ $dataTypeContent->promo_bonus }}">
+
                         {{-- ROLE --}}
                         <div class="form-group">
                             <label>Роль</label>
