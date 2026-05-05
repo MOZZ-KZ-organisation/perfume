@@ -49,7 +49,7 @@ $roles = \TCG\Voyager\Models\Role::all();
                                 @foreach($roles as $role)
                                     <option value="{{ $role->id }}"
                                         {{ $dataTypeContent->role_id == $role->id ? 'selected' : '' }}>
-                                        {{ $role->name }}
+                                        {{ $role->display_name }}
                                     </option>
                                 @endforeach
                             </select>
