@@ -25,6 +25,7 @@
                 </button>
             </form>
         </div>
+        dd(auth()->user()->role->permissions->pluck('key'));
         @can('edit', app($dataType->model_name))
             @if(!empty($dataType->order_column) && !empty($dataType->order_display_column))
                 <a href="{{ route('voyager.'.$dataType->slug.'.order') }}" class="btn btn-primary btn-add-new">
