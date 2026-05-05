@@ -1,6 +1,9 @@
 @extends('voyager::master')
 
 @section('content')
+@php
+$roles = \TCG\Voyager\Models\Role::all();
+@endphp
 
 <div class="page-content container-fluid">
 
