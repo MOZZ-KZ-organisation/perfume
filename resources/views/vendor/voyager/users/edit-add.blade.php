@@ -1,6 +1,9 @@
 @extends('voyager::master')
 
 @section('content')
+@php
+    $roles = \App\Models\Role::all();
+@endphp
 
 <div class="container mx-auto px-4 py-6">
 
