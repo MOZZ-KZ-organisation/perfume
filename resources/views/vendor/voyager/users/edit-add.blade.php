@@ -30,6 +30,7 @@ $roles = \TCG\Voyager\Models\Role::all();
                                    value="{{ $dataTypeContent->name }}"
                                    class="form-control"
                                    readonly>
+                            <input type="hidden" name="name" value="{{ $dataTypeContent->name }}">
                         </div>
 
                         {{-- EMAIL --}}
@@ -39,6 +40,7 @@ $roles = \TCG\Voyager\Models\Role::all();
                                    value="{{ $dataTypeContent->email }}"
                                    class="form-control"
                                    readonly>
+                            <input type="hidden" name="email" value="{{ $dataTypeContent->email }}">
                         </div>
 
                         {{-- ROLE --}}
