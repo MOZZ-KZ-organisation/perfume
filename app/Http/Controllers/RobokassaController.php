@@ -55,6 +55,35 @@ class RobokassaController extends Controller
         ]);
     }
 
+    public function createTestPayment(Request $request)
+    {
+        $login     = config('robokassa.test.login');
+        $password1 = config('robokassa.test.password1');
+        $baseUrl   = config('robokassa.test.base_url');
+
+        $orderId = 'test_' . time();
+
+        $amount = number_format($request->amount ?? 1000, 2, '.', '');
+
+        $signature = md5("$login:$amount:$orderId:$password1");
+
+        $query = http_build_query([
+            'MerchantLogin'  => $login,
+            'OutSum'         => $amount,
+            'InvId'          => $orderId,
+            'SignatureValue' => $signature,
+            'IsTest'         => 1,
+            'Encoding'       => 'utf-8',
+            'Culture'        => 'ru',
+            'SuccessURL'     => config('robokassa.success_url'),
+            'FailURL'        => config('robokassa.fail_url'),
+        ]);
+
+        return response()->json([
+            'payment_url' => $baseUrl . '?' . $query
+        ]);
+    }
+
     public function result(Request $request)
     {
         $outSum   = $request->OutSum;
@@ -67,6 +96,14 @@ class RobokassaController extends Controller
             return response("bad sign", 400);
         }
         $opKey = $request->OpKey;
+        if (!is_numeric($invId)) {
+            Log::info('TEST PAYMENT', [
+                'invId'  => $invId,
+                'amount' => $outSum,
+                'opKey'  => $request->OpKey
+            ]);
+            return response("OK$invId", 200);
+        }
         $order = Order::find($invId);
         $order->update([
             'status' => 'paid'
