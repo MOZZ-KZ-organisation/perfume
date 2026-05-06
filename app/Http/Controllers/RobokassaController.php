@@ -12,6 +12,7 @@ use App\Services\CdekService;
 use App\Services\ExlineService;
 use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class RobokassaController extends Controller
 {
@@ -19,39 +20,74 @@ class RobokassaController extends Controller
     {
         $order = Order::findOrFail($request->order_id);
         if ((float)$request->paid_money !== (float)$order->paid_money) {
-            return response()->json([
-                'message' => 'Invalid paid_money value'
-            ], 422);
+            return response()->json(['message' => 'Invalid paid_money value'], 422);
         }
         if ((float)$request->delivery_price !== (float)$order->delivery_price) {
-            return response()->json([
-                'message' => 'Invalid delivery_price value'
-            ], 422);
+            return response()->json(['message' => 'Invalid delivery_price value'], 422);
         }
+        $user = $order->user;
+        $amount = number_format(
+            $request->paid_money + $request->delivery_price,
+            2,
+            '.',
+            ''
+        );
+        if ($user->robokassa_op_key) {
+            return $this->chargeByOpKey($order, $amount, $user->robokassa_op_key);
+        }
+        return $this->createPaymentUrl($order, $amount);
+    }
+
+    private function createPaymentUrl(Order $order, string $amount)
+    {
         $login     = config('robokassa.login');
         $password1 = config('robokassa.password1');
-        $test      = config('robokassa.test_mode');
         $baseUrl   = config('robokassa.base_url');
-        $orderId = $request->order_id;
-        $amount = $request->paid_money + $request->delivery_price;
-        $amount = number_format($amount, 2, '.', '');
-        $signature = md5("$login:$amount:$orderId:$password1");
-        $opKey = $order->user->robokassa_op_key;
+        $signature = md5("$login:$amount:{$order->id}:$password1");
         $query = http_build_query([
             'MerchantLogin'   => $login,
             'OutSum'          => $amount,
-            'InvId'           => $orderId,
+            'InvId'           => $order->id,
             'SignatureValue'  => $signature,
-            // 'IsTest'          => $test,
-            'OpKey'           => $opKey,
+            // 'IsTest'          => 1,
+            'Recurring'       => true,
             'Encoding'        => 'utf-8',
             'Culture'         => 'ru',
             'SuccessURL'      => config('robokassa.success_url'),
             'FailURL'         => config('robokassa.fail_url'),
         ]);
-        $paymentUrl = $baseUrl . '?' . $query;
         return response()->json([
-            'payment_url' => $paymentUrl
+            'payment_url' => $baseUrl . '?' . $query
+        ]);
+    }
+
+    private function chargeByOpKey(Order $order, string $amount, string $opKey)
+    {
+        $login     = config('robokassa.login');
+        $password1 = config('robokassa.password1');
+        $signature = md5("$login:$amount:{$order->id}:$password1");
+        $params = [
+            'MerchantLogin'  => $login,
+            'OutSum'         => $amount,
+            'InvId'          => $order->id,
+            'SignatureValue' => $signature,
+            // 'IsTest'         => 1,
+            'PreviousInvoiceID' => $order->id, 
+            'Recurring'      => true,
+            'OpKey'          => $opKey,
+        ];
+        $response = Http::asForm()->post(
+            'https://auth.robokassa.ru/Merchant/Recurring',
+            $params
+        );
+        if ($response->failed()) {
+            return response()->json([
+                'message' => 'Recurring payment failed'
+            ], 500);
+        }
+        return response()->json([
+            'success' => true,
+            'message' => 'Payment charged automatically'
         ]);
     }
 
