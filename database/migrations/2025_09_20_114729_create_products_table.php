@@ -16,6 +16,7 @@ return new class extends Migration
             $table->integer('discount')->default(0); 
             $table->boolean('is_new')->default(false); 
             $table->integer('position')->default(0)->index();
+            $table->boolean('is_available')->default(true);
             $table->timestamps();
         });
     }

@@ -6,6 +6,7 @@ use App\Http\Requests\CartStoreRequest;
 use App\Http\Requests\CartUpdateRequest;
 use App\Http\Resources\CartItemResource;
 use App\Models\CartItem;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
@@ -23,6 +24,12 @@ class CartController extends Controller
 
     public function store(CartStoreRequest $request)
     {
+        $product = Product::findOrFail($request->product_id);
+        if (!$product->is_available) {
+            return response()->json([
+                'message' => 'Товара нет в наличии'
+            ], 422);
+        }
         $item = CartItem::firstOrCreate(
             [
                 'user_id' => auth()->id(),

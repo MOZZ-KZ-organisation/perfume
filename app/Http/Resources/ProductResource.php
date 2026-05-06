@@ -25,6 +25,7 @@ class ProductResource extends JsonResource
             ])->values(),
             'is_new'           => (bool) $this->is_new,
             'gender'             => $this->gender,
+            'is_available' => (bool) $this->is_available,
         ];
     }
 }
