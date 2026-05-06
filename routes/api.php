@@ -81,7 +81,6 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::post('/payment/create', [RobokassaController::class, 'createPayment']);
-Route::post('/test-payment', [RobokassaController::class, 'createTestPayment']);
 Route::post('/payment/result', [RobokassaController::class, 'result']);
 Route::get('/payment/success', [RobokassaController::class, 'success']);
 Route::get('/payment/fail', [RobokassaController::class, 'fail']);
