@@ -77,7 +77,7 @@ class OrderController extends Controller
             $bonusUsed = min($bonusAvailable, $maxBonusUsage);
         }
         $finalPrice = $total - $bonusUsed;
-        $isTestOrder = (int)$finalPrice === 10;
+        $isTestOrder = (int)$finalPrice === 50;
         $deliveryPrice = 0;
         if (
             !$isTestOrder &&
