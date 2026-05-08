@@ -20,79 +20,105 @@ class RobokassaController extends Controller
     {
         $order = Order::findOrFail($request->order_id);
         if ((float)$request->paid_money !== (float)$order->paid_money) {
-            return response()->json(['message' => 'Invalid paid_money value'], 422);
+            return response()->json([
+                'message' => 'Invalid paid_money value'
+            ], 422);
         }
         if ((float)$request->delivery_price !== (float)$order->delivery_price) {
-            return response()->json(['message' => 'Invalid delivery_price value'], 422);
+            return response()->json([
+                'message' => 'Invalid delivery_price value'
+            ], 422);
         }
         $user = $order->user;
         $amount = number_format(
-            $request->paid_money + $request->delivery_price,
+            $order->paid_money + $order->delivery_price,
             2,
             '.',
             ''
         );
-        if ($user->robokassa_op_key) {
-            return $this->chargeByOpKey($order, $amount, $user->robokassa_op_key);
+        if (!empty($user->robokassa_op_key)) {
+            return $this->createSavedCardPayment(
+                $order,
+                $amount,
+                $user->robokassa_op_key
+            );
         }
-        return $this->createPaymentUrl($order, $amount);
+        return $this->createFirstPayment(
+            $order,
+            $amount
+        );
     }
 
-    private function createPaymentUrl(Order $order, string $amount)
+    private function createFirstPayment(Order $order, string $amount)
     {
-        $login     = config('robokassa.login');
+        $login = config('robokassa.login');
         $password1 = config('robokassa.password1');
-        $baseUrl   = config('robokassa.base_url');
-        $signature = md5("$login:$amount:{$order->id}:$password1");
+        $resultUrl2 = urlencode(
+            config('robokassa.result_url_2')
+        );
+        $signature = md5(
+            "$login:$amount:{$order->id}:$resultUrl2:$password1"
+        );
         $query = http_build_query([
-            'MerchantLogin'   => $login,
-            'OutSum'          => $amount,
-            'InvId'           => $order->id,
-            'SignatureValue'  => $signature,
-            // 'IsTest'          => 1,
-            // 'Recurring'       => true,
-            'Encoding'        => 'utf-8',
-            'Culture'         => 'ru',
-            'SuccessURL'      => config('robokassa.success_url'),
-            'FailURL'         => config('robokassa.fail_url'),
-        ]);
-        return response()->json([
-            'payment_url' => $baseUrl . '?' . $query
-        ]);
-    }
-
-    private function chargeByOpKey(Order $order, string $amount, string $opKey)
-    {
-        $login     = config('robokassa.login');
-        $password1 = config('robokassa.password1');
-        $signature = md5("$login:$amount:{$order->id}:$password1");
-        $params = [
             'MerchantLogin'  => $login,
             'OutSum'         => $amount,
             'InvId'          => $order->id,
             'SignatureValue' => $signature,
-            // 'IsTest'         => 1,
-            'PreviousInvoiceID' => $order->id, 
-            'Recurring'      => true,
-            'OpKey'          => $opKey,
-        ];
-        $response = Http::asForm()->post(
-            'https://auth.robokassa.ru/Merchant/Recurring',
-            $params
-        );
-        if ($response->failed()) {
-            return response()->json([
-                'message' => 'Recurring payment failed'
-            ], 500);
-        }
+            'Culture'        => 'ru',
+            'Encoding'       => 'utf-8',
+            'SuccessURL'     => config('robokassa.success_url'),
+            'FailURL'        => config('robokassa.fail_url'),
+            'ResultUrl2'     => $resultUrl2,
+        ]);
+        $paymentUrl =
+            'https://auth.robokassa.kz/Merchant/Index.aspx?' . $query;
+        Log::info('Robokassa FIRST payment created', [
+            'order_id' => $order->id,
+            'amount' => $amount,
+            'url' => $paymentUrl,
+        ]);
         return response()->json([
-            'success' => true,
-            'message' => 'Payment charged automatically'
+            'payment_url' => $paymentUrl,
+            'saved_card' => false,
+        ]);
+    }
+
+    private function createSavedCardPayment(
+        Order $order,
+        string $amount,
+        string $token
+    ) {
+        $login = config('robokassa.login');
+        $password1 = config('robokassa.password1');
+        $signature = md5(
+            "$login:$amount:{$order->id}:$token:$password1"
+        );
+        $query = http_build_query([
+            'MerchantLogin'  => $login,
+            'OutSum'         => $amount,
+            'InvId'          => $order->id,
+            'Token'          => $token,
+            'SignatureValue' => $signature,
+            'Culture'        => 'ru',
+            'Encoding'       => 'utf-8',
+        ]);
+        $paymentUrl =
+            'https://auth.robokassa.kz/Merchant/Payment/CoFPayment?' . $query;
+        Log::info('Robokassa SAVED CARD payment created', [
+            'order_id' => $order->id,
+            'amount' => $amount,
+            'token' => $token,
+            'url' => $paymentUrl,
+        ]);
+        return response()->json([
+            'payment_url' => $paymentUrl,
+            'saved_card' => true,
         ]);
     }
 
     public function result(Request $request)
     {
+        Log::info('ROBOKASSA RESULT', $request->all());
         $outSum   = $request->OutSum;
         $invId    = $request->InvId;
         $sign     = strtoupper($request->SignatureValue);
@@ -102,22 +128,28 @@ class RobokassaController extends Controller
             Log::error('Robokassa bad signature', $request->all());
             return response("bad sign", 400);
         }
-        if (!is_numeric($invId)) {
-            Log::info('TEST PAYMENT', [
-                'invId'  => $invId,
-                'amount' => $outSum,
-                'opKey'  => $request->OpKey
+        $order = Order::find($invId);
+        // это навсякий добавлен
+        if (!$order) {
+            Log::error('Order not found', [
+                'inv_id' => $invId
             ]);
             return response("OK$invId", 200);
         }
-        $order = Order::find($invId);
+        // till this
         $order->update([
             'status' => 'paid'
         ]);
         $user = $order->user;
+        //this
         if (!empty($request->OpKey)) {
             $user->robokassa_op_key = $request->OpKey;
+            Log::info('OpKey saved from ResultURL', [
+                'user_id' => $user->id,
+                'op_key' => $request->OpKey,
+            ]);
         }
+        //till this
         if ($order->bonus_used > 0) {
             $remaining = $order->bonus_used;
             if ($user->promo_bonus > 0) {
@@ -198,21 +230,56 @@ class RobokassaController extends Controller
         return response("OK$invId", 200);
     }
 
-    public function saveOpKey(Request $request)
+    public function result2(Request $request)
     {
-        $request->validate(['opKey' => 'nullable|string']);
-        $user = auth()->user();
-        if (!empty($request->opKey)) {
-            $user->robokassa_op_key = $request->opKey;
-            $user->save();
+        $raw = $request->getContent();
+        Log::info('ROBOKASSA RESULT2 RAW', [
+            'body' => $raw
+        ]);
+        try {
+            $parts = explode('.', $raw);
+            if (count($parts) < 2) {
+                Log::error('ROBOKASSA RESULT2 INVALID JWT');
+                return response()->json([
+                    'success' => false
+                ], 400);
+            }
+            $payload = json_decode(
+                base64_decode($parts[1]),
+                true
+            );
+            Log::info('ROBOKASSA RESULT2 DECODED', [
+                'payload' => $payload
+            ]);
+            $data = $payload['data'] ?? null;
+            if (!$data) {
+                return response()->json(['success' => false], 400);
+            }
+            $invId = $data['invId'] ?? null;
+            $opKey = $data['opKey'] ?? null;
+            if (!$invId || !$opKey) {
+                return response()->json(['success' => false], 400);
+            }
+            $order = Order::find($invId);
+            if (!$order) {
+                return response()->json(['success' => true]);
+            }
+            $user = $order->user;
+            if (!$user->robokassa_op_key) {
+                $user->robokassa_op_key = $opKey;
+                $user->save();
+                Log::info('ROBOKASSA OPKEY SAVED', [
+                    'user_id' => $user->id,
+                    'op_key' => $opKey,
+                ]);
+            }
+            return response()->json(['success' => true]);
+        } catch (\Throwable $e) {
+            Log::error('ROBOKASSA RESULT2 ERROR', [
+                'message' => $e->getMessage()
+            ]);
+            return response()->json(['success' => false], 500);
         }
-        return response()->json(['success' => true]);
-    }
-
-    public function getOpKey()
-    {
-        $user = auth()->user();
-        return response()->json(['opKey' => $user->robokassa_op_key]);
     }
 
     public function success(Request $request)
