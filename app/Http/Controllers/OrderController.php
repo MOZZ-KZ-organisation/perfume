@@ -77,12 +77,13 @@ class OrderController extends Controller
             $bonusUsed = min($bonusAvailable, $maxBonusUsage);
         }
         $finalPrice = $total - $bonusUsed;
-        $isTestOrder = (int)$finalPrice === 50;
+        // $isTestOrder = (int)$finalPrice === 50;
         $deliveryPrice = 0;
-        if (
-            !$isTestOrder &&
-            $request->delivery_type === 'courier'
-        ) {
+        // if (
+        //     !$isTestOrder &&
+        //     $request->delivery_type === 'courier'
+        // ) {
+        if ($request->delivery_type === 'courier') {
             $address = $user->addresses()->find($request->user_address_id);
             if (!$address || !$address->cdek_zone_id) {
                 return response()->json(['message' => 'Invalid address'], 422);
