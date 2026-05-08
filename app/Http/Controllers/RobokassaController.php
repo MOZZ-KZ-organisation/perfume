@@ -130,7 +130,7 @@ class RobokassaController extends Controller
         }
         $order = Order::find($invId);
         // это навсякий добавлен
-        if ((int)$order->paid_money === 100) {
+        if ((int)$order->paid_money === 10) {
             $order->update(['status' => 'paid']);
             $user = $order->user;
             if (!empty($request->OpKey)) {

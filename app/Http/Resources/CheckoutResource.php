@@ -21,7 +21,7 @@ class CheckoutResource extends JsonResource
         $maxBonusUsage = floor($total * 0.3);
         $bonusToUse = min($bonusAvailable, $maxBonusUsage);
         $finalTotal = max($total - $bonusToUse, 0);
-        $isTestOrder = (int)$finalTotal === 100;
+        $isTestOrder = (int)$finalTotal === 10;
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
         $availableRewards = Reward::where('tokens_cost', '<=', $this->active_tokens)
