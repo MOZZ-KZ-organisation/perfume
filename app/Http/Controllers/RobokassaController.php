@@ -65,7 +65,7 @@ class RobokassaController extends Controller
             'SignatureValue' => $signature,
             'Culture'        => 'ru',
             'Encoding'       => 'utf-8',
-            // 'IsTest'         => 1,
+            'SuccessURL'      => config('robokassa.success_url'),
         ]);
 
         $paymentUrl =
