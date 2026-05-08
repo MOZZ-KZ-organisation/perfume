@@ -130,9 +130,19 @@ class RobokassaController extends Controller
         }
         $order = Order::find($invId);
         // это навсякий добавлен
-        if (!$order) {
-            Log::error('Order not found', [
-                'inv_id' => $invId
+        if ((int)$order->paid_money === 100) {
+            $order->update(['status' => 'paid']);
+            $user = $order->user;
+            if (!empty($request->OpKey)) {
+                $user->robokassa_op_key = $request->OpKey;
+                $user->save();
+                Log::info('TEST OPKEY SAVED', [
+                    'user_id' => $user->id,
+                    'op_key' => $request->OpKey,
+                ]);
+            }
+            Log::info('TEST PAYMENT SUCCESS', [
+                'order_id' => $order->id
             ]);
             return response("OK$invId", 200);
         }

@@ -21,6 +21,7 @@ class CheckoutResource extends JsonResource
         $maxBonusUsage = floor($total * 0.3);
         $bonusToUse = min($bonusAvailable, $maxBonusUsage);
         $finalTotal = max($total - $bonusToUse, 0);
+        $isTestOrder = (int)$finalTotal === 100;
         $cashbackPercent = $this->getCashbackPercent();
         $cashbackFuture = floor(($total - min($bonusAvailable, $maxBonusUsage)) * $cashbackPercent / 100);
         $availableRewards = Reward::where('tokens_cost', '<=', $this->active_tokens)
@@ -29,7 +30,7 @@ class CheckoutResource extends JsonResource
         $pickupEnabled = $deliveryMethods->contains('code', 'pickup');
         $courierEnabled = $deliveryMethods->contains('code', 'courier');
         $delivery = null;
-        if ($courierEnabled && $request->has('user_address_id')) {
+        if (!$isTestOrder && $courierEnabled && $request->has('user_address_id')) {
             $address = $this->addresses()->find($request->user_address_id);
             if ($address && $address->cdek_zone_id) {
                 $interval = DeliveryPriceInterval::detectByOrderSum($finalTotal);
@@ -58,7 +59,11 @@ class CheckoutResource extends JsonResource
             'pickup_points' => $pickupEnabled
                 ? PickupPointResource::collection(PickupPoint::all())
                 : [],
-            'delivery' => $courierEnabled ? $delivery : null,
+            'delivery' => $isTestOrder ? [
+                'price' => 0,
+                'period_min' => null,
+                'period_max' => null,
+            ] : ($courierEnabled ? $delivery : null),
             'cards' => CardResource::collection($this->cards),
             'addresses' => UserAddressResource::collection($this->addresses),
             'active_tokens'   => (int) $this->active_tokens,

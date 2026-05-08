@@ -15,7 +15,6 @@ class OrderResource extends JsonResource
             'total'           => $this->total,
             'paid_money'      => $this->paid_money,
             'to_pay'          => $this->paid_money + $this->delivery_price,
-            'delivery_price'  => $this->delivery_price, 
             'bonus_used'      => $this->bonus_used,
             'cashback_earned' => $this->cashback_earned,
             'status'          => $this->status ?? 'pending',
