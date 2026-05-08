@@ -50,7 +50,7 @@ class RobokassaController extends Controller
             'InvId'           => $order->id,
             'SignatureValue'  => $signature,
             // 'IsTest'          => 1,
-            'Recurring'       => true,
+            // 'Recurring'       => true,
             'Encoding'        => 'utf-8',
             'Culture'         => 'ru',
             'SuccessURL'      => config('robokassa.success_url'),
