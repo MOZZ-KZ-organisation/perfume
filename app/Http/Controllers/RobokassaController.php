@@ -19,67 +19,66 @@ class RobokassaController extends Controller
     public function createPayment(CreatePaymentRequest $request)
     {
         $order = Order::findOrFail($request->order_id);
+
         if ((float)$request->paid_money !== (float)$order->paid_money) {
             return response()->json([
                 'message' => 'Invalid paid_money value'
             ], 422);
         }
+
         if ((float)$request->delivery_price !== (float)$order->delivery_price) {
             return response()->json([
                 'message' => 'Invalid delivery_price value'
             ], 422);
         }
-        $user = $order->user;
+
         $amount = number_format(
             $order->paid_money + $order->delivery_price,
             2,
             '.',
             ''
         );
-        if (!empty($user->robokassa_op_key)) {
-            return $this->createSavedCardPayment(
-                $order,
-                $amount,
-                $user->robokassa_op_key
-            );
-        }
-        return $this->createFirstPayment(
+
+        return $this->createPaymentUrl(
             $order,
             $amount
         );
     }
 
-    private function createFirstPayment(Order $order, string $amount)
-    {
+    private function createPaymentUrl(
+        Order $order,
+        string $amount
+    ) {
         $login = config('robokassa.login');
+
         $password1 = config('robokassa.password1');
-        $resultUrl2 = urlencode(
-            config('robokassa.result_url_2')
-        );
+
         $signature = md5(
-            "$login:$amount:{$order->id}:$resultUrl2:$password1"
+            "$login:$amount:{$order->id}:$password1"
         );
+
         $query = http_build_query([
             'MerchantLogin'  => $login,
             'OutSum'         => $amount,
             'InvId'          => $order->id,
+            'Description'    => "Оплата заказа #{$order->id}",
             'SignatureValue' => $signature,
             'Culture'        => 'ru',
             'Encoding'       => 'utf-8',
-            'SuccessURL'     => config('robokassa.success_url'),
-            'FailURL'        => config('robokassa.fail_url'),
-            'ResultUrl2'     => $resultUrl2,
+            // 'IsTest'         => 1,
         ]);
+
         $paymentUrl =
             'https://auth.robokassa.kz/Merchant/Index.aspx?' . $query;
-        Log::info('Robokassa FIRST payment created', [
+
+        Log::info('Robokassa payment created', [
             'order_id' => $order->id,
             'amount' => $amount,
             'url' => $paymentUrl,
         ]);
+
         return response()->json([
             'payment_url' => $paymentUrl,
-            'saved_card' => false,
         ]);
     }
 
