@@ -195,6 +195,34 @@ class CdekService
         ];
     }
 
+    public static function getRealDeliveryPeriod(UserAddress $address): array
+    {
+        $now = Carbon::now('Asia/Almaty');
+        $min = $address->cdek_period_min ?? 1;
+        $max = $address->cdek_period_max ?? 3;
+        $min += 1;
+        $max += 1;
+        if ($now->isFriday() && $now->hour >= 15) {
+            $min += 2;
+            $max += 2;
+        } elseif ($now->isSaturday() || $now->isSunday()) {
+            $daysToMonday = $now->isSaturday() ? 2 : 1;
+            $min += $daysToMonday;
+            $max += $daysToMonday;
+        }
+        return [
+            'period_min' => $min,
+            'period_max' => $max,
+            'warning'    => self::getDeliveryWarning()
+        ];
+    }
+
+    private static function getDeliveryWarning(): string
+    {
+        return "Суббота и воскресенье не являются днями забора. "
+            . "Заказы, оформленные во второй половине пятницы, будут переданы в СДЭК в понедельник.";
+    }
+
     // public static function createCourierIntake(Order $order): ?array
     // {
     //     if (!$order->cdek_order_uuid) {

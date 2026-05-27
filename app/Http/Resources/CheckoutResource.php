@@ -7,6 +7,7 @@ use App\Models\DeliveryMethod;
 use App\Models\DeliveryPriceInterval;
 use App\Models\PickupPoint;
 use App\Models\Reward;
+use App\Services\CdekService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CheckoutResource extends JsonResource
@@ -32,16 +33,18 @@ class CheckoutResource extends JsonResource
         $delivery = null;
         // if (!$isTestOrder && $courierEnabled && $request->has('user_address_id')) {
         if ($courierEnabled && $request->has('user_address_id')) {
-            $address = $this->addresses()->find($request->user_address_id);
+            $address = $this->addresses()->find($request->user_address_id);    
             if ($address && $address->cdek_zone_id) {
                 $interval = DeliveryPriceInterval::detectByOrderSum($finalTotal);
                 $zonePrice = CdekZonePrice::where('cdek_zone_id', $address->cdek_zone_id)
                     ->where('delivery_price_interval_id', $interval->id)
                     ->value('delivery_price');
+                $realPeriod = CdekService::getRealDeliveryPeriod($address);
                 $delivery = [
-                    'price' => $zonePrice ?? 0,
-                    'period_min' => $address->cdek_period_min,
-                    'period_max' => $address->cdek_period_max,
+                    'price'       => $zonePrice ?? 0,
+                    'period_min'  => $realPeriod['period_min'],
+                    'period_max'  => $realPeriod['period_max'],
+                    'warning'     => $realPeriod['warning'],
                 ];
             }
         }
