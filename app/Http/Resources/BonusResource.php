@@ -37,11 +37,24 @@ class BonusResource extends JsonResource
                 'expire_at'  => $soonExpiringTx->expire_at->toDateString()
             ];
         }
+        $expiringCash = null;
+        if (
+            $cashbackBonus > 0
+            && $this->cash_bonus_expire_at !== null
+            && $this->cash_bonus_expire_at->isFuture()
+            && $this->cash_bonus_expire_at->diffInDays(now()) <= 7
+        ) {
+            $expiringCash = [
+                'amount'    => (float) $cashbackBonus,
+                'expire_at' => $this->cash_bonus_expire_at->toDateString(),
+            ];
+        }
         return [
             'total_bonus'             => (float) $totalBonus,
             'cashback_bonus'          => (float) $cashbackBonus,
             'promo_bonus'             => (float) $promoBonus,
             'promo_expiring_soon'     => $expiringPromo,
+            'cash_expiring_soon'      => $expiringCash,
             'cashback_percent'        => (int) ($currentLevel?->cashback_percent ?? 0),
             'current_status'                  => $currentLevel?->name ?? 'Новичок',
             'next_cashback_percent'   => (int) ($nextLevel?->cashback_percent ?? 0),
