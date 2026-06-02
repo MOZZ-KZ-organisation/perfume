@@ -5,6 +5,7 @@ use App\Http\Controllers\BTransactionAdminController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\StoryBannerController;
 use App\Http\Controllers\DeliveryPriceController;
+use App\Http\Controllers\OrdersAdminController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\UserAddressController;
@@ -60,6 +61,10 @@ Route::group([
         [DeliveryPriceController::class, 'update']
     )->name('admin.delivery-prices.update');
 });
+Route::get('admin/orders/export', [OrdersAdminController::class, 'export'])
+    ->name('voyager.orders.export');
+Route::get('admin/orders', [OrdersAdminController::class, 'index'])
+    ->name('voyager.orders.index');
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });

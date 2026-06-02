@@ -39,6 +39,89 @@
 @section('content')
     <div class="page-content browse container-fluid">
         @include('voyager::alerts')
+        {{-- ═══════════════════ FILTER BAR ═══════════════════ --}}
+        @php
+            $f = $orderFilters ?? [
+                'date_from'        => '',
+                'date_to'          => '',
+                'status_paid'      => false,
+                'status_pending'   => false,
+                'delivery_pickup'  => false,
+                'delivery_courier' => false,
+            ];
+        @endphp
+        <div class="row" style="margin-bottom:10px;">
+            <div class="col-md-12">
+                <div class="panel panel-bordered" style="margin-bottom:0;">
+                    <div class="panel-body" style="padding:12px 18px;">
+                        <form method="get" id="order-filter-form" action="{{ route('voyager.'.$dataType->slug.'.index') }}">
+                            @foreach(['key','s','filter','order_by','sort_order'] as $qp)
+                                @if(request()->has($qp))
+                                    <input type="hidden" name="{{ $qp }}" value="{{ request($qp) }}">
+                                @endif
+                            @endforeach
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+                                {{-- Date range --}}
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <label style="margin:0;font-weight:600;color:#555;white-space:nowrap;">
+                                        <i class="voyager-calendar" style="margin-right:3px;"></i> Период:
+                                    </label>
+                                    <input type="date" name="date_from" class="form-control input-sm" style="width:138px;"
+                                           value="{{ $f['date_from'] }}" placeholder="От">
+                                    <span style="color:#999;">—</span>
+                                    <input type="date" name="date_to" class="form-control input-sm" style="width:138px;"
+                                           value="{{ $f['date_to'] }}" placeholder="До">
+                                </div>
+                                <div style="width:1px;height:28px;background:#ddd;"></div>
+                                {{-- Payment status --}}
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <label style="margin:0;font-weight:600;color:#555;">Оплата:</label>
+                                    <label class="of-filter-lbl" style="margin:0;">
+                                        <input type="checkbox" name="status_paid" value="1"
+                                               {{ $f['status_paid'] ? 'checked' : '' }} class="of-trigger">
+                                        <span class="of-badge of-green">Оплачен</span>
+                                    </label>
+                                    <label class="of-filter-lbl" style="margin:0;">
+                                        <input type="checkbox" name="status_pending" value="1"
+                                               {{ $f['status_pending'] ? 'checked' : '' }} class="of-trigger">
+                                        <span class="of-badge of-orange">Ожидает оплаты</span>
+                                    </label>
+                                </div>
+                                <div style="width:1px;height:28px;background:#ddd;"></div>
+                                {{-- Delivery type --}}
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <label style="margin:0;font-weight:600;color:#555;">Доставка:</label>
+                                    <label class="of-filter-lbl" style="margin:0;">
+                                        <input type="checkbox" name="delivery_pickup" value="1"
+                                               {{ $f['delivery_pickup'] ? 'checked' : '' }} class="of-trigger">
+                                        <span class="of-badge of-blue">Самовывоз</span>
+                                    </label>
+                                    <label class="of-filter-lbl" style="margin:0;">
+                                        <input type="checkbox" name="delivery_courier" value="1"
+                                               {{ $f['delivery_courier'] ? 'checked' : '' }} class="of-trigger">
+                                        <span class="of-badge of-purple">Курьер</span>
+                                    </label>
+                                </div>
+                                <div style="flex:1;"></div>
+                                {{-- Action buttons --}}
+                                <div style="display:flex;gap:8px;">
+                                    <button type="submit" class="btn btn-info btn-sm">
+                                        <i class="voyager-search"></i> Применить
+                                    </button>
+                                    <a href="{{ route('voyager.'.$dataType->slug.'.index') }}" class="btn btn-default btn-sm">
+                                        <i class="voyager-x"></i> Сбросить
+                                    </a>
+                                    <a href="{{ route('voyager.orders.export') }}" id="of-export-btn" class="btn btn-success btn-sm">
+                                        <i class="voyager-download"></i> Экспорт Excel
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{-- ════════════════ END FILTER BAR ════════════════════ --}}
         <div class="row">
             <div class="col-md-12">
                 <div class="panel panel-bordered">
@@ -281,12 +364,18 @@
                             </div>
                             <div class="pull-right">
                                 {{ $dataTypeContent->appends([
-                                    's' => $search->value,
-                                    'filter' => $search->filter,
-                                    'key' => $search->key,
-                                    'order_by' => $orderBy,
-                                    'sort_order' => $sortOrder,
-                                    'showSoftDeleted' => $showSoftDeleted,
+                                    's'                => $search->value,
+                                    'filter'           => $search->filter,
+                                    'key'              => $search->key,
+                                    'order_by'         => $orderBy,
+                                    'sort_order'       => $sortOrder,
+                                    'showSoftDeleted'  => $showSoftDeleted,
+                                    'date_from'        => request('date_from'),
+                                    'date_to'          => request('date_to'),
+                                    'status_paid'      => request('status_paid'),
+                                    'status_pending'   => request('status_pending'),
+                                    'delivery_pickup'  => request('delivery_pickup'),
+                                    'delivery_courier' => request('delivery_courier'),
                                 ])->links() }}
                             </div>
                         @endif
@@ -401,6 +490,20 @@
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
     <link rel="stylesheet" href="{{ voyager_asset('lib/css/responsive.dataTables.min.css') }}">
 @endif
+<style>
+    .of-filter-lbl { cursor:pointer; user-select:none; }
+    .of-filter-lbl input[type="checkbox"] { display:none; }
+    .of-badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; border:2px solid transparent; transition:all .15s; opacity:.5; }
+    .of-filter-lbl input:checked + .of-badge { opacity:1; }
+    .of-green  { background:#e8f5e9; border-color:#4caf50; color:#2e7d32; }
+    .of-filter-lbl input:checked + .of-green  { background:#4caf50; color:#fff; }
+    .of-orange { background:#fff3e0; border-color:#ff9800; color:#e65100; }
+    .of-filter-lbl input:checked + .of-orange { background:#ff9800; color:#fff; }
+    .of-blue   { background:#e3f2fd; border-color:#2196f3; color:#1565c0; }
+    .of-filter-lbl input:checked + .of-blue   { background:#2196f3; color:#fff; }
+    .of-purple { background:#f3e5f5; border-color:#9c27b0; color:#6a1b9a; }
+    .of-filter-lbl input:checked + .of-purple { background:#9c27b0; color:#fff; }
+</style>
 @stop
 
 @section('javascript')
@@ -477,5 +580,18 @@
             });
             $('.selected_ids').val(ids);
         });
+
+        // Auto-submit when a filter checkbox is toggled
+        $('.of-trigger').on('change', function () {
+            $('#order-filter-form').submit();
+        });
+
+        // Keep the Export button URL in sync with active filters
+        function syncExportUrl() {
+            var params = $('#order-filter-form').serialize();
+            $('#of-export-btn').attr('href', "{{ route('voyager.orders.export') }}" + '?' + params);
+        }
+        syncExportUrl();
+        $('#order-filter-form input').on('change input', syncExportUrl);
     </script>
 @stop
