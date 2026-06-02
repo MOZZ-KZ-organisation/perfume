@@ -4,22 +4,187 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use TCG\Voyager\Facades\Voyager;
 use TCG\Voyager\Http\Controllers\VoyagerBaseController;
 
 class OrdersAdminController extends VoyagerBaseController
 {
     /**
-     * Override Voyager index to pass filter state into the blade view.
+     * Override Voyager's index to inject our custom filters into the query
+     * before Voyager calls paginate()/get().
      */
     public function index(Request $request)
     {
-        $response = parent::index($request);
+        $slug     = $this->getSlug($request);
+        $dataType = Voyager::model('DataType')->where('slug', '=', $slug)->first();
 
-        if ($response instanceof \Illuminate\View\View) {
-            $response->with('orderFilters', $this->filterParams($request));
+        $this->authorize('browse', app($dataType->model_name));
+
+        $getter    = $dataType->server_side ? 'paginate' : 'get';
+        $search    = (object) [
+            'value'  => $request->get('s'),
+            'key'    => $request->get('key'),
+            'filter' => $request->get('filter'),
+        ];
+        $searchNames = [];
+        if ($dataType->server_side) {
+            $searchNames = $dataType->browseRows->mapWithKeys(function ($row) {
+                return [$row['field'] => $row->getTranslatedAttribute('display_name')];
+            });
         }
 
-        return $response;
+        $orderBy   = $request->get('order_by', $dataType->order_column);
+        $sortOrder = $request->get('sort_order', $dataType->order_direction);
+        $usesSoftDeletes = false;
+        $showSoftDeleted = false;
+
+        $model = app($dataType->model_name);
+        $query = $model::select($dataType->name . '.*');
+
+        if ($dataType->scope && $dataType->scope != '' && method_exists($model, 'scope' . ucfirst($dataType->scope))) {
+            $query->{$dataType->scope}();
+        }
+
+        if ($model && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($model))
+            && Auth::user()->can('delete', app($dataType->model_name))) {
+            $usesSoftDeletes = true;
+            if ($request->get('showSoftDeleted')) {
+                $showSoftDeleted = true;
+                $query = $query->withTrashed();
+            }
+        }
+
+        $this->removeRelationshipField($dataType, 'browse');
+
+        // ── Voyager's own search ───────────────────────────────────────────
+        if ($search->value != '' && $search->key && $search->filter) {
+            $search_filter = ($search->filter == 'equals') ? '=' : 'LIKE';
+            $search_value  = ($search->filter == 'equals') ? $search->value : '%' . $search->value . '%';
+            $searchField   = $dataType->name . '.' . $search->key;
+
+            if ($row = $this->findSearchableRelationshipRow($dataType->rows->where('type', 'relationship'), $search->key)) {
+                $query->whereIn(
+                    $searchField,
+                    $row->details->model::where($row->details->label, $search_filter, $search_value)->pluck('id')->toArray()
+                );
+            } else {
+                if ($dataType->browseRows->pluck('field')->contains($search->key)) {
+                    $query->where($searchField, $search_filter, $search_value);
+                }
+            }
+        }
+
+        // ── Our custom filters ─────────────────────────────────────────────
+        if ($dateFrom = $request->get('date_from')) {
+            $query->whereDate('orders.created_at', '>=', $dateFrom);
+        }
+        if ($dateTo = $request->get('date_to')) {
+            $query->whereDate('orders.created_at', '<=', $dateTo);
+        }
+
+        $statuses = [];
+        if ($request->boolean('status_paid'))    $statuses[] = 'paid';
+        if ($request->boolean('status_pending')) $statuses[] = 'pending';
+        if (!empty($statuses)) {
+            $query->whereIn('orders.status', $statuses);
+        }
+
+        $pickup  = $request->boolean('delivery_pickup');
+        $courier = $request->boolean('delivery_courier');
+        if ($pickup && !$courier) {
+            $query->where('orders.delivery_type', 'pickup');
+        } elseif ($courier && !$pickup) {
+            $query->where('orders.delivery_type', 'courier');
+        }
+        // ── End custom filters ─────────────────────────────────────────────
+
+        $row = $dataType->rows->where('field', $orderBy)->firstWhere('type', 'relationship');
+        if ($orderBy && (in_array($orderBy, $dataType->fields()) || !empty($row))) {
+            $querySortOrder = (!empty($sortOrder)) ? $sortOrder : 'desc';
+            if (!empty($row)) {
+                $query->select([
+                    $dataType->name . '.*',
+                    'joined.' . $row->details->label . ' as ' . $orderBy,
+                ])->leftJoin(
+                    $row->details->table . ' as joined',
+                    $dataType->name . '.' . $row->details->column,
+                    'joined.' . $row->details->key
+                );
+            }
+            $dataTypeContent = call_user_func([$query->orderBy($orderBy, $querySortOrder), $getter]);
+        } elseif ($model->timestamps) {
+            $dataTypeContent = call_user_func([$query->latest($model::CREATED_AT), $getter]);
+        } else {
+            $dataTypeContent = call_user_func([$query->orderBy($model->getKeyName(), 'DESC'), $getter]);
+        }
+
+        $dataTypeContent = $this->resolveRelations($dataTypeContent, $dataType);
+
+        $isModelTranslatable = is_bread_translatable($model);
+        $this->eagerLoadRelations($dataTypeContent, $dataType, 'browse', $isModelTranslatable);
+
+        $isServerSide    = isset($dataType->server_side) && $dataType->server_side;
+        $defaultSearchKey = $dataType->default_search_key ?? null;
+
+        $actions = [];
+        if (!empty($dataTypeContent->first())) {
+            foreach (Voyager::actions() as $action) {
+                $action = new $action($dataType, $dataTypeContent->first());
+                if ($action->shouldActionDisplayOnDataType()) {
+                    $actions[] = $action;
+                }
+            }
+        }
+
+        $showCheckboxColumn = false;
+        foreach ($actions as $action) {
+            if (method_exists($action, 'massAction')) {
+                $showCheckboxColumn = true;
+            }
+        }
+
+        $orderColumn = [];
+        if ($orderBy) {
+            $index       = $dataType->browseRows->where('field', $orderBy)->keys()->first() + ($showCheckboxColumn ? 1 : 0);
+            $orderColumn = [[$index, $sortOrder ?? 'desc']];
+        }
+
+        $sortableColumns = $this->getSortableColumns($dataType->browseRows);
+
+        // Our filter state — passed to the blade to restore UI state
+        $orderFilters = [
+            'date_from'        => $request->get('date_from', ''),
+            'date_to'          => $request->get('date_to', ''),
+            'status_paid'      => $request->boolean('status_paid'),
+            'status_pending'   => $request->boolean('status_pending'),
+            'delivery_pickup'  => $request->boolean('delivery_pickup'),
+            'delivery_courier' => $request->boolean('delivery_courier'),
+        ];
+
+        $view = 'voyager::bread.browse';
+        if (view()->exists("voyager::$slug.browse")) {
+            $view = "voyager::$slug.browse";
+        }
+
+        return Voyager::view($view, compact(
+            'actions',
+            'dataType',
+            'dataTypeContent',
+            'isModelTranslatable',
+            'search',
+            'orderBy',
+            'orderColumn',
+            'sortableColumns',
+            'sortOrder',
+            'searchNames',
+            'isServerSide',
+            'defaultSearchKey',
+            'usesSoftDeletes',
+            'showSoftDeleted',
+            'showCheckboxColumn',
+            'orderFilters'
+        ));
     }
 
     /**
@@ -44,20 +209,8 @@ class OrdersAdminController extends VoyagerBaseController
     }
 
     // -------------------------------------------------------------------------
-    // Filter helpers
+    // Shared filter query (used by export)
     // -------------------------------------------------------------------------
-
-    private function filterParams(Request $request): array
-    {
-        return [
-            'date_from'        => $request->get('date_from', ''),
-            'date_to'          => $request->get('date_to', ''),
-            'status_paid'      => $request->boolean('status_paid'),
-            'status_pending'   => $request->boolean('status_pending'),
-            'delivery_pickup'  => $request->boolean('delivery_pickup'),
-            'delivery_courier' => $request->boolean('delivery_courier'),
-        ];
-    }
 
     private function filteredQuery(Request $request)
     {
@@ -89,8 +242,7 @@ class OrdersAdminController extends VoyagerBaseController
     }
 
     // -------------------------------------------------------------------------
-    // Zero-dependency .xlsx builder
-    // An .xlsx is a ZIP of XML files — we build them by hand with ZipArchive.
+    // Zero-dependency .xlsx builder (ZipArchive + raw XML, no composer package)
     // -------------------------------------------------------------------------
 
     private function buildXlsx($orders): string
@@ -104,7 +256,6 @@ class OrdersAdminController extends VoyagerBaseController
             'cancelled'  => 'Отменён',
         ];
 
-        // Build rows array
         $rows   = [];
         $rows[] = [
             '№ Заказа', 'Дата', 'Клиент', 'Телефон', 'Товары',
@@ -139,21 +290,16 @@ class OrdersAdminController extends VoyagerBaseController
             ];
         }
 
-        // Totals row (only when there is data)
         if (count($rows) > 1) {
-            $last   = count($rows); // last data row number in the sheet
+            $last   = count($rows);
             $rows[] = [
                 'ИТОГО', '', '', '', '',
-                "=SUM(F2:F{$last})",
-                "=SUM(G2:G{$last})",
-                "=SUM(H2:H{$last})",
-                "=SUM(I2:I{$last})",
-                "=SUM(J2:J{$last})",
+                "=SUM(F2:F{$last})", "=SUM(G2:G{$last})", "=SUM(H2:H{$last})",
+                "=SUM(I2:I{$last})", "=SUM(J2:J{$last})",
                 '', '', '',
             ];
         }
 
-        // Shared string table — all text values go here, referenced by index
         $sharedStrings = [];
         $sharedIndex   = [];
         $ssi = function (string $val) use (&$sharedStrings, &$sharedIndex): int {
@@ -165,16 +311,8 @@ class OrdersAdminController extends VoyagerBaseController
         };
 
         $cols       = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
-        $numericIdx = [5, 6, 7, 8, 9]; // columns F-J are numbers
-        $formulaIdx = [5, 6, 7, 8, 9]; // same columns carry SUM formulas in the totals row
-
-        // Style indices (see styles.xml below):
-        //  0 = normal string
-        //  1 = header (blue fill, white bold font, centered)
-        //  2 = number cell, white row
-        //  3 = totals label (light-blue fill, bold)
-        //  4 = totals formula number (light-blue fill, bold, #,##0)
-        //  5 = number cell, zebra (light-blue fill)
+        $numericIdx = [5, 6, 7, 8, 9];
+        $formulaIdx = [5, 6, 7, 8, 9];
 
         $sheetRows = '';
         $totalRows = count($rows);
@@ -188,42 +326,32 @@ class OrdersAdminController extends VoyagerBaseController
 
             foreach ($row as $ci => $val) {
                 $ref = $cols[$ci] . $rowNum;
-
                 if ($isHeader) {
                     $cells .= '<c r="' . $ref . '" t="s" s="1"><v>' . $ssi((string)$val) . '</v></c>';
-
                 } elseif ($isTotals && $ci === 0) {
                     $cells .= '<c r="' . $ref . '" t="s" s="3"><v>' . $ssi((string)$val) . '</v></c>';
-
                 } elseif ($isTotals && in_array($ci, $formulaIdx) && is_string($val) && str_starts_with($val, '=')) {
-                    $formula = htmlspecialchars(substr($val, 1), ENT_XML1, 'UTF-8');
-                    $cells .= '<c r="' . $ref . '" s="4"><f>' . $formula . '</f></c>';
-
+                    $cells .= '<c r="' . $ref . '" s="4"><f>' . htmlspecialchars(substr($val, 1), ENT_XML1, 'UTF-8') . '</f></c>';
                 } elseif (in_array($ci, $numericIdx) && is_numeric($val)) {
-                    $style  = $isZebra ? '5' : '2';
-                    $cells .= '<c r="' . $ref . '" s="' . $style . '"><v>' . (float)$val . '</v></c>';
-
+                    $cells .= '<c r="' . $ref . '" s="' . ($isZebra ? '5' : '2') . '"><v>' . (float)$val . '</v></c>';
                 } else {
                     $cells .= '<c r="' . $ref . '" t="s" s="0"><v>' . $ssi((string)$val) . '</v></c>';
                 }
             }
-
             $sheetRows .= '<row r="' . $rowNum . '">' . $cells . '</row>';
         }
 
-        // Shared strings XML
         $ssCount = count($sharedStrings);
         $ssItems = '';
         foreach ($sharedStrings as $s) {
             $ssItems .= '<si><t xml:space="preserve">' . htmlspecialchars($s, ENT_XML1, 'UTF-8') . '</t></si>';
         }
+
         $sharedStringsXml =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' .
             '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' .
-            ' count="' . $ssCount . '" uniqueCount="' . $ssCount . '">' .
-            $ssItems . '</sst>';
+            ' count="' . $ssCount . '" uniqueCount="' . $ssCount . '">' . $ssItems . '</sst>';
 
-        // Styles XML
         $stylesXml =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' .
             '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' .
@@ -261,7 +389,6 @@ class OrdersAdminController extends VoyagerBaseController
             '</cellXfs>' .
             '</styleSheet>';
 
-        // Sheet XML
         $sheetXml =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' .
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' .
@@ -284,7 +411,6 @@ class OrdersAdminController extends VoyagerBaseController
             '<autoFilter ref="A1:M1"/>' .
             '</worksheet>';
 
-        // Assemble the ZIP
         $tmp = tempnam(sys_get_temp_dir(), 'orders_xlsx_');
         $zip = new \ZipArchive();
         $zip->open($tmp, \ZipArchive::OVERWRITE);
@@ -324,12 +450,10 @@ class OrdersAdminController extends VoyagerBaseController
         $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
         $zip->addFromString('xl/sharedStrings.xml',     $sharedStringsXml);
         $zip->addFromString('xl/styles.xml',            $stylesXml);
-
         $zip->close();
 
         $content = file_get_contents($tmp);
         unlink($tmp);
-
         return $content;
     }
 }
