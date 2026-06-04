@@ -26,6 +26,7 @@ class SendPushNotificationJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->notification->update(['is_sent' => true]);
         $query = User::query()->whereNotNull('device_token');
         if (!empty($this->userIds)) {
             $query->whereIn('id', $this->userIds);
@@ -39,35 +40,32 @@ class SendPushNotificationJob implements ShouldQueue
             $client = new Client();
             $client->setAuthConfig(storage_path('app/firebase-service-account.json'));
             $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-
             $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
             $projectId = config('services.fcm.project_id');
 
             foreach ($tokens as $token) {
-                $response = Http::withToken($accessToken)->post(
-                    "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
-                    [
-                        'message' => [
-                            'token' => $token,
-                            'notification' => [
-                                'title' => $this->notification->title,
-                                'body'  => $this->notification->body,
+                try {
+                    $response = Http::withToken($accessToken)->post(
+                        "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send",
+                        [
+                            'message' => [
+                                'token' => $token,
+                                'notification' => [
+                                    'title' => $this->notification->title,
+                                    'body'  => $this->notification->body,
+                                ],
                             ],
-                        ],
-                    ]
-                );
-
-                if ($response->failed()) {
-                    throw new \Exception('FCM failed');
+                        ]
+                    );
+                    if ($response->failed()) {
+                        \Log::warning("FCM failed for token {$token}: " . $response->body());
+                    }
+                } catch (\Throwable $e) {
+                    \Log::error("FCM exception for token {$token}: " . $e->getMessage());
                 }
             }
-
-            $this->notification->update(['is_sent' => true]);
-
         } catch (\Throwable $e) {
-            $this->notification->update(['is_sent' => false]);
-            \Log::error($e->getMessage());
-            throw $e;
+            \Log::error('FCM auth failed: ' . $e->getMessage());
         }
     }
 }

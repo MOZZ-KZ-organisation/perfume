@@ -19,7 +19,7 @@ Schedule::call(function () {
     foreach ($notifications as $notification) {
         dispatch(new SendPushNotificationJob($notification));
     }
-})->everyMinute();
+})->everyMinute()->withoutOverlapping();
 
 Schedule::command('segments:update')->dailyAt('03:00');
 // Schedule::command('exline:create-daily-pickup')->dailyAt('23:59');
