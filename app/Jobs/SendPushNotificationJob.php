@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Google\Client;
 use Illuminate\Foundation\Bus\Dispatchable;
 
-class SendPushNotificationJob implements ShouldQueue
+class SendPushNotificationJob
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     protected PushNotification $notification;
