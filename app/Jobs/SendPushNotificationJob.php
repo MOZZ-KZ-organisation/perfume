@@ -58,7 +58,14 @@ class SendPushNotificationJob
                         ]
                     );
                     if ($response->failed()) {
-                        \Log::warning("FCM failed for token {$token}: " . $response->body());
+                        $body = $response->json();
+                        $errorCode = $body['error']['details'][0]['errorCode'] ?? '';
+                        if ($errorCode === 'UNREGISTERED') {
+                            User::where('device_token', $token)->update(['device_token' => null]);
+                            \Log::info("FCM: removed stale token {$token}");
+                        } else {
+                            \Log::warning("FCM failed for token {$token}: " . $response->body());
+                        }
                     }
                 } catch (\Throwable $e) {
                     \Log::error("FCM exception for token {$token}: " . $e->getMessage());
