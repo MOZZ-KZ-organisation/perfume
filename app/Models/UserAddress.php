@@ -47,6 +47,7 @@ class UserAddress extends Model
     public function getPlainAddressAttribute(): string
     {
         $parts = [
+            $this->city,
             $this->street,
             $this->house,
             $this->entrance,
