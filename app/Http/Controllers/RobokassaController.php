@@ -152,13 +152,13 @@ class RobokassaController extends Controller
         ]);
         $user = $order->user;
         //this
-        if (!empty($request->OpKey)) {
-            $user->robokassa_op_key = $request->OpKey;
-            Log::info('OpKey saved from ResultURL', [
-                'user_id' => $user->id,
-                'op_key' => $request->OpKey,
-            ]);
-        }
+        // if (!empty($request->OpKey)) {
+        //     $user->robokassa_op_key = $request->OpKey;
+        //     Log::info('OpKey saved from ResultURL', [
+        //         'user_id' => $user->id,
+        //         'op_key' => $request->OpKey,
+        //     ]);
+        // }
         //till this
         if ($order->bonus_used > 0) {
             $remaining = $order->bonus_used;
@@ -275,14 +275,12 @@ class RobokassaController extends Controller
                 return response()->json(['success' => true]);
             }
             $user = $order->user;
-            if (!$user->robokassa_op_key) {
-                $user->robokassa_op_key = $opKey;
-                $user->save();
-                Log::info('ROBOKASSA OPKEY SAVED', [
-                    'user_id' => $user->id,
-                    'op_key' => $opKey,
-                ]);
-            }
+            $user->robokassa_op_key = $opKey;
+            $user->save();
+            Log::info('ROBOKASSA OPKEY SAVED', [
+                'user_id' => $user->id,
+                'op_key' => $opKey,
+            ]);
             return response()->json(['success' => true]);
         } catch (\Throwable $e) {
             Log::error('ROBOKASSA RESULT2 ERROR', [
@@ -290,6 +288,17 @@ class RobokassaController extends Controller
             ]);
             return response()->json(['success' => false], 500);
         }
+    }
+
+    public function deleteSavedCard(Request $request)
+    {
+        $request->user()->update(['robokassa_op_key' => null]);
+        Log::info('Robokassa saved card deleted', [
+            'user_id' => $request->user()->id,
+        ]);
+        return response()->json([
+            'message' => 'Сохранённая карта удалена',
+        ]);
     }
 
     public function success(Request $request)
