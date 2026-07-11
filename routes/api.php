@@ -10,6 +10,7 @@ use App\Http\Controllers\CdekLocationController ;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GiveawayController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\LoyaltyController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PickupPointController;
@@ -89,3 +90,20 @@ Route::get('/cdek/cities', [CdekLocationController::class, 'search']);
 
 Route::get('/giveaways', [GiveawayController::class, 'index']);
 Route::get('/giveaways/{giveaway}', [GiveawayController::class, 'show']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Клиент запрашивает свежий QR-токен (TTL 5 минут)
+    Route::get('/loyalty/qr-token', [LoyaltyController::class, 'generateQrToken']);
+});
+
+// ─── ЛОЯЛЬНОСТЬ: эндпоинты для Paloma365 ────────────────────────────────────
+// Защищены ключом X-Paloma-Key (не требуют авторизации Sanctum)
+Route::prefix('v1/loyalty')->middleware('paloma_api_key')->group(function () {
+    // Шаг 2: Paloma считала QR → запрашивает баланс клиента
+    // GET /api/v1/loyalty/balance?token=...&amount=15000
+    Route::get('/balance', [LoyaltyController::class, 'balance']);
+
+    // Шаг 4: оплата прошла → фиксируем транзакцию
+    // POST /api/v1/loyalty/confirm
+    Route::post('/confirm', [LoyaltyController::class, 'confirm']);
+});

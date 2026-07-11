@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'paloma_api_key' => \App\Http\Middleware\PalomaApiKey::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

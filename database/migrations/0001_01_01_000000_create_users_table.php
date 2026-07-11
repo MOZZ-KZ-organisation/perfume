@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('avatar')->nullable();
             $table->string('password');
             $table->string('robokassa_op_key')->nullable();
+            $table->string('loyalty_qr_token')->nullable()->unique();
+            $table->timestamp('loyalty_qr_token_expires_at')->nullable();
             $table->timestamp('terms_accepted_at')->nullable();
             $table->decimal('cash_bonus', 12, 2)->default(0); 
             $table->decimal('promo_bonus', 12, 2)->default(0);

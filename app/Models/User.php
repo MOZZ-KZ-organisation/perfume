@@ -21,6 +21,7 @@ class User extends \TCG\Voyager\Models\User
         'cash_bonus_expire_at',
         'total_spent', 'device_token', 'last_login_at',
         'terms_accepted_at', 'robokassa_op_key',
+        'loyalty_qr_token', 'loyalty_qr_token_expires_at',
     ];
 
     protected $hidden = [
@@ -36,6 +37,7 @@ class User extends \TCG\Voyager\Models\User
         'cash_bonus_expire_at'   => 'datetime',
         'last_login_at'          => 'datetime',
         'terms_accepted_at'      => 'datetime',
+        'loyalty_qr_token_expires_at'    => 'datetime',
     ];
 
     public function cashBonusExpired(): bool

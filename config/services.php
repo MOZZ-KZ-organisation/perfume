@@ -45,4 +45,10 @@ return [
         'from_city_code'=> 4756,
         'base_url'      => 'https://api.cdek.ru',
     ],
+    
+    'paloma' => [
+        // Ключ, который Paloma365 будет присылать в заголовке X-Paloma-Key
+        // Сгенерировать: openssl rand -hex 32
+        'incoming_secret' => env('PALOMA_INCOMING_SECRET'),
+    ],
 ];
