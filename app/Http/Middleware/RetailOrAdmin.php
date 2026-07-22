@@ -21,7 +21,7 @@ class RetailOrAdmin
             return redirect('/admin/login');
         }
 
-        $allowed = ['admin', 'Retail'];   // name из таблицы roles
+        $allowed = ['admin', 'cashier'];   // name из таблицы roles
 
         if (!in_array($user->role->name ?? '', $allowed, true)) {
             abort(403, 'Нет доступа.');
