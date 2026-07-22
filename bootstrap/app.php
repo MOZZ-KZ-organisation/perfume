@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'paloma_api_key' => \App\Http\Middleware\PalomaApiKey::class,
+            'retail.or.admin' => \App\Http\Middleware\RetailOrAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

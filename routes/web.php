@@ -68,7 +68,7 @@ Route::get('admin/orders', [OrdersAdminController::class, 'index'])
 
 // ── Страница консультанта на точке самовывоза ─────────────────────────────
 // Отдельный URL, только для admin.user, только эти три роута
-Route::middleware(['admin.user'])->prefix('admin/offline')->group(function () {
+Route::middleware(['retail.or.admin'])->prefix('admin/offline')->group(function () {
     Route::get('/',                                    [\App\Http\Controllers\PickupAdminController::class, 'index'])->name('offline.index');
     Route::get('/{order}',                             [\App\Http\Controllers\PickupAdminController::class, 'show'])->name('offline.show');
     Route::post('/{order}/confirm',                    [\App\Http\Controllers\PickupAdminController::class, 'confirmPayment'])->name('offline.confirm');
