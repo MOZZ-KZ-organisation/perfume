@@ -60,9 +60,8 @@ class CheckoutResource extends JsonResource
                 'code' => $m->code,
                 'name' => $m->name,
             ]),
-            'pickup_points' => $pickupEnabled
-                ? PickupPointResource::collection(PickupPoint::all())
-                : [],
+            // Самовывоз: оплата только на точке. Адреса доступны через GET /pickup-points
+            'pickup_payment_on_spot' => $pickupEnabled,
             // 'delivery' => $isTestOrder ? [
             //     'price' => 0,
             //     'period_min' => null,

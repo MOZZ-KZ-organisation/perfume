@@ -65,6 +65,15 @@ Route::get('admin/orders/export', [OrdersAdminController::class, 'export'])
     ->name('voyager.orders.export');
 Route::get('admin/orders', [OrdersAdminController::class, 'index'])
     ->name('voyager.orders.index');
+
+// ── Страница консультанта на точке самовывоза ─────────────────────────────
+// Отдельный URL, только для admin.user, только эти три роута
+Route::middleware(['admin.user'])->prefix('admin/offline')->group(function () {
+    Route::get('/',                                    [\App\Http\Controllers\PickupAdminController::class, 'index'])->name('offline.index');
+    Route::get('/{order}',                             [\App\Http\Controllers\PickupAdminController::class, 'show'])->name('offline.show');
+    Route::post('/{order}/confirm',                    [\App\Http\Controllers\PickupAdminController::class, 'confirmPayment'])->name('offline.confirm');
+    Route::post('/{order}/refund',                     [\App\Http\Controllers\PickupAdminController::class, 'refund'])->name('offline.refund');
+});
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });

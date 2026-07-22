@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('cdek_number')->nullable();
             $table->string('cdek_order_uuid')->nullable();
             $table->decimal('delivery_price', 10, 2)->default(0);
+            $table->timestamp('pickup_expires_at')->nullable()->after('delivery_price');
         });
     }
 

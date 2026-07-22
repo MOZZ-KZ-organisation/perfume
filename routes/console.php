@@ -26,6 +26,7 @@ Schedule::command('segments:update')->dailyAt('03:00');
 // Schedule::command('exline:create-daily-pickup')->dailyAt('23:59');
 Schedule::command('tokens:assign-giveaways')->everyTenMinutes();
 Schedule::command('bonus:expire-promo')->dailyAt('00:00');
+Schedule::command('orders:cancel-expired-pickup')->everyFifteenMinutes();
 
 Schedule::command('bonus:notify-expiring')->dailyAt('11:00');
 Schedule::command('tokens:notify-expiring')->dailyAt('11:00');

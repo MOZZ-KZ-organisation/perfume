@@ -14,30 +14,20 @@ class StoreOrderRequest extends FormRequest
     public function rules()
     {
         return [
-            'delivery_type' => ['required', 'in:pickup,courier'],
-            'pickup_point_id' => [
-                'required_if:delivery_type,pickup',
-                'nullable',
-                'exists:pickup_points,id'
-            ],
+            'delivery_type'  => ['required', 'in:pickup,courier'],
+
+            // Самовывоз: pickup_point_id больше не нужен при оформлении
+            // (точка не выбирается — клиент приходит на любой островок)
             'user_address_id' => [
                 'required_if:delivery_type,courier',
                 'nullable',
-                'exists:user_addresses,id'
+                'exists:user_addresses,id',
             ],
-            // 'card_id' => ['required', 'exists:cards,id'],
+
             'use_bonus' => ['boolean'],
-            'rewards' => ['nullable', 'array'],
-            'rewards.*.id' => [
-                'required',
-                'integer',
-                'exists:rewards,id',
-            ],
-            'rewards.*.option_id' => [
-                'nullable',
-                'integer',
-                'exists:reward_options,id',
-            ],
+            'rewards'   => ['nullable', 'array'],
+            'rewards.*.id' => ['required', 'integer', 'exists:rewards,id'],
+            'rewards.*.option_id' => ['nullable', 'integer', 'exists:reward_options,id'],
         ];
     }
 }
