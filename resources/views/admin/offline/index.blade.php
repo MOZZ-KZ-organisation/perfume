@@ -50,7 +50,6 @@
 
 <div class="header">
     <h1>Заказы самовывоза</h1>
-    <a href="/admin/logout" class="header-logout">Выйти</a>
 </div>
 
 <div class="tabs">
