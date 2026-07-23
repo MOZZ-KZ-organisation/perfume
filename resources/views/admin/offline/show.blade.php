@@ -159,9 +159,19 @@
         <span class="section-title">Товары</span>
     </div>
     @foreach ($order->products as $op)
+    @php
+        // Логируем что реально приходит из БД
+        \Illuminate\Support\Facades\Log::debug('PickupAdmin show product', [
+            'order_product_id' => $op->id,
+            'product_id'       => $op->product_id,
+            'product_relation' => $op->product?->toArray(),
+            'price'            => $op->price,
+            'quantity'         => $op->quantity,
+        ]);
+    @endphp
     <div class="product-card">
         <div class="product-card-left">
-            <div class="product-name">{{ $op->product_name }}</div>
+            <div class="product-name">{{ $op->product->name ?? '— нет названия (product_id: ' . $op->product_id . ')' }}</div>
             <div class="product-sub">{{ number_format($op->price, 0, '.', ' ') }} ₸ × {{ $op->quantity }}</div>
         </div>
         <div class="product-card-right">{{ number_format($op->price * $op->quantity, 0, '.', ' ') }} ₸</div>

@@ -27,14 +27,14 @@ class PickupAdminController extends Controller
         if ($tab === 'history') {
             $orders = Order::whereIn('status', ['paid', 'cancelled', 'returned'])
                 ->where('delivery_type', 'pickup')
-                ->with(['user', 'products'])
+                ->with(['user', 'products.product'])
                 ->latest()
                 ->paginate(30);
         } else {
             $orders = Order::where('status', 'awaiting_pickup')
                 ->where('delivery_type', 'pickup')
-                ->with(['user', 'products'])
-                ->orderBy('pickup_expires_at')   // ближайшие к истечению — первыми
+                ->with(['user', 'products.product'])
+                ->orderBy('pickup_expires_at')
                 ->get();
         }
 
@@ -45,7 +45,7 @@ class PickupAdminController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['user', 'products']);
+        $order->load(['user', 'products.product']);
         return view('admin.offline.show', compact('order'));
     }
 
