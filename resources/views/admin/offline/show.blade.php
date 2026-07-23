@@ -38,12 +38,12 @@
         .badge-cancelled{ background: #fde8e8; color: #c0392b; }
         .badge-returned { background: #f0f0f0; color: #666; }
 
-        /* Product row */
-        .product-row { padding: 10px 0; border-bottom: 1px solid #f2f2f7; }
-        .product-row:last-child { border-bottom: none; }
-        .product-name { font-size: 15px; font-weight: 500; color: #1c1c1e; margin-bottom: 2px; }
-        .product-sub  { font-size: 13px; color: #8a9a9a; }
-        .product-price { font-size: 15px; font-weight: 600; float: right; margin-top: -20px; }
+        /* Product card — серая карточка как на скрине */
+        .product-card { background: #f2f4f4; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .product-card:last-child { margin-bottom: 0; }
+        .product-card-left .product-name { font-size: 15px; font-weight: 500; color: #1c1c1e; margin-bottom: 3px; }
+        .product-card-left .product-sub  { font-size: 13px; color: #8a9a9a; }
+        .product-card-right { font-size: 15px; font-weight: 600; color: #1c1c1e; white-space: nowrap; margin-left: 12px; }
 
         /* Timer banner */
         .timer-banner { background: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
@@ -159,10 +159,12 @@
         <span class="section-title">Товары</span>
     </div>
     @foreach ($order->products as $op)
-    <div class="product-row">
-        <div class="product-name">{{ $op->product_name }}</div>
-        <div class="product-sub">{{ number_format($op->price, 0, '.', ' ') }} ₸ × {{ $op->quantity }}</div>
-        <div class="product-price">{{ number_format($op->price * $op->quantity, 0, '.', ' ') }} ₸</div>
+    <div class="product-card">
+        <div class="product-card-left">
+            <div class="product-name">{{ $op->product_name }}</div>
+            <div class="product-sub">{{ number_format($op->price, 0, '.', ' ') }} ₸ × {{ $op->quantity }}</div>
+        </div>
+        <div class="product-card-right">{{ number_format($op->price * $op->quantity, 0, '.', ' ') }} ₸</div>
     </div>
     @endforeach
 </div>
