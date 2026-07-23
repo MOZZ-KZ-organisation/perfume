@@ -6,55 +6,74 @@
     <title>Заказ #{{ $order->id }}</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f7; color: #1c1c1e; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #eef4f4; color: #1c1c1e; min-height: 100vh; }
 
-        .header { background: #fff; border-bottom: 1px solid #e5e5ea; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
-        .back { font-size: 24px; text-decoration: none; color: #1c1c1e; line-height: 1; }
+        /* Header */
+        .header { background: #eef4f4; padding: 16px 20px 8px; display: flex; align-items: center; position: sticky; top: 0; z-index: 10; }
+        .back { font-size: 26px; color: #1c1c1e; text-decoration: none; margin-right: 12px; line-height: 1; }
         .header h1 { font-size: 17px; font-weight: 600; }
 
-        .content { padding: 12px; display: flex; flex-direction: column; gap: 12px; max-width: 600px; margin: 0 auto; }
+        /* Content */
+        .content { padding: 8px 16px 100px; display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 0 auto; }
 
-        .section { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-        .section-title { font-size: 12px; text-transform: uppercase; color: #888; letter-spacing: .05em; margin-bottom: 12px; }
+        /* Section card */
+        .section { background: #fff; border-radius: 16px; padding: 16px; }
+        .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .section-icon { width: 36px; height: 36px; border-radius: 10px; background: #e8f5f0; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .section-title { font-size: 16px; font-weight: 600; }
 
-        .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f2f2f7; }
+        /* Rows */
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f2f2f7; }
         .row:last-child { border-bottom: none; }
-        .row-label { font-size: 14px; color: #555; }
-        .row-value { font-size: 14px; font-weight: 500; }
-        .row-value.green { color: #27ae60; }
+        .row-label { font-size: 14px; color: #8a9a9a; }
+        .row-value { font-size: 14px; font-weight: 500; color: #1c1c1e; text-align: right; }
+        .row-value.green { color: #3aaa85; }
         .row-value.red   { color: #c0392b; }
+        .row-value.big   { font-size: 17px; font-weight: 700; }
 
-        .product-item { padding: 10px 0; border-bottom: 1px solid #f2f2f7; }
-        .product-item:last-child { border-bottom: none; }
-        .product-name { font-size: 15px; font-weight: 500; }
-        .product-meta { font-size: 13px; color: #888; margin-top: 2px; }
+        /* Badge */
+        .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+        .badge-awaiting { background: #e8f5f0; color: #3aaa85; }
+        .badge-paid     { background: #e8f5f0; color: #3aaa85; }
+        .badge-cancelled{ background: #fde8e8; color: #c0392b; }
+        .badge-returned { background: #f0f0f0; color: #666; }
 
-        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
-        .badge-awaiting { background: #fff3cd; color: #856404; }
-        .badge-paid     { background: #d1e7dd; color: #0f5132; }
-        .badge-cancelled{ background: #f8d7da; color: #842029; }
-        .badge-returned { background: #e2e3e5; color: #41464b; }
+        /* Product row */
+        .product-row { padding: 10px 0; border-bottom: 1px solid #f2f2f7; }
+        .product-row:last-child { border-bottom: none; }
+        .product-name { font-size: 15px; font-weight: 500; color: #1c1c1e; margin-bottom: 2px; }
+        .product-sub  { font-size: 13px; color: #8a9a9a; }
+        .product-price { font-size: 15px; font-weight: 600; float: right; margin-top: -20px; }
 
-        .timer-block { background: #fff3cd; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #856404; }
-        .timer-expired { background: #f8d7da; color: #842029; }
+        /* Timer banner */
+        .timer-banner { background: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+        .timer-banner.urgent { background: #fde8e8; }
+        .timer-circle { width: 40px; height: 40px; border-radius: 50%; background: #e8f5f0; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .timer-circle.urgent { background: #fde8e8; }
+        .timer-label { font-size: 12px; color: #8a9a9a; }
+        .timer-value { font-size: 16px; font-weight: 700; color: #3aaa85; }
+        .timer-value.urgent { color: #c0392b; }
 
-        .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 8px; }
+        /* Buttons */
+        .btn-wrap { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px 28px; background: #eef4f4; display: flex; flex-direction: column; gap: 8px; max-width: 480px; margin: 0 auto; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
         .btn-confirm { background: #1c1c1e; color: #fff; }
-        .btn-refund  { background: #f8d7da; color: #842029; }
-        .btn-disabled{ background: #e5e5ea; color: #888; cursor: not-allowed; }
+        .btn-refund  { background: #fde8e8; color: #c0392b; }
 
-        .alert { padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 4px; }
-        .alert-success { background: #d1e7dd; color: #0f5132; }
-        .alert-error   { background: #f8d7da; color: #842029; }
+        /* Flash */
+        .flash { padding: 12px 16px; border-radius: 12px; font-size: 14px; }
+        .flash-success { background: #e8f5f0; color: #1a7a55; }
+        .flash-error   { background: #fde8e8; color: #c0392b; }
 
-        .confirm-dialog { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: flex-end; }
-        .confirm-dialog.open { display: flex; }
-        .confirm-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 24px 20px 32px; width: 100%; }
-        .confirm-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
-        .confirm-text  { font-size: 14px; color: #555; margin-bottom: 20px; }
-        .confirm-btns  { display: flex; gap: 10px; }
-        .confirm-btns .btn { margin: 0; flex: 1; }
-        .btn-cancel-dialog { background: #f2f2f7; color: #1c1c1e; }
+        /* Dialog */
+        .dialog-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: flex-end; justify-content: center; }
+        .dialog-overlay.open { display: flex; }
+        .dialog-sheet { background: #fff; border-radius: 24px 24px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 480px; }
+        .dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+        .dialog-text  { font-size: 14px; color: #555; margin-bottom: 22px; line-height: 1.5; }
+        .dialog-btns  { display: flex; gap: 10px; }
+        .dialog-btns .btn { flex: 1; padding: 13px; font-size: 15px; }
+        .btn-cancel { background: #f2f2f7; color: #1c1c1e; }
     </style>
 </head>
 <body>
@@ -67,30 +86,60 @@
 <div class="content">
 
 @if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
+    <div class="flash flash-success">{{ session('success') }}</div>
 @endif
 @if (session('error'))
-    <div class="alert alert-error">{{ session('error') }}</div>
+    <div class="flash flash-error">{{ session('error') }}</div>
 @endif
 
 {{-- Таймер --}}
 @if ($order->status === 'awaiting_pickup' && $order->pickup_expires_at)
     @php
         $secsLeft = max(0, now()->diffInSeconds($order->pickup_expires_at, false));
-        $hLeft = floor($secsLeft / 3600);
-        $mLeft = floor(($secsLeft % 3600) / 60);
+        $h = floor($secsLeft / 3600);
+        $m = floor(($secsLeft % 3600) / 60);
+        $urgent = $secsLeft < 3600;
     @endphp
-    <div class="timer-block {{ $secsLeft === 0 ? 'timer-expired' : '' }}"
-         data-expires="{{ $order->pickup_expires_at->timestamp }}">
-        ⏱ <span id="timer-text">{{ $secsLeft > 0 ? "{$hLeft}ч {$mLeft}м до истечения" : 'Время истекло' }}</span>
+    <div class="timer-banner {{ $urgent ? 'urgent' : '' }}">
+        <div class="timer-circle {{ $urgent ? 'urgent' : '' }}">⏱</div>
+        <div>
+            <div class="timer-label">До истечения заказа</div>
+            <div class="timer-value {{ $urgent ? 'urgent' : '' }}"
+                 id="timer-value"
+                 data-expires="{{ $order->pickup_expires_at->timestamp }}">
+                {{ $secsLeft > 0 ? "{$h}ч {$m}м" : 'Время истекло' }}
+            </div>
+        </div>
     </div>
 @endif
 
-{{-- Клиент --}}
+{{-- Статус заявки --}}
 <div class="section">
-    <div class="section-title">Клиент</div>
-    <div class="row">
-        <span class="row-label">Имя</span>
+    <div class="section-head">
+        <div class="section-icon">🕐</div>
+        <span class="section-title">Статус заявки</span>
+    </div>
+    <div class="row-label" style="margin-bottom:8px">Текущий статус</div>
+    @php
+        $badgeClass = match($order->status) {
+            'awaiting_pickup' => 'badge-awaiting',
+            'paid'            => 'badge-paid',
+            'cancelled'       => 'badge-cancelled',
+            'returned'        => 'badge-returned',
+            default           => 'badge-awaiting',
+        };
+        $badgeLabel = match($order->status) {
+            'awaiting_pickup' => 'Ждёт забора',
+            'paid'            => 'Оплачен',
+            'cancelled'       => 'Отменён',
+            'returned'        => 'Возвращён',
+            default           => $order->status,
+        };
+    @endphp
+    <span class="badge {{ $badgeClass }}">{{ $badgeLabel }}</span>
+
+    <div class="row" style="margin-top:12px">
+        <span class="row-label">Клиент</span>
         <span class="row-value">{{ $order->user->name ?? '—' }}</span>
     </div>
     <div class="row">
@@ -98,46 +147,41 @@
         <span class="row-value">{{ $order->user->phone ?? '—' }}</span>
     </div>
     <div class="row">
-        <span class="row-label">Статус</span>
-        @php
-            $badgeClass = match($order->status) {
-                'awaiting_pickup' => 'badge-awaiting',
-                'paid'            => 'badge-paid',
-                'cancelled'       => 'badge-cancelled',
-                'returned'        => 'badge-returned',
-                default           => 'badge-awaiting',
-            };
-            $badgeLabel = match($order->status) {
-                'awaiting_pickup' => 'Ждёт забора',
-                'paid'            => 'Оплачен',
-                'cancelled'       => 'Отменён',
-                'returned'        => 'Возвращён',
-                default           => $order->status,
-            };
-        @endphp
-        <span class="badge {{ $badgeClass }}">{{ $badgeLabel }}</span>
+        <span class="row-label">Дата</span>
+        <span class="row-value">{{ $order->created_at->format('d.m.Y H:i') }}</span>
     </div>
 </div>
 
 {{-- Товары --}}
 <div class="section">
-    <div class="section-title">Состав заказа</div>
+    <div class="section-head">
+        <div class="section-icon">🛍</div>
+        <span class="section-title">Товары</span>
+    </div>
     @foreach ($order->products as $op)
-    <div class="product-item">
+    <div class="product-row">
         <div class="product-name">{{ $op->product_name }}</div>
-        <div class="product-meta">
-            {{ $op->quantity }} шт × {{ number_format($op->price, 0, '.', ' ') }} ₸
-            = {{ number_format($op->price * $op->quantity, 0, '.', ' ') }} ₸
-        </div>
+        <div class="product-sub">{{ number_format($op->price, 0, '.', ' ') }} ₸ × {{ $op->quantity }}</div>
+        <div class="product-price">{{ number_format($op->price * $op->quantity, 0, '.', ' ') }} ₸</div>
     </div>
     @endforeach
 </div>
 
-{{-- Финансы --}}
+{{-- Итого --}}
 <div class="section">
-    <div class="section-title">Расчёт</div>
+    <div class="section-head">
+        <div class="section-icon">🧾</div>
+        <span class="section-title">Итого</span>
+    </div>
+
     <div class="row">
-        <span class="row-label">Сумма товаров</span>
+        <span class="row-label">Статус оплаты</span>
+        <span class="row-value {{ in_array($order->status, ['paid']) ? 'green' : '' }}">
+            {{ $order->status === 'paid' ? 'Оплачен' : 'Ожидает оплаты' }}
+        </span>
+    </div>
+    <div class="row">
+        <span class="row-label">Стоимость товаров</span>
         <span class="row-value">{{ number_format($order->total, 0, '.', ' ') }} ₸</span>
     </div>
     @if ($order->bonus_used > 0)
@@ -146,87 +190,87 @@
         <span class="row-value red">−{{ number_format($order->bonus_used, 0, '.', ' ') }} ₸</span>
     </div>
     @endif
-    <div class="row">
-        <span class="row-label" style="font-weight:600">К оплате на кассе</span>
-        <span class="row-value" style="font-size:18px;font-weight:700">{{ number_format($order->paid_money, 0, '.', ' ') }} ₸</span>
-    </div>
     @if ($order->status === 'paid' && $order->cashback_earned > 0)
     <div class="row">
-        <span class="row-label">Кэшбэк начислен</span>
+        <span class="row-label">Начислен кэшбэк</span>
         <span class="row-value green">+{{ number_format($order->cashback_earned, 0, '.', ' ') }} ₸</span>
     </div>
     @endif
+    <div class="row">
+        <span class="row-label">К оплате</span>
+        <span class="row-value big">{{ number_format($order->paid_money, 0, '.', ' ') }} ₸</span>
+    </div>
 </div>
-
-{{-- Кнопки действий --}}
-@if ($order->status === 'awaiting_pickup')
-<button class="btn btn-confirm" onclick="openConfirm()">
-    ✓ Оплата принята
-</button>
-@endif
-
-@if ($order->status === 'paid')
-<button class="btn btn-refund" onclick="openRefund()">
-    ↩ Сделать возврат
-</button>
-@endif
 
 </div>{{-- end content --}}
 
-{{-- Диалог: подтверждение оплаты --}}
-<div class="confirm-dialog" id="dialog-confirm">
-    <div class="confirm-sheet">
-        <div class="confirm-title">Подтвердить оплату?</div>
-        <div class="confirm-text">
+{{-- Кнопки --}}
+@if ($order->status === 'awaiting_pickup' || $order->status === 'paid')
+<div class="btn-wrap">
+    @if ($order->status === 'awaiting_pickup')
+        <button class="btn btn-confirm" onclick="openDialog('dialog-confirm')">Оплата принята</button>
+    @endif
+    @if ($order->status === 'paid')
+        <button class="btn btn-refund" onclick="openDialog('dialog-refund')">Сделать возврат</button>
+    @endif
+</div>
+@endif
+
+{{-- Диалог: подтверждение --}}
+<div class="dialog-overlay" id="dialog-confirm">
+    <div class="dialog-sheet">
+        <div class="dialog-title">Подтвердить оплату?</div>
+        <div class="dialog-text">
             Клиент оплатил <strong>{{ number_format($order->paid_money, 0, '.', ' ') }} ₸</strong> на кассе.
             @if ($order->bonus_used > 0)
-                Бонусы ({{ number_format($order->bonus_used, 0, '.', ' ') }} ₸) будут списаны, кэшбэк начислен.
+                <br>Бонусы <strong>{{ number_format($order->bonus_used, 0, '.', ' ') }} ₸</strong> будут списаны, кэшбэк начислен.
             @endif
         </div>
-        <div class="confirm-btns">
-            <button class="btn btn-cancel-dialog" onclick="closeDialog('dialog-confirm')">Отмена</button>
+        <div class="dialog-btns">
+            <button class="btn btn-cancel" onclick="closeDialog('dialog-confirm')">Отмена</button>
             <form method="POST" action="{{ url('/admin/offline/' . $order->id . '/confirm') }}" style="flex:1">
                 @csrf
-                <button class="btn btn-confirm" type="submit">Подтвердить</button>
+                <button class="btn btn-confirm" type="submit" style="width:100%">Подтвердить</button>
             </form>
         </div>
     </div>
 </div>
 
 {{-- Диалог: возврат --}}
-<div class="confirm-dialog" id="dialog-refund">
-    <div class="confirm-sheet">
-        <div class="confirm-title">Оформить возврат?</div>
-        <div class="confirm-text">
-            Кэшбэк будет отменён. Потраченные бонусы возвращены (если промо ещё активно).
+<div class="dialog-overlay" id="dialog-refund">
+    <div class="dialog-sheet">
+        <div class="dialog-title">Оформить возврат?</div>
+        <div class="dialog-text">
+            Кэшбэк будет отменён.
+            @if ($order->bonus_used > 0)
+                Бонусы <strong>{{ number_format($order->bonus_used, 0, '.', ' ') }} ₸</strong> будут возвращены клиенту (если срок промо не истёк).
+            @endif
         </div>
-        <div class="confirm-btns">
-            <button class="btn btn-cancel-dialog" onclick="closeDialog('dialog-refund')">Отмена</button>
+        <div class="dialog-btns">
+            <button class="btn btn-cancel" onclick="closeDialog('dialog-refund')">Отмена</button>
             <form method="POST" action="{{ url('/admin/offline/' . $order->id . '/refund') }}" style="flex:1">
                 @csrf
-                <button class="btn btn-refund" type="submit">Возврат</button>
+                <button class="btn btn-refund" type="submit" style="width:100%">Возврат</button>
             </form>
         </div>
     </div>
 </div>
 
 <script>
-function openConfirm() { document.getElementById('dialog-confirm').classList.add('open'); }
-function openRefund()  { document.getElementById('dialog-refund').classList.add('open'); }
+function openDialog(id)  { document.getElementById(id).classList.add('open'); }
 function closeDialog(id) { document.getElementById(id).classList.remove('open'); }
 
-// Таймер
-const timerEl = document.getElementById('timer-text');
-const expiresEl = document.querySelector('[data-expires]');
-if (timerEl && expiresEl) {
+// Живой таймер
+const timerEl = document.getElementById('timer-value');
+if (timerEl) {
     function tick() {
-        const left = Math.max(0, parseInt(expiresEl.dataset.expires) * 1000 - Date.now());
+        const left = Math.max(0, parseInt(timerEl.dataset.expires) * 1000 - Date.now());
         const h = Math.floor(left / 3600000);
         const m = Math.floor((left % 3600000) / 60000);
-        timerEl.textContent = left > 0 ? `${h}ч ${m}м до истечения` : 'Время истекло';
+        timerEl.textContent = left > 0 ? `${h}ч ${m}м` : 'Время истекло';
+        timerEl.className = 'timer-value' + (left < 3600000 ? ' urgent' : '');
     }
     setInterval(tick, 30000);
-    tick();
 }
 </script>
 </body>
