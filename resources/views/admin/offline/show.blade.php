@@ -70,6 +70,9 @@
         .pin-label { font-size: 13px; color: #8a9a9a; margin-bottom: 6px; }
         .pin-input { width: 100%; padding: 13px 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; font-size: 20px; letter-spacing: 6px; text-align: center; outline: none; -webkit-text-security: disc; }
         .pin-input:focus { border-color: #3aaa85; }
+
+        /* Dialog — скрыт по умолчанию, показывается только при нажатии кнопки */
+        .dialog-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: flex-end; justify-content: center; }
         .dialog-overlay.open { display: flex; }
         .dialog-sheet { background: #fff; border-radius: 24px 24px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 480px; }
         .dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
@@ -162,16 +165,6 @@
         <span class="section-title">Товары</span>
     </div>
     @foreach ($order->products as $op)
-    @php
-        // Логируем что реально приходит из БД
-        \Illuminate\Support\Facades\Log::debug('PickupAdmin show product', [
-            'order_product_id' => $op->id,
-            'product_id'       => $op->product_id,
-            'product_relation' => $op->product?->toArray(),
-            'price'            => $op->price,
-            'quantity'         => $op->quantity,
-        ]);
-    @endphp
     <div class="product-card">
         <div class="product-card-left">
             <div class="product-name">{{ $op->product->name ?? '— нет названия (product_id: ' . $op->product_id . ')' }}</div>
