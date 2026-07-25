@@ -59,6 +59,10 @@
 
 <div class="header">
     <h1>Мои заказы</h1>
+    <form method="POST" action="/admin/offline/logout" style="margin:0">
+        @csrf
+        <button type="submit" style="background:none;border:none;font-size:13px;color:#8a9a9a;cursor:pointer;padding:4px 0;">Выйти</button>
+    </form>
 </div>
 
 <div class="tabs">

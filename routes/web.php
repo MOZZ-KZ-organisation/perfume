@@ -67,12 +67,18 @@ Route::get('admin/orders', [OrdersAdminController::class, 'index'])
     ->name('voyager.orders.index');
 
 // ── Страница консультанта на точке самовывоза ─────────────────────────────
-// Отдельный URL, только для admin.user, только эти три роута
-Route::middleware(['retail.or.admin'])->prefix('admin/offline')->group(function () {
-    Route::get('/',                                    [\App\Http\Controllers\PickupAdminController::class, 'index'])->name('offline.index');
-    Route::get('/{order}',                             [\App\Http\Controllers\PickupAdminController::class, 'show'])->name('offline.show');
-    Route::post('/{order}/confirm',                    [\App\Http\Controllers\PickupAdminController::class, 'confirmPayment'])->name('offline.confirm');
-    Route::post('/{order}/refund',                     [\App\Http\Controllers\PickupAdminController::class, 'refund'])->name('offline.refund');
+// Без авторизации — список открыт для всех по ссылке.
+// Действия (confirm/refund) защищены PIN-кодом внутри контроллера.
+Route::prefix('admin/offline')->group(function () {
+    // PIN-вход (без сессии)
+    Route::get('/pin',              [\App\Http\Controllers\PickupAdminController::class, 'pinForm'])->name('offline.pin');
+    Route::post('/pin',             [\App\Http\Controllers\PickupAdminController::class, 'pinSubmit'])->name('offline.pin.submit');
+    Route::post('/logout',          [\App\Http\Controllers\PickupAdminController::class, 'pinLogout'])->name('offline.logout');
+    // Основные страницы (сессия проверяется внутри контроллера)
+    Route::get('/',                 [\App\Http\Controllers\PickupAdminController::class, 'index'])->name('offline.index');
+    Route::get('/{order}',          [\App\Http\Controllers\PickupAdminController::class, 'show'])->name('offline.show');
+    Route::post('/{order}/confirm', [\App\Http\Controllers\PickupAdminController::class, 'confirmPayment'])->name('offline.confirm');
+    Route::post('/{order}/refund',  [\App\Http\Controllers\PickupAdminController::class, 'refund'])->name('offline.refund');
 });
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();

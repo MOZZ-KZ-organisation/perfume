@@ -65,8 +65,11 @@
         .flash-success { background: #e8f5f0; color: #1a7a55; }
         .flash-error   { background: #fde8e8; color: #c0392b; }
 
-        /* Dialog */
-        .dialog-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: flex-end; justify-content: center; }
+        /* PIN input */
+        .pin-wrap { margin-bottom: 18px; }
+        .pin-label { font-size: 13px; color: #8a9a9a; margin-bottom: 6px; }
+        .pin-input { width: 100%; padding: 13px 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; font-size: 20px; letter-spacing: 6px; text-align: center; outline: none; -webkit-text-security: disc; }
+        .pin-input:focus { border-color: #3aaa85; }
         .dialog-overlay.open { display: flex; }
         .dialog-sheet { background: #fff; border-radius: 24px 24px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 480px; }
         .dialog-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
