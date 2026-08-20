@@ -157,6 +157,67 @@ class OrderController extends Controller
         return new OrderResource($order->load(['products', 'address', 'pickupPoint']));
     }
 
+    public function cancel(Order $order)
+    {
+        // Только свой заказ
+        if ($order->user_id !== Auth::id()) {
+            abort(403, 'Forbidden');
+        }
+ 
+        // Отменить можно только awaiting_pickup
+        if ($order->status !== 'awaiting_pickup') {
+            return response()->json([
+                'message' => 'Отмена невозможна. Заказ уже обработан или не является самовывозом.'
+            ], 422);
+        }
+ 
+        DB::transaction(function () use ($order) {
+            $user = $order->user;
+ 
+            // Бонусы при awaiting_pickup ещё НЕ были реально списаны —
+            // они лишь «зарезервированы» в поле bonus_used заказа.
+            // Но если промо-бонус уже был consume() при создании — возвращаем.
+            // Проверяем по BonusTransaction были ли реальные списания для этого заказа.
+            $promoSpent = BonusTransaction::where('user_id', $user->id)
+                ->where('type', 'promo')
+                ->where('amount', '<', 0)
+                ->where('reason', 'like', "%#{$order->id}%")
+                ->sum('amount');
+ 
+            $cashSpent = BonusTransaction::where('user_id', $user->id)
+                ->where('type', 'cash')
+                ->where('amount', '<', 0)
+                ->where('reason', 'like', "%#{$order->id}%")
+                ->sum('amount');
+ 
+            // Возврат промо-бонусов (если были списаны)
+            $promoToReturn = abs($promoSpent);
+            if ($promoToReturn > 0) {
+                app(PromoBonusService::class)->refund($user, $promoToReturn, $order->id);
+            }
+ 
+            // Возврат кэш-бонусов (если были списаны)
+            $cashToReturn = abs($cashSpent);
+            if ($cashToReturn > 0) {
+                $user->cash_bonus += $cashToReturn;
+                BonusTransaction::create([
+                    'user_id' => $user->id,
+                    'type'    => 'cash',
+                    'amount'  => $cashToReturn,
+                    'reason'  => "Возврат кэш-бонусов: отмена заказа #{$order->id}",
+                ]);
+            }
+ 
+            $user->save();
+            $order->update(['status' => 'cancelled']);
+        });
+ 
+        return response()->json([
+            'message' => 'Заказ отменён.',
+            'order'   => new OrderResource($order->fresh()->load(['products', 'address'])),
+        ]);
+    }
+
     public function checkout()
     {
         return new CheckoutResource(auth()->user());
