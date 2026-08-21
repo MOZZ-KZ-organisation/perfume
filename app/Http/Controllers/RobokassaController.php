@@ -19,6 +19,11 @@ class RobokassaController extends Controller
     public function createPayment(CreatePaymentRequest $request)
     {
         $order = Order::findOrFail($request->order_id);
+        if ($order->delivery_type === 'pickup') {
+            return response()->json([
+                'message' => 'Заказ самовывоза оплачивается на точке выдачи, онлайн-оплата недоступна.'
+            ], 422);
+        }
         if ((float)$request->paid_money !== (float)$order->paid_money) {
             return response()->json([
                 'message' => 'Invalid paid_money value'
