@@ -336,21 +336,21 @@
                                             </td>
                                         @endforeach
                                         <td class="no-sort no-click bread-actions">
-                                            <button
-                                                class="btn btn-primary btn-sm pull-right"
-                                                data-toggle="modal"
-                                                data-target="#productsModal-{{ $data->id }}">
-                                                Товары
-                                            </button>
                                             @if ($data->status === 'paid' && $data->delivery_type === 'courier')
                                                 <button
                                                     class="btn btn-danger btn-sm pull-right"
-                                                    style="margin-right:6px"
                                                     data-toggle="modal"
                                                     data-target="#cancelModal-{{ $data->id }}">
                                                     Отменить заказ
                                                 </button>
                                             @endif
+                                            <button
+                                                class="btn btn-primary btn-sm pull-right"
+                                                style="margin-right:6px"
+                                                data-toggle="modal"
+                                                data-target="#productsModal-{{ $data->id }}">
+                                                Товары
+                                            </button>
                                             @foreach($actions as $action)
                                                 @if (!method_exists($action, 'massAction'))
                                                     @include('voyager::bread.partials.actions', ['action' => $action])
