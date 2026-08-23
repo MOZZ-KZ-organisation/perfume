@@ -342,6 +342,15 @@
                                                 data-target="#productsModal-{{ $data->id }}">
                                                 Товары
                                             </button>
+                                            @if ($data->status === 'paid' && $data->delivery_type === 'courier')
+                                                <button
+                                                    class="btn btn-danger btn-sm pull-right"
+                                                    style="margin-right:6px"
+                                                    data-toggle="modal"
+                                                    data-target="#cancelModal-{{ $data->id }}">
+                                                    Отменить заказ
+                                                </button>
+                                            @endif
                                             @foreach($actions as $action)
                                                 @if (!method_exists($action, 'massAction'))
                                                     @include('voyager::bread.partials.actions', ['action' => $action])
@@ -349,6 +358,37 @@
                                             @endforeach
                                         </td>
                                     </tr>
+                                    @if ($data->status === 'paid' && $data->delivery_type === 'courier')
+                                    <div class="modal modal-danger fade" tabindex="-1" id="cancelModal-{{ $data->id }}" role="dialog">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                    <h4 class="modal-title">Отменить заказ #{{ $data->id }}?</h4>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Будет выполнено:</p>
+                                                    <ul>
+                                                        @if ($data->bonus_used > 0)
+                                                            <li>Возврат списанных бонусов: <strong>{{ number_format($data->bonus_used, 0, '.', ' ') }} ₸</strong></li>
+                                                        @endif
+                                                        @if ($data->cashback_earned > 0)
+                                                            <li>Отмена начисленного кэшбэка: <strong>{{ number_format($data->cashback_earned, 0, '.', ' ') }} ₸</strong></li>
+                                                        @endif
+                                                        <li>Удаление неиспользованных жетонов за этот заказ</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <form action="{{ route('voyager.orders.cancel', $data->id) }}" method="POST">
+                                                        @csrf
+                                                        <button type="button" class="btn btn-default" data-dismiss="modal">Отмена</button>
+                                                        <button type="submit" class="btn btn-danger">Подтвердить отмену</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
                                     @endforeach
                                 </tbody>
                             </table>

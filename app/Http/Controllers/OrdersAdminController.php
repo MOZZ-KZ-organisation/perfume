@@ -2,14 +2,118 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BonusTransaction;
 use App\Models\Order;
+use App\Models\UserToken;
+use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use TCG\Voyager\Facades\Voyager;
 use TCG\Voyager\Http\Controllers\VoyagerBaseController;
 
 class OrdersAdminController extends VoyagerBaseController
 {
+    /**
+     * Отмена заказа с доставкой (курьер). Доступна только из админки.
+     * Возвращает списанные бонусы, отменяет начисленный кэшбэк,
+     * удаляет неиспользованные жетоны, откатывает total_spent.
+     */
+    public function cancel(Request $request, Order $order)
+    {
+        $this->authorize('edit', $order);
+
+        if ($order->status !== 'paid') {
+            return back()->with([
+                'message'    => 'Отменить можно только оплаченный заказ.',
+                'alert-type' => 'error',
+            ]);
+        }
+
+        if ($order->delivery_type !== 'courier') {
+            return back()->with([
+                'message'    => 'Заказы самовывоза отменяются на странице кассира (/admin/offline).',
+                'alert-type' => 'error',
+            ]);
+        }
+
+        DB::transaction(function () use ($order) {
+            $user = $order->user;
+
+            // 1. Возврат списанных бонусов (promo → cash, как при оплате)
+            if ($order->bonus_used > 0) {
+                $remaining = (float) $order->bonus_used;
+
+                // Промо возвращаем через сервис — он сам не тронет уже истёкшие транзакции
+                $promoReturned = app(PromoBonusService::class)->refund($user, $remaining, $order->id);
+                $remaining -= $promoReturned;
+
+                // Остаток (то что было списано как кэш, либо промо уже истекло) — в кэш
+                if ($remaining > 0) {
+                    $user->cash_bonus += $remaining;
+                    BonusTransaction::create([
+                        'user_id' => $user->id,
+                        'type'    => 'cash',
+                        'amount'  => $remaining,
+                        'reason'  => "Возврат кэш-бонусов: отмена заказа #{$order->id} (админ)",
+                    ]);
+                }
+            }
+
+            // 2. Отмена начисленного кэшбэка
+            if ($order->cashback_earned > 0) {
+                $toRemove = min((float) $order->cashback_earned, (float) $user->cash_bonus);
+                $user->cash_bonus -= $toRemove;
+                BonusTransaction::create([
+                    'user_id' => $user->id,
+                    'type'    => 'cash',
+                    'amount'  => -$toRemove,
+                    'reason'  => "Отмена кэшбэка: отмена заказа #{$order->id} (админ)",
+                ]);
+            }
+
+            // 3. Удаление неиспользованных жетонов, начисленных за этот заказ
+            $tokensToRemove = UserToken::where('order_id', $order->id)
+                ->where('spent', false)
+                ->get();
+
+            if ($tokensToRemove->isNotEmpty()) {
+                $tokensToRemove->each->delete();
+            }
+
+            $alreadySpentCount = UserToken::where('order_id', $order->id)
+                ->where('spent', true)
+                ->count();
+            if ($alreadySpentCount > 0) {
+                Log::warning('OrdersAdminController::cancel — жетоны уже потрачены, не удалены', [
+                    'order_id' => $order->id,
+                    'count'    => $alreadySpentCount,
+                ]);
+            }
+
+            // 4. Откат total_spent
+            $user->total_spent = max(0, $user->total_spent - (float) $order->paid_money);
+            $user->save();
+
+            // 5. Статус заказа
+            $order->update(['status' => 'cancelled']);
+
+            Log::info('Order cancelled by admin', [
+                'order_id' => $order->id,
+                'admin_id' => Auth::id(),
+                'bonus_used'      => $order->bonus_used,
+                'cashback_earned' => $order->cashback_earned,
+                'tokens_removed'  => $tokensToRemove->count(),
+            ]);
+        });
+
+        return back()->with([
+            'message'    => "Заказ #{$order->id} отменён. Бонусы возвращены, кэшбэк отменён.",
+            'alert-type' => 'success',
+        ]);
+    }
+
     /**
      * Override Voyager's index to inject our custom filters into the query
      * before Voyager calls paginate()/get().

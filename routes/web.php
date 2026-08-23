@@ -65,6 +65,8 @@ Route::get('admin/orders/export', [OrdersAdminController::class, 'export'])
     ->name('voyager.orders.export');
 Route::get('admin/orders', [OrdersAdminController::class, 'index'])
     ->name('voyager.orders.index');
+Route::middleware(['admin.user'])->post('admin/orders/{order}/cancel', [OrdersAdminController::class, 'cancel'])
+    ->name('voyager.orders.cancel');
 
 // ── Страница консультанта на точке самовывоза ─────────────────────────────
 // Без авторизации — список открыт для всех по ссылке.
