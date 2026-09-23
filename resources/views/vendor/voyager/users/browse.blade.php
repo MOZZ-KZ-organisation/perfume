@@ -24,6 +24,9 @@
                     <i class="voyager-bell"></i> Отправить уведомление выбранным
                 </button>
             </form>
+            <a href="{{ route('voyager.users.export') }}" class="btn btn-success">
+                <i class="voyager-download"></i> Экспорт Excel
+            </a>
         </div>
         @can('edit', app($dataType->model_name))
             @if(!empty($dataType->order_column) && !empty($dataType->order_display_column))
@@ -105,6 +108,10 @@
                                             @endif
                                         </th>
                                         @endforeach
+                                        <th class="dt-not-orderable">Дата регистрации</th>
+                                        <th class="dt-not-orderable">Кол-во заказов</th>
+                                        <th class="dt-not-orderable">Сумма заказов</th>
+                                        <th class="dt-not-orderable">Активные жетоны</th>
                                         <th class="actions text-right dt-not-orderable">{{ __('voyager::generic.actions') }}</th>
                                     </tr>
                                 </thead>
@@ -250,6 +257,18 @@
                                                 @endif
                                             </td>
                                         @endforeach
+                                        <td>{{ optional($data->created_at)->format('d.m.Y H:i') }}</td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-info show-user-orders"
+                                                    data-user-id="{{ $data->id }}"
+                                                    data-user-name="{{ $data->name }}"
+                                                    title="Показать все заказы пользователя">
+                                                <i class="voyager-eye"></i> {{ (int) $data->orders_count }}
+                                            </button>
+                                        </td>
+                                        <td>{{ number_format((float) $data->orders_total_paid, 0, '.', ' ') }}</td>
+                                        <td>{{ (int) $data->active_tokens_count }}</td>
                                         <td class="no-sort no-click bread-actions">
                                             @foreach($actions as $action)
                                                 @if (!method_exists($action, 'massAction'))
@@ -383,6 +402,53 @@
         </div>
     </div>
     </div>
+    <!-- Modal: Заказы пользователя -->
+    <div class="modal fade" id="userOrdersModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="userOrdersModalTitle">Заказы пользователя</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="userOrdersListView">
+                        <div id="userOrdersListLoading" class="text-center" style="padding: 20px;">
+                            <i class="voyager-refresh"></i> Загрузка...
+                        </div>
+                        <table class="table table-bordered" id="userOrdersListTable" style="display:none;">
+                            <thead>
+                            <tr>
+                                <th>№ Заказа</th>
+                                <th>Дата</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="userOrdersListBody"></tbody>
+                        </table>
+                        <p id="userOrdersEmpty" style="display:none;">У пользователя пока нет заказов.</p>
+                    </div>
+                    <div id="userOrderDetailView" style="display:none;">
+                        <button type="button" class="btn btn-default btn-sm" id="userOrderDetailBack">
+                            <i class="voyager-caret-left"></i> Назад к списку заказов
+                        </button>
+                        <hr>
+                        <div id="userOrderDetailBody">
+                            <div class="text-center" style="padding: 20px;">
+                                <i class="voyager-refresh"></i> Загрузка...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-default" data-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @stop
 @section('css')
 @if(!$dataType->server_side && config('dashboard.data_tables.responsive'))
@@ -472,6 +538,81 @@
                 return false;
             }
             $('#massPushModal').modal('show');
+        });
+
+        // ── Модалка "Заказы пользователя" ───────────────────────────────
+        const usersOrdersRoute = '{{ url("admin/users") }}';
+        let currentOrdersUserId = null;
+
+        function showOrdersListView() {
+            $('#userOrderDetailView').hide();
+            $('#userOrdersListView').show();
+        }
+
+        function renderOrdersList(orders) {
+            const $body = $('#userOrdersListBody').empty();
+            if (!orders.length) {
+                $('#userOrdersListTable').hide();
+                $('#userOrdersEmpty').show();
+                return;
+            }
+            $('#userOrdersEmpty').hide();
+            orders.forEach(function (order) {
+                const badgeClass = order.is_paid ? 'label-success' : 'label-default';
+                const row = $('<tr>');
+                row.append($('<td>').text('#' + order.id));
+                row.append($('<td>').text(order.date || ''));
+                row.append($('<td>').text(Number(order.paid_total).toLocaleString('ru-RU') + ' ₸'));
+                row.append($('<td>').append($('<span class="label ' + badgeClass + '">').text(order.status)));
+                const btn = $('<button type="button" class="btn btn-xs btn-info view-order-detail">')
+                    .attr('data-order-id', order.id)
+                    .html('<i class="voyager-eye"></i> Состав заказа');
+                row.append($('<td>').append(btn));
+                $body.append(row);
+            });
+            $('#userOrdersListTable').show();
+        }
+
+        $(document).on('click', '.show-user-orders', function () {
+            const userId = $(this).data('user-id');
+            const userName = $(this).data('user-name');
+            currentOrdersUserId = userId;
+
+            $('#userOrdersModalTitle').text('Заказы пользователя: ' + userName);
+            $('#userOrdersListTable').hide();
+            $('#userOrdersEmpty').hide();
+            $('#userOrdersListLoading').show();
+            showOrdersListView();
+            $('#userOrdersModal').modal('show');
+
+            $.getJSON(usersOrdersRoute + '/' + userId + '/orders')
+                .done(function (data) {
+                    $('#userOrdersListLoading').hide();
+                    renderOrdersList(data.orders || []);
+                })
+                .fail(function () {
+                    $('#userOrdersListLoading').hide();
+                    $('#userOrdersEmpty').text('Не удалось загрузить заказы.').show();
+                });
+        });
+
+        $(document).on('click', '.view-order-detail', function () {
+            const orderId = $(this).data('order-id');
+            $('#userOrderDetailBody').html('<div class="text-center" style="padding: 20px;"><i class="voyager-refresh"></i> Загрузка...</div>');
+            $('#userOrdersListView').hide();
+            $('#userOrderDetailView').show();
+
+            $.get(usersOrdersRoute + '/' + currentOrdersUserId + '/orders/' + orderId)
+                .done(function (html) {
+                    $('#userOrderDetailBody').html(html);
+                })
+                .fail(function () {
+                    $('#userOrderDetailBody').html('<p>Не удалось загрузить состав заказа.</p>');
+                });
+        });
+
+        $('#userOrderDetailBack').on('click', function () {
+            showOrdersListView();
         });
     </script>
 @stop

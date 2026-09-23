@@ -6,6 +6,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\StoryBannerController;
 use App\Http\Controllers\DeliveryPriceController;
 use App\Http\Controllers\OrdersAdminController;
+use App\Http\Controllers\UsersAdminController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\UserAddressController;
@@ -61,6 +62,16 @@ Route::group([
         [DeliveryPriceController::class, 'update']
     )->name('admin.delivery-prices.update');
 });
+// ── Пользователи: доп. колонки, экспорт в xlsx и просмотр состава заказов ──
+Route::get('admin/users/export', [UsersAdminController::class, 'export'])
+    ->name('voyager.users.export');
+Route::get('admin/users/{user}/orders', [UsersAdminController::class, 'ordersList'])
+    ->name('voyager.users.orders');
+Route::get('admin/users/{user}/orders/{order}', [UsersAdminController::class, 'orderDetail'])
+    ->name('voyager.users.orderDetail');
+Route::get('admin/users', [UsersAdminController::class, 'index'])
+    ->name('voyager.users.index');
+
 Route::get('admin/orders/export', [OrdersAdminController::class, 'export'])
     ->name('voyager.orders.export');
 Route::get('admin/orders', [OrdersAdminController::class, 'index'])
