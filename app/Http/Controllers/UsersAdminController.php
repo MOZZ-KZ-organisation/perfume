@@ -29,7 +29,7 @@ class UsersAdminController extends VoyagerBaseController
      */
     public function ordersList(Request $request, User $user)
     {
-        $this->authorize('browse', User::class);
+        $this->authorize('browse', app(User::class));
 
         $orders = $user->orders()
             ->orderByDesc('created_at')
@@ -59,7 +59,7 @@ class UsersAdminController extends VoyagerBaseController
      */
     public function orderDetail(Request $request, User $user, Order $order)
     {
-        $this->authorize('browse', User::class);
+        $this->authorize('browse', app(User::class));
 
         if ((int) $order->user_id !== (int) $user->id) {
             abort(404);
@@ -237,7 +237,7 @@ class UsersAdminController extends VoyagerBaseController
      */
     public function export(Request $request)
     {
-        $this->authorize('browse', User::class);
+        $this->authorize('browse', app(User::class));
 
         $query = User::query();
         $query->addSelect([
