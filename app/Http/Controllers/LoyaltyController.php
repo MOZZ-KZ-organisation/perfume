@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\OfflineSaleService;
+use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -78,7 +79,7 @@ class LoyaltyController extends Controller
         }
 
         $cashBonus  = $user->cashBonusExpired() ? 0 : (float) $user->cash_bonus;
-        $promoBonus = (float) $user->promo_bonus;
+        $promoBonus = app(PromoBonusService::class)->available($user);
         $total      = $cashBonus + $promoBonus;
 
         $response = [

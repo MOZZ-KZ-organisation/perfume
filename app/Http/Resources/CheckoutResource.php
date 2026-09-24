@@ -8,6 +8,7 @@ use App\Models\DeliveryPriceInterval;
 use App\Models\PickupPoint;
 use App\Models\Reward;
 use App\Services\CdekService;
+use App\Services\PromoBonusService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CheckoutResource extends JsonResource
@@ -18,7 +19,7 @@ class CheckoutResource extends JsonResource
         $total = $items->sum(
             fn($item) => $item->product->discounted_price * $item->quantity
         );
-        $bonusAvailable = $this->cash_bonus + $this->promo_bonus;
+        $bonusAvailable = $this->cash_bonus + app(PromoBonusService::class)->available($this->resource);
         $maxBonusUsage = floor($total * 0.3);
         $bonusToUse = min($bonusAvailable, $maxBonusUsage);
         $finalTotal = max($total - $bonusToUse, 0);

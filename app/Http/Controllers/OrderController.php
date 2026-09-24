@@ -63,7 +63,7 @@ class OrderController extends Controller
         }
 
         $total          = $cartItems->sum(fn($item) => $item->product->discounted_price * $item->quantity);
-        $bonusAvailable = $user->cash_bonus + $user->promo_bonus;
+        $bonusAvailable = $user->cash_bonus + app(PromoBonusService::class)->available($user);
         $maxBonusUsage  = floor($total * 0.3);
         $bonusUsed      = 0;
 

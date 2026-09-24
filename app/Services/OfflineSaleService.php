@@ -26,7 +26,7 @@ class OfflineSaleService
     public function calculateAvailableBonus(User $user, float $amount): array
     {
         $limit     = floor($amount * self::BONUS_LIMIT_PERCENT / 100);
-        $available = $user->promo_bonus + ($user->cashBonusExpired() ? 0 : $user->cash_bonus);
+        $available = $this->promoBonusService->available($user) + ($user->cashBonusExpired() ? 0 : $user->cash_bonus);
         $canUse    = min($available, $limit);
 
         return [
@@ -73,8 +73,9 @@ class OfflineSaleService
                     $remaining = $toDeduct;
 
                     // Сначала промо-бонусы (они сгорают раньше)
-                    if ($user->promo_bonus > 0) {
-                        $promoToUse = min($remaining, $user->promo_bonus);
+                    $promoAvailable = $this->promoBonusService->available($user);
+                    if ($promoAvailable > 0) {
+                        $promoToUse = min($remaining, $promoAvailable);
                         if ($promoToUse > 0) {
                             $this->promoBonusService->consume($user, $promoToUse);
                             $remaining -= $promoToUse;

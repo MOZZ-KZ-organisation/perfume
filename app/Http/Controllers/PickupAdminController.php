@@ -110,8 +110,9 @@ class PickupAdminController extends Controller
             if ($order->bonus_used > 0) {
                 $remaining = (float) $order->bonus_used;
 
-                if ($user->promo_bonus > 0) {
-                    $promoToUse = min($remaining, (float) $user->promo_bonus);
+                $promoAvailable = app(PromoBonusService::class)->available($user);
+                if ($promoAvailable > 0) {
+                    $promoToUse = min($remaining, $promoAvailable);
                     if ($promoToUse > 0) {
                         app(PromoBonusService::class)->consume($user, $promoToUse);
                         $remaining -= $promoToUse;

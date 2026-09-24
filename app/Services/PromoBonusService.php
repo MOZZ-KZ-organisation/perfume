@@ -8,6 +8,26 @@ use Illuminate\Support\Facades\DB;
 
 class PromoBonusService
 {
+    /**
+     * Реально доступные промо-бонусы клиента.
+     * Считаем только по живым транзакциям (не сгоревшим и с остатком),
+     * а не по счётчику users.promo_bonus, который обнуляется кроном с задержкой.
+     */
+    public function available(User $user): float
+    {
+        $live = (float) BonusTransaction::where('user_id', $user->id)
+            ->where('type', 'promo')
+            ->where('expired', false)
+            ->where(function ($q) {
+                $q->whereNull('expire_at')
+                  ->orWhere('expire_at', '>', now());
+            })
+            ->whereRaw('amount > used_amount') // отсекает строки-списания с отрицательным amount
+            ->sum(DB::raw('amount - used_amount'));
+
+        return max(0.0, min($live, (float) $user->promo_bonus));
+    }
+
     public function consume(User $user, float $amount): void
     {
         DB::transaction(function () use ($user, $amount) {
@@ -33,7 +53,7 @@ class PromoBonusService
                     $remaining -= $toUse;
                 }
             }
-            if ($remaining > 0) {
+            if (round($remaining, 2) > 0) {
                 throw new \Exception('Недостаточно промо-бонусов');
             }
             $user->decrement('promo_bonus', $amount);

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\BonusTransaction;
+use App\Services\PromoBonusService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,7 +12,7 @@ class BonusResource extends JsonResource
     public function toArray($request): array
     {
         $cashbackBonus = $this->cash_bonus ?? 0;
-        $promoBonus    = $this->promo_bonus ?? 0;
+        $promoBonus    = app(PromoBonusService::class)->available($this->resource);
         $totalBonus    = $cashbackBonus + $promoBonus;
         $currentLevel  = $this->loyaltyLevel();
         $nextLevel     = $this->getNextLevel();
