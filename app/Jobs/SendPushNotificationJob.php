@@ -31,7 +31,7 @@ class SendPushNotificationJob
         if (!empty($this->userIds)) {
             $query->whereIn('id', $this->userIds);
         }
-        $tokens = $query->pluck('device_token')->toArray();
+        $tokens = $query->pluck('device_token')->unique()->values()->toArray();
         if (empty($tokens)) {
             \Log::info('FCM: нет доступных пользователей для уведомления.');
             return;

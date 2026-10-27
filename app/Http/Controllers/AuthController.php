@@ -91,6 +91,9 @@ class AuthController extends Controller
     public function saveDeviceToken(DeviceTokenRequest $request)
     {
         $user = auth()->user();
+        User::where('device_token', $request->device_token)
+            ->where('id', '!=', $user->id)
+            ->update(['device_token' => null]);
         $user->update(['device_token' => $request->device_token]);
         return response()->json(['message' => 'FCM token saved successfully']);
     }
