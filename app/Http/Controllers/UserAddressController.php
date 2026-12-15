@@ -10,6 +10,7 @@ use App\Jobs\SendPushNotificationJob;
 use App\Models\CdekZone;
 use App\Models\PushNotification;
 use App\Models\Segment;
+use App\Models\User;
 use App\Models\UserAddress;
 use App\Services\CdekService;
 use Illuminate\Http\Request;
@@ -79,6 +80,37 @@ class UserAddressController extends Controller
 
     public function massPush(MassPushRequest $request)
     {
+        $rawIds = collect($request->input('user_ids', []))
+            ->flatMap(fn($ids) => explode(',', (string) $ids))
+            ->map(fn($id) => trim($id))
+            ->filter()
+            ->values();
+
+        // «Всем»: глобальное уведомление. Его подхватит планировщик (schedule:run, каждую минуту)
+        // и отправит всем, у кого есть device_token; оно же показывается в списке уведомлений.
+        if ($rawIds->contains('all') && !$request->filled('segment_id')) {
+            try {
+                PushNotification::create([
+                    'title'        => $request->title,
+                    'body'         => $request->body,
+                    'scheduled_at' => now(),
+                    'is_sent'      => false,
+                    'is_global'    => true,
+                ]);
+            } catch (\RuntimeException $e) {
+                return back()->with([
+                    'message'    => $e->getMessage() . ' (подождите 10 минут или измените текст).',
+                    'alert-type' => 'error',
+                ]);
+            }
+            return redirect()
+                ->route('voyager.push-notifications.index')
+                ->with([
+                    'message'    => 'Уведомление для всех поставлено в очередь, уйдёт в течение минуты.',
+                    'alert-type' => 'success',
+                ]);
+        }
+
         $userIds = collect();
         if ($request->filled('segment_id')) {
             $segment = Segment::with('users:id')->find($request->segment_id);
@@ -89,25 +121,35 @@ class UserAddressController extends Controller
                 ]);
             }
             $userIds = $segment->users->pluck('id');
-        } elseif ($request->filled('user_ids')) {
-            $userIds = collect($request->input('user_ids'))
+        } elseif ($rawIds->isNotEmpty()) {
+            $userIds = $rawIds
                 ->map(fn($id) => (int) $id)
                 ->filter(fn($id) => $id > 0)
                 ->unique()
                 ->values();
-        } else {
+        }
+
+        if ($userIds->isEmpty()) {
             return back()->with([
-                'message' => 'Нет получателей!',
+                'message'    => 'Нет получателей!',
                 'alert-type' => 'error',
             ]);
         }
-        $notification = PushNotification::create([
-            'title'        => $request->title,
-            'body'         => $request->body,
-            'scheduled_at' => now(),
-            'is_sent'      => true,
-            'is_global'    => false,
-        ]);
+
+        try {
+            $notification = PushNotification::create([
+                'title'        => $request->title,
+                'body'         => $request->body,
+                'scheduled_at' => now(),
+                'is_sent'      => true,
+                'is_global'    => false,
+            ]);
+        } catch (\RuntimeException $e) {
+            return back()->with([
+                'message'    => $e->getMessage() . ' (подождите 10 минут или измените текст).',
+                'alert-type' => 'error',
+            ]);
+        }
         $notification->users()->attach($userIds);
         dispatch(new SendPushNotificationJob(
             $notification,

@@ -8,6 +8,7 @@ use App\Models\Segment;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use TCG\Voyager\Http\Controllers\VoyagerBaseController;
 
 class BTransactionAdminController extends VoyagerBaseController
@@ -117,37 +118,52 @@ class BTransactionAdminController extends VoyagerBaseController
     public function massStore(MassBonusRequest $request)
     {
         $userIds = collect($request->input('user_ids'))
-            ->flatMap(fn($ids) => explode(',', $ids))
+            ->flatMap(fn($ids) => explode(',', (string) $ids))
+            ->map(fn($id) => trim($id))
             ->filter()
-            ->map('trim')
+            ->values()
             ->toArray();
         $segmentId = $request->input('segment_id');
-        $amount = $request->input('amount');
-        $reason = $request->input('reason');
-        $expireAt = Carbon::now()->addDays((int) $request->input('days_valid'));
+        $amount    = $request->input('amount');
+        $reason    = $request->input('reason');
+        $expireAt  = Carbon::now()->addDays((int) $request->input('days_valid'));
+
         if ($segmentId) {
-            $segment = Segment::with('users')->find($segmentId);
-            $users = $segment?->users ?? collect();
-        } elseif (in_array('all', $userIds)) {
-            $users = User::all();
+            $query = User::whereIn('id', function ($q) use ($segmentId) {
+                $q->select('user_id')->from('segment_user')->where('segment_id', $segmentId);
+            });
+        } elseif (in_array('all', $userIds, true)) {
+            $query = User::query();
+        } elseif (!empty($userIds)) {
+            $query = User::whereIn('id', $userIds);
         } else {
-            $users = User::whereIn('id', $userIds)->get();
-        }
-        foreach ($users as $user) {
-            BonusTransaction::create([
-                'user_id'   => $user->id,
-                'type'      => 'promo',
-                'amount'    => $amount,
-                'reason'    => $reason,
-                'expire_at' => $expireAt,
+            return redirect()->back()->with([
+                'message'    => 'Нет получателей!',
+                'alert-type' => 'error',
             ]);
-            $user->promo_bonus += $amount;
-            $user->save();
         }
+
+        $count = 0;
+        DB::transaction(function () use ($query, $amount, $reason, $expireAt, &$count) {
+            $query->chunkById(500, function ($users) use ($amount, $reason, $expireAt, &$count) {
+                foreach ($users as $user) {
+                    BonusTransaction::create([
+                        'user_id'   => $user->id,
+                        'type'      => 'promo',
+                        'amount'    => $amount,
+                        'reason'    => $reason,
+                        'expire_at' => $expireAt,
+                    ]);
+                }
+                User::whereIn('id', $users->pluck('id'))->increment('promo_bonus', $amount);
+                $count += $users->count();
+            });
+        });
+
         return redirect()
             ->route('voyager.bonus-transactions.index')
             ->with([
-                'message'    => 'Бонусы успешно начислены.',
+                'message'    => "Бонусы успешно начислены: {$count} пользователям.",
                 'alert-type' => 'success',
             ]);
     }

@@ -23,6 +23,12 @@
                 <button type="button" class="btn btn-info" id="openMassPushModal" disabled>
                     <i class="voyager-bell"></i> Отправить уведомление выбранным
                 </button>
+                <button type="button" class="btn btn-warning" id="openMassBonusAllModal">
+                    <i class="voyager-gift"></i> Начислить бонусы ВСЕМ
+                </button>
+                <button type="button" class="btn btn-warning" id="openMassPushAllModal">
+                    <i class="voyager-bell"></i> Отправить уведомление ВСЕМ
+                </button>
             </form>
             <a href="{{ route('voyager.users.export') }}" class="btn btn-success">
                 <i class="voyager-download"></i> Экспорт Excel
@@ -344,7 +350,7 @@
             </button>
             </div>
             <div class="modal-body">
-            <input type="hidden" name="user_ids[]" class="selected_ids">
+            <input type="hidden" name="user_ids[]" class="selected_ids" id="bonusUserIds">
 
             <div class="form-group">
                 <label for="bonus-amount">Сумма бонуса</label>
@@ -384,7 +390,7 @@
             </button>
             </div>
             <div class="modal-body">
-            <input type="hidden" name="user_ids[]" class="selected_ids">
+            <input type="hidden" name="user_ids[]" class="selected_ids" id="pushUserIds">
             <div class="form-group">
                 <label for="push-title">Заголовок</label>
                 <input type="text" name="title" id="push-title" class="form-control" required>
@@ -530,6 +536,27 @@
                 return false;
             }
             $('#massBonusModal').modal('show');
+        });
+        // ── «ВСЕМ пользователям» ─────────────────────────────────────────
+        $('#openMassBonusAllModal').on('click', function() {
+            $('#bonusUserIds').val('all');
+            $('#massBonusModalLabel').html('<i class="voyager-gift"></i> Начислить бонусы ВСЕМ пользователям');
+            $('#massBonusModal').modal('show');
+        });
+        $('#openMassPushAllModal').on('click', function() {
+            $('#pushUserIds').val('all');
+            $('#massPushModalLabel').html('<i class="voyager-bell"></i> Отправить уведомление ВСЕМ пользователям');
+            $('#massPushModal').modal('show');
+        });
+        $('#massBonusModalForm').on('submit', function(e) {
+            if ($('#bonusUserIds').val() === 'all' && !confirm('Начислить бонусы ВСЕМ пользователям? Действие нельзя отменить массово.')) {
+                e.preventDefault();
+            }
+        });
+        $('#massPushModalForm').on('submit', function(e) {
+            if ($('#pushUserIds').val() === 'all' && !confirm('Отправить уведомление ВСЕМ пользователям?')) {
+                e.preventDefault();
+            }
         });
         $('#openMassPushModal').on('click', function() {
             const ids = $('.selected_ids').val();
