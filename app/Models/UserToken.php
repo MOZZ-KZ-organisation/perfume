@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class UserToken extends Model
 {
@@ -47,20 +48,37 @@ class UserToken extends Model
         return $tokenCode;
     }
 
+    /** Срок жизни жетонов в днях с последнего начисления */
+    public const LIFETIME_DAYS = 180;
+
     public static function generateForUser(User $user, int $amount = 1, ?int $orderId = null)
     {
+        if ($amount <= 0) {
+            return;
+        }
+
         $tokens = [];
         $now = now();
+        $expiresAt = $now->copy()->addDays(self::LIFETIME_DAYS);
         for ($i = 0; $i < $amount; $i++) {
             $tokens[] = [
                 'user_id'    => $user->id,
                 'order_id'   => $orderId,
                 'token_code' => self::generateUniqueTokenCode(),
-                'expires_at' => $now->copy()->addDays(180),
+                'expires_at' => $expiresAt,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
         }
-        self::insert($tokens);
+        DB::transaction(function () use ($user, $tokens, $now, $expiresAt) {
+            // Новое начисление продлевает все ещё действующие жетоны клиента.
+            // Сгоревшие и потраченные не трогаем.
+            self::where('user_id', $user->id)
+                ->where('spent', false)
+                ->where('expires_at', '>', $now)
+                ->update(['expires_at' => $expiresAt]);
+
+            self::insert($tokens);
+        });
     }
 }
